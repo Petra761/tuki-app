@@ -1,0 +1,11 @@
+# Reglas de la app Android
+
+Se suman a las del [AGENTS.md](../AGENTS.md) de la raíz.
+
+- Kotlin y Compose, un solo módulo Gradle, paquete `bo.tuki.app`.
+- Paquetes por función: `feature/<nombre>/{domain,data,ui}`. `domain` es Kotlin puro, sin dependencias de Android.
+- Las pantallas hablan con un `ViewModel`, que llama a casos de uso.
+- Koin para inyección, Retrofit para la API, sin base de datos local.
+- Los textos visibles van en `strings.xml`; nada de texto fijo en el código.
+- Si el endpoint aún no existe, usar un repositorio falso detrás de la misma interfaz.
+- Colores, tipografías y componentes siguen `DESIGN.md`.
