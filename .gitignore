@@ -1,0 +1,38 @@
+# Uso local de cada persona (ver docs/proceso/git-y-commits.md)
+docs/arquitectura/bases-del-proyecto.md
+temp/
+notas.md
+notas.txt
+
+# Secretos
+.env
+.env.*
+!.env.example
+*.keystore
+*.jks
+appsettings.*.local.json
+secrets.json
+
+# Gradle y Android
+.gradle/
+build/
+local.properties
+*.apk
+*.aab
+captures/
+
+# .NET
+bin/
+obj/
+*.user
+.vs/
+
+# Editores y sistema
+.idea/
+*.iml
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Configuración local de agentes (las copias generadas sí se suben)
+.claude/settings.local.json
