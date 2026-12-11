@@ -1,0 +1,62 @@
+# Pantalla Movimientos
+
+Fecha de redacción: 11-12-2026
+
+Autor: Herberth
+
+Wireframe de la pantalla Movimientos de la app Android: los movimientos de un mes, en vista de lista o de calendario, con su resumen. La barra inferior y el botón `+` están en [Navegación principal](./navegacion.md).
+
+## Idea central
+
+Se trabaja por **mes**, no por día, porque un día suele tener muy pocos movimientos. El mes se elige arriba y todo lo demás (resumen, lista y calendario) corresponde a ese mes.
+
+## Estructura, de arriba hacia abajo
+
+1. **Cabecera de una fila.** A la izquierda, el selector de mes: flecha, "Diciembre 2026" con un indicador de menú y flecha. A la derecha, los íconos de buscar y de filtrar (embudo). No lleva título grande porque la barra inferior ya indica la sección.
+2. **Resumen del mes.** Tarjeta compacta con:
+   - Balance del mes, con signo (`+` o `−`).
+   - Ingresos y gastos totales del mes.
+   - Una nota de comparación con el mes anterior: "Gastos −8 % vs nov".
+3. **Controles.** Chips Todos, Gastos e Ingresos a la izquierda y, a la derecha, un conmutador con dos íconos: lista y calendario.
+4. **Contenido**, según la vista elegida.
+
+El selector de mes y los controles quedan fijos al hacer scroll. El resumen se va con el desplazamiento para dar más espacio a la lista.
+
+## Vista de lista
+
+- Movimientos agrupados por día, del más reciente al más antiguo.
+- Cada grupo lleva su encabezado ("Hoy", "Ayer", "mié 9 dic") y, a la derecha, el neto del día.
+- Las filas son las mismas que en [Inicio](./inicio.md#fila-de-movimiento).
+
+## Vista de calendario
+
+- Cuadrícula del mes con la semana empezando en lunes (suposición, a confirmar).
+- Cada día lleva un punto rojo si hubo gastos y un punto verde si hubo ingresos.
+- El día seleccionado se marca con una pastilla lima; hoy lleva un aro.
+- Los días futuros no se pueden tocar.
+- Debajo del calendario van los movimientos del día seleccionado, con su neto. Por defecto, el día de hoy.
+
+## Selector de mes
+
+- Las flechas cambian de mes. "Siguiente" se desactiva en el mes actual.
+- Tocar el nombre del mes abre una hoja inferior con los meses del año, para saltar lejos. Es una idea aprobada, aún sin diseñar.
+- Deslizar horizontalmente sobre el contenido también cambia de mes. Idea aprobada, aún sin diseñar.
+
+## Ideas aprobadas
+
+- Deslizar una fila para editarla o borrarla, con un aviso de "Deshacer".
+- Buscador por nombre o categoría.
+- Filtro avanzado por cuenta y categoría, desde el ícono de embudo.
+- Estado vacío del mes: "Sin movimientos en este mes", con una invitación a registrar el primero.
+
+## Ideas por decidir
+
+- Calendario por intensidad: el color de cada día se hace más intenso cuanto más se gastó, en lugar de usar solo puntos.
+- Movimientos futuros o recurrentes. No existen en el backlog actual.
+
+## Pendientes
+
+- El balance del mes lleva signo, mientras que el saldo total de Inicio no. Confirmar que está bien.
+- El conmutador de vista solo tiene íconos. Si no se entiende, agregar el texto "Lista" y "Calendario". En Android llevaría descripción para lectores de pantalla.
+- Diseño de la hoja de meses, del filtro avanzado y del deslizar fila.
+- Si el filtro de tipo (Todos, Gastos, Ingresos) también cambia los puntos del calendario. En la maqueta sí lo hace.
