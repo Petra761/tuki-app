@@ -29,6 +29,15 @@ En Identity y Finance: `Api` depende de `Application`; `Infrastructure` implemen
 
 Cada tabla de negocio lleva `tenant_id`. El tenant sale del token y se obtiene por `ITenantContext`; EF Core aplica un filtro global. Cada servicio valida el JWT por sí mismo, sin confiar solo en el Gateway. Un test automático crea dos tenants y comprueba que ninguno ve los datos del otro.
 
+## Dinero
+
+- Todo importe se guarda y se transmite como un **entero en centavos**, nunca como decimal. La moneda es única: el boliviano (Bs). Bs 12,50 se guarda como `1250`.
+- Tipos: `long` en C# y `Long` en Kotlin. No se usa `decimal`, `double` ni `float` para dinero.
+- Las columnas y propiedades de dinero terminan en `Cents` (por ejemplo, `InitialBalanceCents`). La API también transmite centavos.
+- La conversión a bolivianos ocurre solo en la interfaz: al mostrar un importe y al leer lo que escribe la persona. Se aceptan hasta 2 decimales; con más se muestra un error y no se redondea en silencio.
+- Los importes que escribe la persona pueden ser negativos (-10 es válido). Solo se rechazan los valores que no son un número o que tienen más de 2 decimales.
+- Los saldos pueden ser negativos; un saldo negativo representa una deuda.
+
 ## Sesión obligatoria
 
 Un interruptor por variable de entorno exige sesión en el Gateway. En local puede apagarse. En producción, el servicio se niega a arrancar si está apagado.
