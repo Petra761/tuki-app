@@ -1,0 +1,67 @@
+# Wireframes
+
+Fecha de redacción: 11-12-2026
+
+Autor: Herberth
+
+Wireframes de la app Android de Tuki, en trabajo bajo el ticket TK-37. Cada pantalla se describe en texto: estructura, datos, comportamiento y pendientes. Los colores, la tipografía y el movimiento salen del [DESIGN.md](../../../android/DESIGN.md).
+
+> **Estado: borrador.** Las pantallas se decidieron con maquetas HTML interactivas hechas durante la conversación de diseño, en tema claro y oscuro. Esas maquetas no están en el repositorio: estos documentos son la referencia.
+
+## Contenido
+
+- [Navegación principal](./navegacion.md): barra inferior y botón de registro.
+- [Pantalla Inicio](./inicio.md): balance, pastel y últimos movimientos.
+- [Pantalla Movimientos](./movimientos.md): lista y calendario por mes.
+
+## Pantallas por diseñar
+
+- Cuentas.
+- Más: Categorías, Ajustes y perfil.
+- Formulario para registrar un movimiento.
+- Creación de categorías, con selector de íconos.
+- Inicio de sesión y registro.
+
+## Cambios que el DESIGN.md debe incorporar
+
+Durante el diseño de las pantallas se cambiaron decisiones que el `DESIGN.md` todavía recoge con los valores anteriores:
+
+| Tema | Antes | Ahora |
+| ---- | ----- | ----- |
+| Claro: fondo | `#F1F4ED` | `#F6F7F3` |
+| Claro: texto | `#162420` (verde oscuro) | `#1B1F1D` (casi negro neutro) |
+| Claro: tarjeta destacada | `#162420` | `#EAF4CF` (lima muy pálido) con texto `#1B1F1D` |
+| Claro: pastilla activa y botón `+` | fondo oscuro, ícono lima | fondo lima `#C7F25A`, ícono `#1B1F1D` |
+| Claro: control segmentado | no existía | pista `#E9ECE3`, pieza `#FFFFFF` |
+| Oscuro: pastilla activa | lima con ícono oscuro | igual, y el selector usa pista `#1C332E` con pieza `#2C5446` |
+| Barra inferior | cinco secciones | cuatro destinos: Inicio, Movimientos, Cuentas y Más |
+| Barra inferior: forma | fija | burbuja flotante que se funde con el borde al final del scroll |
+
+El motivo del cambio en el tema claro es que el verde bosque se sentía como un tema oscuro con el fondo aclarado, y no como un tema claro.
+
+Contrastes medidos de la paleta clara nueva (WCAG 2.x):
+
+| Par | Contraste |
+| --- | --------- |
+| Texto `#1B1F1D` sobre fondo | 15,5 |
+| Texto sobre tarjeta destacada | 14,6 |
+| Ingreso `#3C6B14` sobre fondo | 5,9 |
+| Ingreso sobre tarjeta destacada | 5,5 |
+| Gasto grande `#C4301B` sobre fondo | 5,2 |
+| Gasto chico `#B8450F` sobre fondo | 5,0 |
+| Texto sobre lima | 12,9 |
+| Lima sobre fondo | 1,2 |
+| Tarjeta destacada sobre fondo | 1,1 |
+
+Sin medir todavía: el texto secundario `#5E6662` y `#4D5750`, y los colores del control segmentado y de la gama de ingresos del pastel.
+
+Decisiones que el cambio obliga a revisar:
+
+- La tarjeta destacada pálida casi no se separa del fondo (1,1). Se distingue por forma y tinte, no por contraste.
+- El `DESIGN.md` dice que el lima nunca es fondo de tarjeta. El tinte pálido de la tarjeta destacada es una excepción que hay que aceptar o descartar.
+
+## Pendientes generales
+
+- **Íconos:** hay que elegir el conjunto. La recomendación es Material Symbols, pero faltan por confirmar en fuentes oficiales su licencia y si `material-icons-extended` está en desuso. Las maquetas usaron Tabler solo para ilustrar.
+- **Deslizar para cambiar de mes y otros gestos:** sin diseño.
+- **Estados vacío, cargando y error:** solo está definido el de un mes sin movimientos.
