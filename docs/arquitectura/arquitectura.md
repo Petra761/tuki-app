@@ -35,6 +35,7 @@ Cada tabla de negocio lleva `tenant_id`. El tenant sale del token y se obtiene p
 - Tipos: `long` en C# y `Long` en Kotlin. No se usa `decimal`, `double` ni `float` para dinero.
 - Las columnas y propiedades de dinero terminan en `Cents` (por ejemplo, `InitialBalanceCents`). La API también transmite centavos.
 - La conversión a bolivianos ocurre solo en la interfaz: al mostrar un importe y al leer lo que escribe la persona. Se aceptan hasta 2 decimales; con más se muestra un error y no se redondea en silencio.
+- Los importes que escribe la persona pueden ser negativos (-10 es válido). Solo se rechazan los valores que no son un número o que tienen más de 2 decimales.
 - Los saldos pueden ser negativos; un saldo negativo representa una deuda.
 
 ## Sesión obligatoria
