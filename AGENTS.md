@@ -15,6 +15,7 @@ Tuki es una app de finanzas personales: app Android con Compose y backend .NET 1
 - Lee primero los criterios de aceptación del ticket de Jira.
 - Explica lo hecho en lenguaje simple y breve, y propone el siguiente paso pequeño en vez de entregar un cambio enorme.
 - Sugiere dividir un commit cuando pasa de unos 10 archivos o 300 líneas, o mezcla temas.
+- Dinero: siempre enteros en centavos (`long`/`Long`), nunca `decimal`, `double` ni `float`. Los nombres terminan en `Cents`. Ver [Arquitectura](./docs/arquitectura/arquitectura.md#dinero).
 - Todo dato de negocio lleva `tenant_id`; el tenant sale del token. Nunca confíes en un tenant que llegue por parámetro o cabecera.
 
 ## Idioma
