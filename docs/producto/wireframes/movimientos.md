@@ -36,6 +36,15 @@ El selector de mes y los controles quedan fijos al hacer scroll. El resumen se v
 - Los días futuros no se pueden tocar.
 - Debajo del calendario van los movimientos del día seleccionado, con su neto. Por defecto, el día de hoy.
 
+## Filtro por cuenta
+
+Desde [Cuentas](./cuentas.md) se llega a esta pantalla con una cuenta ya filtrada.
+
+- Debajo de los controles aparece un chip con el nombre de la cuenta y una `x` para quitar el filtro.
+- El resumen del mes (balance, ingresos y gastos) pasa a ser el de esa cuenta, y su título dice "Balance de" seguido del nombre.
+- La lista y el calendario muestran solo los movimientos de esa cuenta.
+- Si la cuenta no tuvo movimientos en el mes, se ve el estado vacío del mes.
+
 ## Selector de mes
 
 - Las flechas cambian de mes. "Siguiente" se desactiva en el mes actual.

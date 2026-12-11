@@ -14,7 +14,7 @@ Cuatro destinos, con la etiqueta siempre visible:
 | ------- | -------- |
 | Inicio | Resumen: balance, pastel y últimos movimientos. Ver [Inicio](./inicio.md) |
 | Movimientos | Todos los movimientos del mes. Ver [Movimientos](./movimientos.md) |
-| Cuentas | Lista de cuentas. Sin diseñar |
+| Cuentas | Balance y cuentas agrupadas, en carrusel o pila. Ver [Cuentas](./cuentas.md) |
 | Más | Pantalla con una lista: Categorías, Ajustes y perfil. Sin diseñar |
 
 - "Más" abre una pantalla con lista, no un menú desplegable. Así lo que guarda queda a la vista.
@@ -49,6 +49,6 @@ Consideraciones:
 ## Pendientes
 
 - Etiquetas de la barra: abreviarlas o no.
-- Diseño de Cuentas y de la pantalla Más.
+- Diseño de la pantalla Más.
 - Formulario de registro de movimientos.
 - Íconos definitivos (ver el [índice de wireframes](./README.md#pendientes-generales)).
