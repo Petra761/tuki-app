@@ -4,6 +4,19 @@ Fecha de redacción: 11-12-2026
 
 Autor: Herberth
 
+## Contenido
+
+- [Principios](#principios)
+- [Marca](#marca)
+- [Color](#color)
+- [Tipografía](#tipografía)
+- [Dinero en pantalla](#dinero-en-pantalla)
+- [Forma y espacio](#forma-y-espacio)
+- [Componentes](#componentes)
+- [Movimiento](#movimiento)
+- [Accesibilidad](#accesibilidad)
+- [Decisiones pendientes](#decisiones-pendientes)
+
 Reglas visuales de la app Android: marca, color, tipografía, dinero en pantalla, componentes y movimiento. Las reglas del [AGENTS.md de la app](./AGENTS.md) mandan que colores, tipografías y componentes sigan este documento.
 
 > **Estado: borrador.** Las decisiones de color, tipografía y movimiento se tomaron con maquetas de prueba. El diseño de cada pantalla (wireframes) se hace en TK-37 y no está aquí. Lo que no se pudo verificar o sigue sin decidir está en [Decisiones pendientes](#decisiones-pendientes).
@@ -167,3 +180,82 @@ Valores de la maqueta; son provisionales hasta tener los wireframes.
 - Tarjetas con esquinas redondeadas de 18, contenedores de ícono de 12 y chips de 16. La pastilla activa de la barra inferior es una píldora.
 - Bordes de 0,5 px y sin sombras.
 - Separaciones de 8, 10, 12, 14 y 16.
+
+## Componentes
+
+Aquí solo se define cómo se usa el color en cada componente. La disposición de las pantallas va en los wireframes.
+
+| Componente | Regla |
+| ---------- | ----- |
+| Tarjeta destacada | Muestra el saldo total, con el rol Destacada de fondo. La ganancia del mes va en lima. Hay una sola por pantalla. |
+| Fila de movimiento | El ícono y el monto toman el color del monto. La categoría y la fecha van en texto secundario. |
+| Barra de progreso | Pista más relleno. "Gastado del ingreso" usa el color de gasto chico; cada categoría usa su color del pastel. |
+| Gráfico de pastel | Colores y reglas de [Gráfico de pastel por categoría](#gráfico-de-pastel-por-categoría). En el centro va el porcentaje de la categoría mayor. |
+| Barra inferior | Cinco secciones: Inicio, Movimientos, Cuentas, Categorías y Ajustes. La sección activa se marca con la pastilla, el ícono y la etiqueta en negrita; nunca solo con el fondo. |
+| Botón flotante | El botón `+` registra un movimiento. Oscuro con ícono lima en el tema claro; lima con ícono oscuro en el tema oscuro. |
+| Chips de filtro | El chip activo usa los mismos colores que la pastilla activa. |
+| Avatar | Fondo lima y letra oscura. |
+
+Los íconos de la barra inferior de la maqueta son dibujos de trazo fino de 1,9 de grosor. El conjunto de íconos definitivo está pendiente.
+
+## Movimiento
+
+La app debe sentirse dinámica, pero cada animación comunica algo: un valor que cambia, un elemento que aparece o una sección que se abre.
+
+### Herramientas de Compose
+
+Según la [guía oficial de animaciones](https://developer.android.com/develop/ui/compose/animation/introduction):
+
+| Caso | API |
+| ---- | --- |
+| Mostrar u ocultar contenido | `AnimatedVisibility` |
+| Cambios de tamaño automáticos | `Modifier.animateContentSize()` |
+| Cambiar entre contenidos distintos | `AnimatedContent` |
+| Animar un valor suelto | `animate*AsState` |
+| Animar varios valores a la vez | `Transition` |
+| Animación continua | `InfiniteTransition` |
+| Una pieza que viaja entre pantallas | `sharedElement` y `sharedBounds`, descritas en [elementos compartidos](https://developer.android.com/develop/ui/compose/animation/shared-elements) |
+
+- Entre pantallas, `NavDisplay` de Navigation 3 acepta `transitionSpec`, `popTransitionSpec` y `predictivePopTransitionSpec`, y se pueden cambiar por destino. Está en la skill `navigation-3`.
+- Para íconos vectoriales animados, Android ofrece `AnimatedImageVector` y `rememberAnimatedVectorPainter`, que piden `minSdk` 21 o más, según la [guía rápida](https://developer.android.com/develop/ui/compose/quick-guides/content/display-animated-image.md.txt). Cómo se crean esos archivos animados está pendiente.
+- Lo que cambia rápido (opacidad, escala, rotación) se lee dentro de `Modifier.graphicsLayer { }` para no recomponer en cada cuadro. Está en la skill `jetpack-compose-performance`.
+
+### Animaciones de Tuki
+
+Es una propuesta, probada en la maqueta:
+
+| Dónde | Qué pasa |
+| ----- | -------- |
+| Saldo total | La cifra cuenta hasta su valor al entrar a Inicio |
+| Pastel y barras | Se dibujan al entrar a la pantalla, una porción tras otra |
+| Barra inferior | El ícono de la sección activa da un pequeño salto |
+| Listas | Las filas entran escalonadas y salen suavemente al borrarse |
+| Botón `+` | Gira al presionarlo y se expande hasta el formulario |
+| Entre secciones | Deslizamiento corto |
+| Color de un monto que cambia | Se desvanece, no salta |
+
+Ninguna animación debe pasar de unos 300 ms. Ese límite es una propuesta, no una regla de Android.
+
+### Reducir movimiento
+
+Compose respeta desde la versión 1.2 la opción del sistema "Escala de duración de animación". Lo que **no** está verificado es que la opción de accesibilidad "Quitar animaciones" ponga esa escala en cero. Hay que comprobarlo en un dispositivo. Una animación propia que no use las APIs de Compose no respeta el ajuste por sí sola.
+
+## Accesibilidad
+
+- El color nunca es la única señal: todo monto lleva signo y todo estado activo lleva algo más que el color de fondo.
+- Los textos cumplen 4,5 a 1 de contraste y los elementos gráficos 3 a 1, salvo las excepciones de la [tabla de contrastes](#contrastes-medidos) y del pastel, que se compensan con leyenda.
+- Los criterios de experiencia de uso comunes están en las [historias de usuario](../docs/producto/historias-de-usuario.md).
+- Los textos visibles van en `strings.xml`, como indica el [AGENTS.md de la app](./AGENTS.md).
+
+## Decisiones pendientes
+
+1. **Más del 100 % del ingreso:** qué color usa la barra "gastado del ingreso" y cuándo aparece un aviso.
+2. **Escala del gasto:** si "grande" y "chico" se definen por un monto fijo (provisional: Bs 150) o por el porcentaje sobre el total del mes.
+3. **Conjunto de íconos:** hay que elegirlo y fijar su grosor.
+4. **Barra inferior:** si las etiquetas se abrevian (en la maqueta, "Movim." y "Categ.") o se muestran solo íconos.
+5. **Logo:** tamaño mínimo, zona libre, un original vectorial y el ícono adaptable de Android.
+6. **Wireframes:** el diseño de cada pantalla, en TK-37.
+7. **Compose:** cómo se expresan los roles de color en el código. Propuesta: roles con nombre propio en el paquete `core`, sin colores escritos a mano en las pantallas.
+8. **Saldo negativo:** cómo se muestra.
+9. **Pruebas en dispositivo:** cifras tabulares de Rubik, "Quitar animaciones", y cómo se ve el peso 400 en tamaños chicos.
+10. **Tamaño mínimo táctil y fuente agrandada:** sin definir.
