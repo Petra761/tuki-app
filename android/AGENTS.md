@@ -6,6 +6,7 @@ Se suman a las del [AGENTS.md](../AGENTS.md) de la raíz.
 - Paquetes por función: `feature/<nombre>/{domain,data,ui}`. `domain` es Kotlin puro, sin dependencias de Android.
 - Las pantallas hablan con un `ViewModel`, que llama a casos de uso.
 - Koin para inyección, Retrofit para la API, sin base de datos local.
+- Dinero en `Long` (centavos); convertir a bolivianos solo al mostrar y al leer lo que escribe la persona. Nunca `Double` ni `Float`.
 - Los textos visibles van en `strings.xml`; nada de texto fijo en el código.
 - Si el endpoint aún no existe, usar un repositorio falso detrás de la misma interfaz.
 - Colores, tipografías y componentes siguen `DESIGN.md`.
