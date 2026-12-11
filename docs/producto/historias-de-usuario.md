@@ -13,6 +13,7 @@ Este documento define cómo se redactan las historias de usuario y los demás ti
 - [Reglas para redactar historias](#reglas-para-redactar-historias)
 - [Plantilla de tarea](#plantilla-de-tarea)
 - [Plantilla de bug](#plantilla-de-bug)
+- [Criterios comunes del frontend](#criterios-comunes-del-frontend)
 - [Story points y sub-tareas](#story-points-y-sub-tareas)
 
 ## Tipos de ticket
@@ -48,7 +49,7 @@ Detalles de implementación relevantes, si los hay.
 - El título corto debe alcanzar para identificar la historia sin leer el detalle. Empieza con un verbo en infinitivo: "Crear una cuenta".
 - Los criterios de aceptación deben ser verificables: se puede marcar cada uno como cumplido o no cumplido sin ambigüedad. Evitar palabras como "rápido", "fácil" o "adecuado".
 - El rol es una persona real del sistema ("usuario", "administrador de tenant"), no "el sistema".
-- Entre 2 y 6 criterios por historia. Más de 6 suele indicar que hay que dividirla.
+- Entre 2 y 6 criterios propios por historia, sin contar los comunes del frontend. Más de 6 suele indicar que hay que dividirla.
 - Las notas técnicas orientan, no sustituyen a los criterios.
 
 ## Plantilla de tarea
@@ -84,6 +85,18 @@ Qué pasa en realidad (con captura o mensaje de error si hay).
 
 App o backend, versión o rama, dispositivo.
 ```
+
+## Criterios comunes del frontend
+
+Toda historia o tarea que toque pantallas de la app lleva, además de sus criterios propios, el criterio "Cumple los criterios de UX del proyecto". Ese criterio común no cuenta en el límite de 6. Usar la app no debe ser un dolor:
+
+- Cada pantalla muestra solo la información necesaria para lo que la persona viene a hacer; nada de relleno, textos decorativos ni datos repetidos.
+- Pocos pasos y pocos toques: lo más frecuente va primero y a la vista.
+- Valores por defecto sensatos (por ejemplo, la fecha de hoy al registrar un movimiento).
+- Los campos de monto abren el teclado numérico que admite el signo menos y el decimal.
+- Los errores se muestran junto al campo que falló, en lenguaje claro y diciendo cómo corregirlo.
+- Los estados de carga, vacío y error están siempre cubiertos y son breves.
+- Se evita confirmar lo que se puede deshacer; solo se pide confirmación en acciones destructivas.
 
 ## Story points y sub-tareas
 
