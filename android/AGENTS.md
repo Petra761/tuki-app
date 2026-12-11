@@ -8,4 +8,5 @@ Se suman a las del [AGENTS.md](../AGENTS.md) de la raíz.
 - Koin para inyección, Retrofit para la API, sin base de datos local.
 - Los textos visibles van en `strings.xml`; nada de texto fijo en el código.
 - Si el endpoint aún no existe, usar un repositorio falso detrás de la misma interfaz.
+- Cada pantalla muestra solo la información necesaria, con pocos pasos y valores por defecto sensatos (criterios de UX en `docs/producto/historias-de-usuario.md`).
 - Colores, tipografías y componentes siguen `DESIGN.md`.
