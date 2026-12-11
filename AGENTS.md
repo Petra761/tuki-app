@@ -9,7 +9,7 @@ Tuki es una app de finanzas personales: app Android con Compose y backend .NET 1
 ## Reglas
 
 - Trabaja solo en una rama `tipo/TK-N-descripcion`, nunca en `develop` ni en `master`.
-- Puedes hacer commits en esa rama. El push y el PR los hace la persona, tras revisar el diff.
+- Puedes hacer commits en esa rama. No agregues `Co-Authored-By` a los commits normales: solo va en commits de merge y en la descripción del PR. El push y el PR los hace la persona, tras revisar el diff.
 - Nunca hagas `force push`, borres ramas, toques `.env` o secretos, ni cambies el CI o este archivo sin aprobación.
 - Antes de dar una tarea por terminada, corre formato, lint, build y tests (`./gradlew verificar`).
 - Lee primero los criterios de aceptación del ticket de Jira.

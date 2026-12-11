@@ -24,6 +24,10 @@ docs(proceso): documenta la escala de story points
 
 Divide un commit cuando pasa de unos 10 archivos o 300 líneas, o mezcla temas.
 
+### Coautoría
+
+La línea `Co-Authored-By` solo va en los commits de merge y en la descripción de los PR. Los commits normales llevan únicamente a su autor, aunque un agente haya ayudado a escribirlos.
+
 ## Pull requests
 
 - Un PR por ticket principal, hacia `develop`.
