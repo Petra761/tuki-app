@@ -65,13 +65,14 @@ Se escribe en DBML, **con tipos de C#** en lugar de tipos SQL, para que coincida
 | ------- | --- |
 | `Guid` | Identificadores y `TenantId` |
 | `string` | Texto |
-| `decimal` | Dinero |
+| `long` | Dinero, siempre en centavos (nunca `decimal`) |
 | `DateTime` | Fecha y hora |
 | `DateOnly` | Fecha sin hora |
 | `bool` | Verdadero o falso |
 | `int` | Enteros |
 
 - Los nombres de tablas y columnas se escriben como las entidades de C# (`PascalCase`).
+- Las columnas de dinero son `long` y terminan en `Cents`. Ver [Arquitectura](../arquitectura/arquitectura.md#dinero).
 - Toda tabla de negocio incluye `TenantId` (`Guid`, obligatorio), como exige la arquitectura.
 - Se anotan las claves primarias, las foráneas, los índices y lo que sea único o no nulo.
 
@@ -80,7 +81,7 @@ Table Accounts {
   Id Guid [pk]
   TenantId Guid [not null]
   Name string [not null]
-  InitialBalance decimal [not null]
+  InitialBalanceCents long [not null]
   CreatedAt DateTime [not null]
 
   indexes {
