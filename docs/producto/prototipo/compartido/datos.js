@@ -4,6 +4,11 @@ const DS=['dom','lun','mar','mié','jue','vie','sáb'];
 const TODAY=new Date(2026,11,11);
 const SALDO_TOTAL=1248050; /* en centavos: Bs 12.480,50 */
 
+/* Cuentas de ejemplo, agrupadas por categoría. Las de grupo 'personas' son cuentas que representan personas:
+   saldo positivo = te debe, negativo = le debes. Solo la moneda oficial de la app: bolivianos (Bs). */
+const GRUPOS={efectivo:{l:'Efectivo',i:'cash'},tarjetas:{l:'Tarjetas',i:'credit-card'},billeteras:{l:'Billeteras digitales',i:'wallet'},personas:{l:'Persona',i:'user'}};
+const CUENTAS=[{id:1,n:'Efectivo',g:'efectivo',v:45000},{id:2,n:'Débito BNB',g:'tarjetas',v:185000},{id:3,n:'Débito Mercantil',g:'tarjetas',v:234010},{id:4,n:'Crédito BCP',g:'tarjetas',v:-62000},{id:5,n:'Billetera 1',g:'billeteras',v:320040},{id:6,n:'Billetera 2',g:'billeteras',v:526000},{id:7,n:'Carlos',g:'personas',v:30000},{id:8,n:'Ana',g:'personas',v:-15000}];
+
 /* Generador pseudoaleatorio con semilla: el mismo mes siempre da los mismos movimientos */
 function rng(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 const GT=[['Mercado','Comida','shopping-cart',4000,24000],['Almuerzo','Comida','soup',2500,6000],['Pasaje','Transporte','bus',300,2000],['Café','Comida','coffee',1200,2500],['Cine','Ocio','movie',3500,8000]];
@@ -21,6 +26,15 @@ function gen(y,m){
     if(r()<.6){const g=GT[Math.floor(r()*GT.length)];out.push({d,n:g[0],c:g[1],i:g[2],t:'g',v:redondea(g[3]+r()*(g[4]-g[3]))})}
     if(r()<.25){const g=GT[Math.floor(r()*GT.length)];out.push({d,n:g[0],c:g[1],i:g[2],t:'g',v:redondea(g[3]+r()*(g[4]-g[3]))})}
   }
+  const ra=rng(y*12+m+99),prop=['Efectivo','Débito BNB','Débito Mercantil','Crédito BCP','Billetera 1','Billetera 2'];
+  out.forEach(x=>{ /* cuenta a la que se cargó cada movimiento (dato de ejemplo) */
+    if(x.n==='Sueldo')x.a='Débito BNB';
+    else if(x.n==='Venta de bicicleta')x.a='Carlos';
+    else if(x.n==='Internet'||x.n==='Luz')x.a='Débito Mercantil';
+    else if(x.n==='Proyecto freelance')x.a='Billetera 1';
+    else if(x.t==='g'&&x.c==='Comida'&&x.d%5===0)x.a='Ana';
+    else x.a=prop[Math.floor(ra()*prop.length)];
+  });
   return out;
 }
 const tot=a=>{const i=a.filter(x=>x.t==='i').reduce((s,x)=>s+x.v,0),g=a.filter(x=>x.t==='g').reduce((s,x)=>s+x.v,0);return{i,g,b:i-g}};

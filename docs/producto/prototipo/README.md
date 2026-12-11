@@ -21,7 +21,7 @@ prototipo/
 ├── index.html          índice: solo enlaza a cada pantalla
 ├── inicio.html         pantalla Inicio
 ├── movimientos.html    pantalla Movimientos
-├── cuentas.html        marcador de lugar, sin diseñar
+├── cuentas.html        pantalla Cuentas
 ├── mas.html            boceto de la lista, sin diseñar
 └── compartido/
     ├── estilos.css     colores por tema, marco del celular, barra inferior
@@ -37,11 +37,12 @@ Las decisiones de cada una están en [Wireframes](../wireframes/README.md):
 
 - [Pantalla Inicio](../wireframes/inicio.md)
 - [Pantalla Movimientos](../wireframes/movimientos.md)
+- [Pantalla Cuentas](../wireframes/cuentas.md)
 - [Navegación principal](../wireframes/navegacion.md)
 
 ## Cómo agregar una pantalla
 
-1. Copia `cuentas.html` con el nombre nuevo.
+1. Copia `mas.html` con el nombre nuevo.
 2. Cambia el título y `Tuki.montar({...})`: el título, la clave `pantalla`, si lleva botón `+` y la función `contenido`.
 3. Agrega el destino en la lista `NAV` de `compartido/marco.js` si va en la barra inferior.
 4. Enlázala desde `index.html`.

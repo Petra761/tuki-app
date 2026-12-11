@@ -44,20 +44,22 @@
 <script src="compartido/marco.js"></script>
 <script>
 /* Estado: mes mostrado, vista (l = lista, c = calendario), filtro de tipo (a = todos, g = gastos, i = ingresos) y día elegido */
-const st={y:2026,m:11,view:'l',f:'a',sel:11};
+const st={y:2026,m:11,view:'l',f:'a',sel:11,cuenta:new URLSearchParams(location.search).get('cuenta')};
+const fc=x=>!st.cuenta||x.a===st.cuenta; /* filtro de cuenta, que llega desde la pantalla Cuentas */
 
 function contenido(){
-  const {y,m}=st,all=gen(y,m),T=tot(all),py=m===0?y-1:y,pm=m===0?11:m-1,P=tot(gen(py,pm));
+  const {y,m}=st,all=gen(y,m).filter(fc),T=tot(all),py=m===0?y-1:y,pm=m===0?11:m-1,P=tot(gen(py,pm).filter(fc));
   const items=all.filter(x=>st.f==='a'||x.t===st.f),cur=(y===TODAY.getFullYear()&&m===TODAY.getMonth()),dl=P.g?Math.round((T.g-P.g)/P.g*100):0;
   /* Fijo arriba: selector de mes. Luego resumen y controles (estos también quedan fijos) */
   let h=`<div class="stk"><div class="mo"><button class="ar" data-m="-1" aria-label="Mes anterior"><i class="ti ti-chevron-left"></i></button><div class="nm">${MES[m][0].toUpperCase()+MES[m].slice(1)} ${y}<i class="ti ti-chevron-down" style="font-size:15px;color:var(--t2)" aria-hidden="true"></i></div><button class="ar" data-m="1" aria-label="Mes siguiente" ${cur?'disabled':''}><i class="ti ti-chevron-right"></i></button></div>
    <div style="display:flex;gap:8px"><button class="ib" aria-label="Buscar"><i class="ti ti-search"></i></button><button class="ib" aria-label="Filtrar"><i class="ti ti-filter"></i></button></div></div>
    <div class="hero" style="border-radius:20px;padding:11px 14px;margin-top:2px">
-    <div style="display:flex;justify-content:space-between;align-items:baseline"><span class="l">Balance</span><span class="l" style="font-size:11px"><i class="ti ti-${dl<=0?'trending-down':'trending-up'}" style="font-size:13px;vertical-align:-2px" aria-hidden="true"></i> Gastos ${dl<=0?'−':'+'}${Math.abs(dl)} % vs ${MES[pm].slice(0,3)}</span></div>
-    <div style="font-size:22px;font-weight:700;line-height:1.2;color:${T.b>=0?'var(--ht)':'var(--eb)'}">${sn(T.b)}</div>
-    <div style="display:flex;margin-top:8px;font-size:13px;font-weight:600"><div style="flex:1;color:var(--gain)">+ ${fmt(T.i)}</div><div style="flex:1;color:var(--eb)">− ${fmt(T.g)}</div></div></div>
+    <div style="display:flex;justify-content:space-between;align-items:baseline"><span class="l">Balance${st.cuenta?' de '+st.cuenta:''}</span><span class="l" style="font-size:11px"><i class="ti ti-${dl<=0?'trending-down':'trending-up'}" style="font-size:13px;vertical-align:-2px" aria-hidden="true"></i> Gastos ${dl<=0?'−':'+'}${Math.abs(dl)} % vs ${MES[pm].slice(0,3)}</span></div>
+    <div style="font-size:22px;font-weight:700;line-height:1.2;color:${T.b>=0?'var(--ht)':'var(--eh)'}">${sn(T.b)}</div>
+    <div style="display:flex;margin-top:8px;font-size:13px;font-weight:600"><div style="flex:1;color:var(--gain)">+ ${fmt(T.i)}</div><div style="flex:1;color:var(--eh)">− ${fmt(T.g)}</div></div></div>
    <div class="ctl"><div class="chips">${[['a','Todos'],['g','Gastos'],['i','Ingresos']].map(([k,l])=>`<button class="chip ${st.f===k?'on':''}" data-f="${k}">${l}</button>`).join('')}</div>
     <div class="vt ${st.view==='c'?'c':''}"><div class="th"></div><button class="v ${st.view==='l'?'on':''}" data-v="l" aria-label="Vista de lista"><i class="ti ti-list"></i></button><button class="v ${st.view==='c'?'on':''}" data-v="c" aria-label="Vista de calendario"><i class="ti ti-calendar"></i></button></div></div>`;
+  if(st.cuenta)h+=`<div style="padding:2px 0 4px"><button class="chip on" data-q="1" aria-label="Quitar el filtro de la cuenta ${st.cuenta}">${st.cuenta} <i class="ti ti-x" style="vertical-align:-2px"></i></button></div>`;
   if(!all.length)return h+`<div style="text-align:center;padding:40px 10px"><div style="font-size:16px;font-weight:600">Sin movimientos en este mes</div><div class="s" style="margin-top:6px">Registra el primero con el botón +.</div></div>`;
   if(st.view==='l')return h+lista(items,y,m);
   return h+calendario(items,y,m,cur);
@@ -89,6 +91,7 @@ function calendario(items,y,m,cur){
 Tuki.montar({titulo:'Movimientos',pantalla:'movimientos',fab:true,contenido,
   clic(t){let b;
     if(b=t.closest('[data-m]')){let m=st.m+ +b.dataset.m,y=st.y;if(m<0){m=11;y--}if(m>11){m=0;y++}st.m=m;st.y=y;st.sel=0;return true}
+    if(b=t.closest('[data-q]')){st.cuenta=null;history.replaceState(null,'','movimientos.html');return true}
     if(b=t.closest('[data-v]')){st.view=b.dataset.v;return true}
     if(b=t.closest('[data-f]')){st.f=b.dataset.f;return true}
     if(b=t.closest('[data-d]')){st.sel=+b.dataset.d;return true}

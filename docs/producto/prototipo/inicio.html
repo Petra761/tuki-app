@@ -51,7 +51,7 @@ function contenido(dark){
   <div class="hero"><div class="l">Balance total · todas las cuentas</div><div style="font-size:32px;font-weight:700;line-height:1.25">${fmt(SALDO_TOTAL)}</div>
    <div class="l" style="margin-bottom:14px">Este mes <span style="color:var(--gain);font-weight:600">${sn(T.b)}</span></div>
    <div style="display:flex;border-top:0.5px solid var(--h2);padding-top:12px"><div style="flex:1"><div class="l">Ingresos</div><div style="font-size:14px;font-weight:600;color:var(--gain)">+ ${fmt(T.i)}</div></div>
-   <div style="flex:1;padding-left:14px;border-left:0.5px solid var(--h2)"><div class="l">Gastos</div><div style="font-size:14px;font-weight:600;color:var(--eb)">− ${fmt(T.g)}</div></div></div></div>
+   <div style="flex:1;padding-left:14px;border-left:0.5px solid var(--h2)"><div class="l">Gastos</div><div style="font-size:14px;font-weight:600;color:var(--eh)">− ${fmt(T.g)}</div></div></div></div>
   <div class="seg ${st.tipo==='i'?'i':''}" role="tablist"><div class="th"></div>
    <button class="tab ${st.tipo==='g'?'on':''}" role="tab" aria-selected="${st.tipo==='g'}" data-tipo="g"><i class="ti ti-arrow-down-right" style="color:var(--eb);font-size:16px" aria-hidden="true"></i>Gastos</button>
    <button class="tab ${st.tipo==='i'?'on':''}" role="tab" aria-selected="${st.tipo==='i'}" data-tipo="i"><i class="ti ti-arrow-up-right" style="color:var(--inc);font-size:16px" aria-hidden="true"></i>Ingresos</button></div>
