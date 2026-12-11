@@ -115,3 +115,55 @@ En el tema claro, las posiciones 4 y 5 quedan por debajo de 3 a 1. Para compensa
 - Las porciones llevan un separador entre ellas.
 - Toda porción tiene una leyenda con su monto y su porcentaje.
 - Las barras de progreso y los cuadrados de la leyenda llevan un borde fino oscuro translúcido en el tema claro.
+
+## Tipografía
+
+La tipografía de la app es **Rubik**. Se eligió entre varias opciones por su tono cercano y porque tiene cifras tabulares, que alinean los montos en columna.
+
+Lo verificado en el archivo oficial `Rubik[wght].ttf` (repositorio `google/fonts`):
+
+- Es una fuente variable con un eje de peso de 300 a 900.
+- Incluye la característica de cifras tabulares (`tnum`).
+- Cubre las letras y signos del español: tildes, `ñ`, `¿`, `¡`, los números y los signos `+`, `−` y `%`.
+
+### Cómo se empaqueta
+
+- Va dentro de la app, en `res/font`, no se descarga. La [documentación de Android sobre fuentes](https://developer.android.com/develop/ui/compose/text/fonts) dice que las fuentes variables no funcionan como fuentes descargables, y así la app tampoco depende de la red.
+- Las fuentes variables exigen Android 8 (API 26) o más. Coincide con el `minSdk` 26 de la app.
+- Las cifras tabulares se activan en el estilo de texto con `fontFeatureSettings = "tnum"`. Esa opción no aparece en la página de fuentes de Android, así que hay que comprobarla en un dispositivo.
+- La licencia de Rubik no está verificada. Antes de empaquetar el archivo hay que leer su `OFL.txt` y guardarlo junto a la fuente.
+
+### Escala
+
+Valores de la maqueta; se confirman con los wireframes.
+
+| Uso | Tamaño | Peso |
+| --- | ------ | ---- |
+| Saldo total | 32 | 700 |
+| Título de pantalla | 19 | 600 |
+| Título de sección | 16 | 600 |
+| Texto y filas | 14 | 400 o 500 |
+| Monto de gasto grande o ingreso | 14 | 600 |
+| Monto de gasto chico | 14 | 400 |
+| Etiquetas y texto secundario | 12 | 400 |
+| Etiquetas de la barra inferior | 11 | 400, y 700 en la sección activa |
+
+Todas las cifras usan cifras tabulares.
+
+## Dinero en pantalla
+
+El dinero se guarda y se transmite como entero en centavos. La conversión a bolivianos ocurre solo al mostrar, como explica [Arquitectura](../docs/arquitectura/arquitectura.md#dinero).
+
+- **Formato:** `Bs 4.486,25`. Punto para los miles y coma para los decimales; `Bs` va antes de la cifra.
+- **Signo:** los movimientos y los totales de ingresos y gastos llevan `+` o `−`, con un espacio antes de `Bs`. El signo menos es el carácter `−` (U+2212), no un guion.
+- **Color y peso:** el signo va siempre, además del color. El nivel del gasto se distingue por el peso, como indica [Gasto grande y gasto chico](#gasto-grande-y-gasto-chico).
+- **Saldo total:** se muestra sin signo. Qué hacer si es negativo está pendiente.
+- **Lo que escribe la persona:** los campos de monto aceptan signo menos, como indica el [AGENTS.md de la app](./AGENTS.md).
+
+## Forma y espacio
+
+Valores de la maqueta; son provisionales hasta tener los wireframes.
+
+- Tarjetas con esquinas redondeadas de 18, contenedores de ícono de 12 y chips de 16. La pastilla activa de la barra inferior es una píldora.
+- Bordes de 0,5 px y sin sombras.
+- Separaciones de 8, 10, 12, 14 y 16.
