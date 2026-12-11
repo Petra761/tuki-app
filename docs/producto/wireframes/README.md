@@ -6,14 +6,14 @@ Autor: Herberth
 
 Wireframes de la app Android de Tuki, en trabajo bajo el ticket TK-37. Cada pantalla se describe en texto: estructura, datos, comportamiento y pendientes. Los colores, la tipografía y el movimiento salen del [DESIGN.md](../../../android/DESIGN.md).
 
-> **Estado: borrador.** Las pantallas se decidieron con maquetas HTML interactivas, en tema claro y oscuro. Para verlas, abre el [prototipo visual](../prototipo/index.html) en un navegador: es una referencia visual, no el código de la app.
+> **Estado: borrador.** Las pantallas se decidieron con maquetas HTML interactivas, en tema claro y oscuro. Para verlas, abre el [prototipo visual](../prototipo/README.md) en un navegador: es una referencia visual, no el código de la app.
 
 ## Contenido
 
 - [Navegación principal](./navegacion.md): barra inferior y botón de registro.
 - [Pantalla Inicio](./inicio.md): balance, pastel y últimos movimientos.
 - [Pantalla Movimientos](./movimientos.md): lista y calendario por mes.
-- [Prototipo visual](../prototipo/index.html): las pantallas anteriores en un archivo HTML.
+- [Prototipo visual](../prototipo/README.md): las pantallas anteriores en HTML, un archivo por pantalla.
 
 ## Pantallas por diseñar
 
