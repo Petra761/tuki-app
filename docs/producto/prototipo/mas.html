@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Más · Prototipo visual de Tuki</title>
+<!-- Pantalla Más: boceto de la lista, aún sin diseñar. Ver docs/producto/wireframes/navegacion.md. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3/dist/tabler-icons.min.css">
+<link rel="stylesheet" href="compartido/estilos.css">
+</head>
+<body>
+<div id="root"></div>
+<script src="compartido/datos.js"></script>
+<script src="compartido/marco.js"></script>
+<script>
+const items=[['category','Categorías'],['settings','Ajustes'],['user','Perfil']];
+Tuki.montar({titulo:'Más',pantalla:'mas',fab:false,
+  contenido:()=>`<div class="ph"><h2>Más</h2>${items.map(([i,n],k)=>`<div class="r${k===0?' f':''}"><div class="ic" style="background:var(--seg);color:var(--tx)"><i class="ti ti-${i}" aria-hidden="true"></i></div><div style="flex:1;font-size:14px">${n}</div><i class="ti ti-chevron-right" style="color:var(--t2)" aria-hidden="true"></i></div>`).join('')}
+  <div class="box" style="margin-top:18px">Pantalla por diseñar. Aquí irán Categorías, Ajustes y el perfil, como una lista.</div></div>`});
+</script>
+</body>
+</html>

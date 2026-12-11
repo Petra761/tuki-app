@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Movimientos · Prototipo visual de Tuki</title>
+<!-- Pantalla Movimientos. Descripción en docs/producto/wireframes/movimientos.md. Fuente e íconos se cargan de internet solo para el prototipo. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3/dist/tabler-icons.min.css">
+<link rel="stylesheet" href="compartido/estilos.css">
+<style>
+/* Estilos solo de esta pantalla */
+.stk{position:sticky;top:0;z-index:4;background:var(--bg);height:54px;margin:0 -16px;padding:10px 16px 0;display:flex;align-items:center;justify-content:space-between}
+.mo{display:flex;align-items:center;gap:2px}
+.ar{width:30px;height:34px;display:flex;align-items:center;justify-content:center;font-size:18px;color:var(--tx)}
+.ar[disabled]{color:var(--t2);cursor:default}
+.nm{font-size:16px;font-weight:600;display:flex;align-items:center;gap:3px}
+.ib{width:34px;height:34px;border-radius:50%;border:0.5px solid var(--bd);display:flex;align-items:center;justify-content:center;font-size:17px;color:var(--tx)}
+.ctl{position:sticky;top:54px;z-index:3;background:var(--bg);margin:0 -16px;padding:8px 16px;display:flex;align-items:center;justify-content:space-between}
+.chips{display:flex;gap:6px}
+.chip{padding:5px 12px;border-radius:16px;border:0.5px solid var(--bd);font-size:12px;color:var(--t2);white-space:nowrap}
+.chip.on{background:var(--pill);color:var(--pic);border-color:transparent;font-weight:500}
+.vt{display:flex;background:var(--seg);border-radius:16px;padding:2px;position:relative}
+.vt .th{position:absolute;top:2px;bottom:2px;left:2px;width:calc(50% - 2px);background:var(--thumb);border-radius:14px;border:0.5px solid var(--bd);transition:transform .25s cubic-bezier(.3,.8,.3,1)}
+.vt.c .th{transform:translateX(100%)}
+.vt .v{position:relative;width:34px;height:26px;display:flex;align-items:center;justify-content:center;font-size:16px;color:var(--t2)}
+.vt .v.on{color:var(--tx)}
+.dh{display:flex;justify-content:space-between;align-items:baseline;margin-top:12px;font-size:12px;color:var(--t2)}
+.dh b{font-weight:500;color:var(--tx);font-size:13px}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);row-gap:2px;margin-top:2px}
+.cal .w{text-align:center;font-size:11px;color:var(--t2);padding:4px 0}
+.cal .d{height:42px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:13px;border-radius:14px;margin:0 1px}
+.cal .d.f{color:var(--t2);cursor:default}
+.cal .d.t{box-shadow:inset 0 0 0 1px var(--tx)}
+.cal .d.sel{background:var(--pill);color:var(--pic);font-weight:600}
+.dots{display:flex;gap:3px;height:5px}.dots i{width:5px;height:5px;border-radius:50%}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script src="compartido/datos.js"></script>
+<script src="compartido/marco.js"></script>
+<script>
+/* Estado: mes mostrado, vista (l = lista, c = calendario), filtro de tipo (a = todos, g = gastos, i = ingresos) y día elegido */
+const st={y:2026,m:11,view:'l',f:'a',sel:11};
+
+function contenido(){
+  const {y,m}=st,all=gen(y,m),T=tot(all),py=m===0?y-1:y,pm=m===0?11:m-1,P=tot(gen(py,pm));
+  const items=all.filter(x=>st.f==='a'||x.t===st.f),cur=(y===TODAY.getFullYear()&&m===TODAY.getMonth()),dl=P.g?Math.round((T.g-P.g)/P.g*100):0;
+  /* Fijo arriba: selector de mes. Luego resumen y controles (estos también quedan fijos) */
+  let h=`<div class="stk"><div class="mo"><button class="ar" data-m="-1" aria-label="Mes anterior"><i class="ti ti-chevron-left"></i></button><div class="nm">${MES[m][0].toUpperCase()+MES[m].slice(1)} ${y}<i class="ti ti-chevron-down" style="font-size:15px;color:var(--t2)" aria-hidden="true"></i></div><button class="ar" data-m="1" aria-label="Mes siguiente" ${cur?'disabled':''}><i class="ti ti-chevron-right"></i></button></div>
+   <div style="display:flex;gap:8px"><button class="ib" aria-label="Buscar"><i class="ti ti-search"></i></button><button class="ib" aria-label="Filtrar"><i class="ti ti-filter"></i></button></div></div>
+   <div class="hero" style="border-radius:20px;padding:11px 14px;margin-top:2px">
+    <div style="display:flex;justify-content:space-between;align-items:baseline"><span class="l">Balance</span><span class="l" style="font-size:11px"><i class="ti ti-${dl<=0?'trending-down':'trending-up'}" style="font-size:13px;vertical-align:-2px" aria-hidden="true"></i> Gastos ${dl<=0?'−':'+'}${Math.abs(dl)} % vs ${MES[pm].slice(0,3)}</span></div>
+    <div style="font-size:22px;font-weight:700;line-height:1.2;color:${T.b>=0?'var(--ht)':'var(--eb)'}">${sn(T.b)}</div>
+    <div style="display:flex;margin-top:8px;font-size:13px;font-weight:600"><div style="flex:1;color:var(--gain)">+ ${fmt(T.i)}</div><div style="flex:1;color:var(--eb)">− ${fmt(T.g)}</div></div></div>
+   <div class="ctl"><div class="chips">${[['a','Todos'],['g','Gastos'],['i','Ingresos']].map(([k,l])=>`<button class="chip ${st.f===k?'on':''}" data-f="${k}">${l}</button>`).join('')}</div>
+    <div class="vt ${st.view==='c'?'c':''}"><div class="th"></div><button class="v ${st.view==='l'?'on':''}" data-v="l" aria-label="Vista de lista"><i class="ti ti-list"></i></button><button class="v ${st.view==='c'?'on':''}" data-v="c" aria-label="Vista de calendario"><i class="ti ti-calendar"></i></button></div></div>`;
+  if(!all.length)return h+`<div style="text-align:center;padding:40px 10px"><div style="font-size:16px;font-weight:600">Sin movimientos en este mes</div><div class="s" style="margin-top:6px">Registra el primero con el botón +.</div></div>`;
+  if(st.view==='l')return h+lista(items,y,m);
+  return h+calendario(items,y,m,cur);
+}
+
+/* Lista agrupada por día, del más reciente al más antiguo */
+function lista(items,y,m){
+  let h='';
+  const days=[...new Set(items.map(x=>x.d))].sort((a,b)=>b-a);
+  if(!days.length)h+=`<div class="s" style="padding:30px 0;text-align:center">Nada que mostrar con este filtro</div>`;
+  days.forEach((d,j)=>{const L=items.filter(x=>x.d===d).reverse(),t=tot(L);
+    h+=`<div class="dh" ${j===0?'style="margin-top:4px"':''}><b>${dayLabel(y,m,d)}</b><span>${sn(t.b)}</span></div>`+L.map((x,k)=>row(x,k===0)).join('');});
+  return h;
+}
+
+/* Calendario: semana desde el lunes, punto rojo si hubo gastos y verde si hubo ingresos */
+function calendario(items,y,m,cur){
+  const n=new Date(y,m+1,0).getDate(),off=(new Date(y,m,1).getDay()+6)%7,last=cur?TODAY.getDate():n;
+  if(st.sel>last||!st.sel)st.sel=last;
+  let h=`<div class="cal">`+['L','M','M','J','V','S','D'].map(w=>`<div class="w">${w}</div>`).join('')+'<div></div>'.repeat(off);
+  for(let d=1;d<=n;d++){
+    const L=items.filter(x=>x.d===d),fu=d>last,hg=L.some(x=>x.t==='g'),hi=L.some(x=>x.t==='i'),sl=d===st.sel;
+    h+=`<button class="d ${fu?'f':''} ${cur&&d===TODAY.getDate()?'t':''} ${sl?'sel':''}" ${fu?'disabled':`data-d="${d}"`}><span>${d}</span><span class="dots">${hg?`<i style="background:${sl?'var(--pic)':'var(--eb)'}"></i>`:''}${hi?`<i style="background:${sl?'var(--pic)':'var(--inc)'}"></i>`:''}</span></button>`;}
+  h+=`</div>`;
+  const L=items.filter(x=>x.d===st.sel),t=tot(L);
+  return h+`<div class="dh" style="margin-top:10px"><b>${dayLabel(y,m,st.sel)}</b><span>${L.length?sn(t.b):''}</span></div>`+(L.length?L.map((x,k)=>row(x,k===0)).join(''):`<div class="s" style="padding:18px 0">Sin movimientos este día</div>`);
+}
+
+Tuki.montar({titulo:'Movimientos',pantalla:'movimientos',fab:true,contenido,
+  clic(t){let b;
+    if(b=t.closest('[data-m]')){let m=st.m+ +b.dataset.m,y=st.y;if(m<0){m=11;y--}if(m>11){m=0;y++}st.m=m;st.y=y;st.sel=0;return true}
+    if(b=t.closest('[data-v]')){st.view=b.dataset.v;return true}
+    if(b=t.closest('[data-f]')){st.f=b.dataset.f;return true}
+    if(b=t.closest('[data-d]')){st.sel=+b.dataset.d;return true}
+    return false}});
+</script>
+</body>
+</html>
