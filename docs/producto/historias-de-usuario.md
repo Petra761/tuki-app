@@ -25,7 +25,9 @@ En Jira, el **título** del ticket es el título corto y la **descripción** sig
 
 ```markdown
 **Como** <rol>
+
 **quiero** <acción concreta>
+
 **para** <beneficio o motivo>
 
 ## Criterios de aceptación
@@ -41,6 +43,7 @@ Detalles de implementación relevantes, si los hay.
 
 ## Reglas para redactar historias
 
+- Las tres líneas **Como**, **quiero** y **para** van en párrafos separados (con una línea en blanco entre ellas) para que se vean en líneas distintas al mostrar el Markdown.
 - Cada historia representa **una sola necesidad**. Si describe más de una acción independiente entre sí (por ejemplo, "quiero registrarme y crear una cuenta"), se separa en dos historias.
 - El título corto debe alcanzar para identificar la historia sin leer el detalle. Empieza con un verbo en infinitivo: "Crear una cuenta".
 - Los criterios de aceptación deben ser verificables: se puede marcar cada uno como cumplido o no cumplido sin ambigüedad. Evitar palabras como "rápido", "fácil" o "adecuado".
