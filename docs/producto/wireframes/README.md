@@ -16,13 +16,22 @@ Wireframes de la app Android de Tuki, en trabajo bajo el ticket TK-37. Cada pant
 - [Pantalla Cuentas](./cuentas.md): balance y cuentas por categoría.
 - [Formulario de nueva cuenta](./nueva-cuenta.md): categoría, nombre y saldo inicial.
 - [Pantalla Más](./mas.md): perfil, opciones en cuadrícula y cierre de sesión.
+- [Bienvenida y acceso con correo](./acceso.md): Google, GitHub, correo y registro.
 - [Prototipo visual](../prototipo/README.md): las pantallas anteriores en HTML, un archivo por pantalla.
 
 ## Pantallas por diseñar
 
 - Formulario para registrar un movimiento.
 - Creación de categorías, con selector de íconos.
-- Inicio de sesión y registro.
+
+## Campos de texto
+
+Un solo estilo en toda la app, de línea simple:
+
+- Sin caja ni fondo: la etiqueta arriba, siempre visible, el texto debajo y una línea.
+- En reposo, línea de 1,5 dp en el color del texto secundario.
+- Con foco, 3 dp en el color de ingreso. Con error, 3 dp en el color de error y el mensaje debajo.
+- El engrosamiento no debe mover el contenido.
 
 ## Cambios que el DESIGN.md debe incorporar
 

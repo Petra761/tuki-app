@@ -23,6 +23,8 @@ Wireframe del formulario para crear una cuenta en la app Android. Ocupa toda la 
 
 Para personas cambian las etiquetas: "Nombre de la persona", y "Me debe" o "Le debo".
 
+El nombre y el monto usan campos de [línea simple](./README.md#campos-de-texto).
+
 ## Reglas del monto
 
 - El dinero se guarda en centavos enteros, nunca con decimales flotantes.
