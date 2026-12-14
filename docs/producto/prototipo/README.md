@@ -23,6 +23,7 @@ prototipo/
 ├── movimientos.html    pantalla Movimientos
 ├── cuentas.html        pantalla Cuentas
 ├── nueva-cuenta.html   formulario de nueva cuenta
+├── movimiento-nuevo.html  registrar un gasto o un ingreso
 ├── bienvenida.html     primera pantalla sin sesión
 ├── correo.html         entrar o crear cuenta con correo
 ├── mas.html            pantalla Más
@@ -46,6 +47,7 @@ Las decisiones de cada una están en [Wireframes](../wireframes/README.md):
 - [Formulario de nueva cuenta](../wireframes/nueva-cuenta.md)
 - [Pantalla Más](../wireframes/mas.md)
 - [Bienvenida y acceso con correo](../wireframes/acceso.md)
+- [Registrar un gasto o un ingreso](../wireframes/movimiento-nuevo.md)
 - [Navegación principal](../wireframes/navegacion.md)
 
 ## Cómo agregar una pantalla

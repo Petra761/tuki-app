@@ -37,8 +37,8 @@ const Tuki=(function(){
       p.querySelector('.fab').hidden=!cfg.fab;p.querySelector('.nav').hidden=cfg.barra===false;
       const sh=p.querySelector('.sheet');sh.classList.toggle('on',hoja);
       sh.innerHTML=`<div class="pn" role="dialog" aria-label="Registrar movimiento"><div class="hn"></div><div style="font-size:16px;font-weight:600;margin-bottom:8px">Registrar</div>
-       <button class="op" data-sheet="0"><div class="ic" style="background:color-mix(in srgb,var(--eb) 14%,transparent);color:var(--eb)"><i class="ti ti-arrow-down-right" aria-hidden="true"></i></div>Gasto</button>
-       <button class="op" data-sheet="0"><div class="ic" style="background:color-mix(in srgb,var(--inc) 14%,transparent);color:var(--inc)"><i class="ti ti-arrow-up-right" aria-hidden="true"></i></div>Ingreso</button>
+       <a class="op" href="movimiento-nuevo.html?tipo=gasto"><div class="ic" style="background:color-mix(in srgb,var(--eb) 14%,transparent);color:var(--eb)"><i class="ti ti-arrow-down-right" aria-hidden="true"></i></div>Gasto</a>
+       <a class="op" href="movimiento-nuevo.html?tipo=ingreso"><div class="ic" style="background:color-mix(in srgb,var(--inc) 14%,transparent);color:var(--inc)"><i class="ti ti-arrow-up-right" aria-hidden="true"></i></div>Ingreso</a>
        <button class="op" data-sheet="0" style="color:var(--t2);justify-content:center;font-size:14px">Cancelar</button></div>`;
     });
   }

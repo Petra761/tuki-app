@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Registrar movimiento · Prototipo visual de Tuki</title>
+<!-- Registrar gasto o ingreso. Descripción en docs/producto/wireframes/movimiento-nuevo.md. Fuente e íconos se cargan de internet solo para el prototipo. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3/dist/tabler-icons.min.css">
+<link rel="stylesheet" href="compartido/estilos.css">
+<style>
+/* Estilos solo de esta pantalla */
+h1,p{margin:0}
+.sc{padding:0 16px 12px}
+.form{display:flex;flex-direction:column;min-height:100%}
+.cab{display:flex;align-items:center;gap:8px;padding-top:10px;margin-left:-8px}
+.x{width:48px;height:48px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:21px;flex:none}
+.seg{flex:1;display:grid;grid-template-columns:1fr 1fr;background:var(--seg);border-radius:24px;padding:3px;margin-right:40px}
+.seg button{min-height:42px;border-radius:21px;text-align:center;font-size:14px;font-weight:500;color:var(--t2)}
+.seg button[aria-checked="true"]{background:var(--thumb);color:var(--tx);font-weight:700;box-shadow:0 0 0 0.5px var(--bd)}
+.seg button[aria-checked="true"]::before{content:"\2713\00a0"}
+.monto{text-align:center;font-weight:700;letter-spacing:-1px;line-height:1.2;padding-top:14px;white-space:nowrap;font-size:44px}
+.monto.largo{font-size:34px}
+.monto.enorme{font-size:27px}
+.efecto{font-size:12px;color:var(--t2);text-align:center;min-height:18px;margin-top:2px}
+.chips{display:flex;gap:6px;justify-content:center;margin-top:10px}
+.chip{display:flex;align-items:center;gap:6px;min-height:40px;padding:0 10px;border-radius:20px;background:var(--sf);border:1px solid var(--bd);font-size:12.5px;font-weight:500;min-width:0;flex:none}
+.chip[data-abrir=cuenta]{flex:0 1 auto}
+.chip span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chip[aria-pressed="true"]{background:var(--pill);border-color:var(--pill);color:#1B1F1D;font-weight:700}
+.cats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px 4px;margin-top:14px}
+.cat{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;color:var(--t2);text-align:center;min-height:60px}
+.cat i{width:52px;height:42px;border-radius:17px;background:var(--sf);border:0.5px solid var(--bd);display:flex;align-items:center;justify-content:center;font-size:21px;color:var(--tx)}
+.cat[aria-checked="true"]{color:var(--tx);font-weight:700}
+.cat[aria-checked="true"] i{background:var(--pill);border:2px solid var(--tx);color:#1B1F1D}
+/* Campo de línea simple, como en el resto de formularios */
+.fila-nota{display:flex;align-items:flex-end;gap:10px;margin-top:8px}
+.nota{flex:1;min-width:0;border-bottom:1.5px solid var(--t2);display:flex}
+.nota:focus-within{border-color:var(--inc);box-shadow:0 1.5px 0 var(--inc)}
+.nota input{border:0;background:none;outline:0;color:var(--tx);font:inherit;font-size:15px;width:100%;height:40px;padding:0}
+.nota input::placeholder{color:var(--t2)}
+.teclas{display:grid;grid-template-columns:repeat(3,1fr);margin-top:auto;padding-top:8px}
+.teclas button{height:48px;font-size:22px;font-weight:500;border-radius:16px;text-align:center}
+.teclas button:active{background:var(--seg)}
+.guardar{min-height:52px;width:100%;border-radius:26px;background:var(--pill);color:#1B1F1D;font-size:15px;font-weight:700;text-align:center;flex:none;margin-top:6px}
+.guardar[aria-disabled="true"]{background:var(--seg);color:var(--t2)}
+.aviso{font-size:12px;text-align:center;min-height:18px;margin-top:6px;color:var(--t2)}
+/* Hojas para elegir cuenta o fecha */
+.hoja{position:absolute;inset:0;z-index:12;display:none;align-items:flex-end;background:var(--scrim)}
+.hoja.on{display:flex}
+.hoja>div{width:100%;max-height:80%;overflow-y:auto;background:var(--bg);border-radius:28px 28px 0 0;padding:16px}
+.fila{display:flex;align-items:center;gap:12px;width:100%;min-height:52px;border-top:0.5px solid var(--bd);font-size:14px}
+.fila i:first-child{font-size:20px}
+.fila .s{margin-left:auto}
+.fila[aria-checked="true"]{font-weight:700}
+.otra{display:flex;align-items:center;justify-content:space-between;min-height:52px;border-top:0.5px solid var(--bd);font-size:14px}
+.otra input{font:inherit;color:var(--tx);background:var(--sf);border:1px solid var(--t2);border-radius:12px;padding:8px}
+.p.d .otra input{color-scheme:dark}
+.aviso.mal{color:var(--eh);font-weight:600}
+.acciones{display:flex;justify-content:flex-end;gap:8px;margin-top:12px}
+.acciones button,.acciones a{display:flex;align-items:center;min-height:48px;padding:0 18px;border-radius:24px;font-size:14px;font-weight:600}
+.acciones .pr{background:var(--pill);color:#1B1F1D}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script src="compartido/datos.js"></script>
+<script src="compartido/marco.js"></script>
+<script>
+const CATS={g:[['soup','Comida'],['bus','Transporte'],['bulb','Servicios'],['movie','Ocio'],['home','Casa'],['heart','Salud'],['shopping-bag','Compras'],['dots','Otros']],
+            i:[['cash','Sueldo'],['briefcase','Freelance'],['bike','Ventas'],['gift','Regalo'],['dots','Otros']]};
+/* Las cuentas de personas quedan fuera mientras no se decida qué significa registrar en ellas */
+const PROPIAS=CUENTAS.filter(c=>c.g!=='personas');
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const hace=n=>{const d=new Date(TODAY);d.setDate(d.getDate()-n);return iso(d)};
+const fechaTexto=f=>{const [y,m,d]=f.split('-').map(Number);return dayLabel(y,m-1,d,false)+(y!==TODAY.getFullYear()?' '+y:'')};
+const MINIMA='2000-01-01'; /* límite provisional */
+
+/* El monto se guarda como texto de lo tecleado y se convierte a centavos enteros */
+const st={k:new URLSearchParams(location.search).get('tipo')==='ingreso'?'i':'g',monto:'',reembolso:false,cat:'',cuenta:1,fecha:iso(TODAY),nota:'',hoja:'',aviso:''};
+const centavos=()=>{const[e,d='']=st.monto.split(',');return Number(e||0)*100+Number((d+'00').slice(0,2))};
+/* Un gasto resta y un ingreso suma; un reembolso o devolución invierte el signo (TK-76) */
+const resta=()=>(st.k==='g')!==st.reembolso;
+
+function tecla(k){
+  if(k==='del')st.monto=st.monto.slice(0,-1);
+  else if(k===','){if(!st.monto.includes(','))st.monto=(st.monto||'0')+','}
+  else{const[e,d]=st.monto.split(',');if(st.monto==='0')st.monto=k;else if(d===undefined?e.length<8:d.length<2)st.monto+=k}
+  st.aviso='';
+}
+
+function contenido(dark){
+  return `<div class="form">
+  <div class="cab"><button class="x" data-salir="1" aria-label="Cerrar sin guardar"><i class="ti ti-x" aria-hidden="true"></i></button>
+    <div class="seg" role="radiogroup" aria-label="Tipo de movimiento"><button role="radio" data-k="g">Gasto</button><button role="radio" data-k="i">Ingreso</button></div></div>
+  <h1 class="monto"></h1>
+  <p class="efecto"></p>
+  <div class="chips"><button class="chip" data-abrir="cuenta" aria-haspopup="dialog"></button><button class="chip" data-abrir="fecha" aria-haspopup="dialog"></button></div>
+  <div class="cats" role="radiogroup" aria-label="Categoría"></div>
+  <div class="fila-nota"><div class="nota"><input class="in-nota" maxlength="100" placeholder="Nota (opcional)" aria-label="Nota opcional" autocomplete="off" enterkeyhint="done"></div><button class="chip" data-reembolso="1"></button></div>
+  <div class="teclas" role="group" aria-label="Teclado del monto">${['1','2','3','4','5','6','7','8','9',',','0','del'].map(k=>`<button data-n="${k}" aria-label="${k==='del'?'Borrar':k===','?'Coma decimal':k}">${k==='del'?'<i class="ti ti-backspace" aria-hidden="true"></i>':k}</button>`).join('')}</div>
+  <button class="guardar" data-guardar="1">Guardar</button>
+  <p class="aviso"></p>
+  <div class="hoja" data-cerrar="1"></div>
+  </div>`;
+}
+
+function hoja(){
+  if(st.hoja==='salir')return `<div role="alertdialog" aria-modal="true" aria-label="Descartar movimiento"><div style="font-size:16px;font-weight:600">¿Descartar este movimiento?</div><p class="s" style="margin-top:6px">Lo que escribiste no se guardará.</p><div class="acciones"><button data-seguir="1">Seguir editando</button><a class="pr" href="inicio.html">Descartar</a></div></div>`;
+  if(st.hoja==='cuenta')return `<div role="dialog" aria-modal="true" aria-label="Elegir cuenta"><div style="font-size:16px;font-weight:600;margin-bottom:8px">Cuenta</div><div role="radiogroup" aria-label="Cuenta">${PROPIAS.map(c=>`<button class="fila" role="radio" aria-checked="${c.id===st.cuenta}" data-cuenta="${c.id}"><i class="ti ti-${GRUPOS[c.g].i}" aria-hidden="true"></i>${c.n}<span class="s">${c.v<0?'− ':''}${fmt(c.v)}</span></button>`).join('')}</div></div>`;
+  return `<div role="dialog" aria-modal="true" aria-label="Elegir fecha"><div style="font-size:16px;font-weight:600;margin-bottom:8px">Fecha</div><div role="radiogroup" aria-label="Fecha">${[0,1,2,3].map(n=>`<button class="fila" role="radio" aria-checked="${st.fecha===hace(n)}" data-fecha="${hace(n)}"><i class="ti ti-calendar" aria-hidden="true"></i>${fechaTexto(hace(n))}</button>`).join('')}
+    </div><label class="otra">Otra fecha<input type="date" class="in-fecha" min="${MINIMA}" max="${iso(TODAY)}" value="${st.fecha}"></label><div class="acciones"><button class="pr" data-usar="1">Usar esa fecha</button></div></div>`;
+}
+
+/* Actualiza los dos teléfonos sin redibujarlos, para no perder el foco */
+function sincroniza(){
+  const v=centavos(),cta=PROPIAS.find(c=>c.id===st.cuenta),[e,d]=st.monto.split(',');
+  const entero=String(Number(e||0)).replace(/\B(?=(\d{3})+(?!\d))/g,'.');
+  const texto=(v?(resta()?'− ':'+ '):'')+'Bs '+entero+(d!==undefined?','+d:'');
+  const queda=cta.v+(resta()?-v:v);
+  document.querySelectorAll('.form').forEach((f,n_)=>{
+    if(n_===0){f.querySelector('.efecto').setAttribute('role','status');f.querySelector('.aviso').setAttribute('role','status')}
+    const m=f.querySelector('.monto');m.textContent=texto;m.setAttribute('aria-label','Monto: '+texto);m.classList.toggle('largo',texto.length>12);m.classList.toggle('enorme',texto.length>15);
+    m.style.color=!v?'var(--t2)':resta()?'var(--eb)':'var(--inc)';
+    f.querySelector('.efecto').textContent=v?cta.n+' quedará en '+(queda<0?'− ':'')+fmt(queda):'Escribe el monto';
+    f.querySelectorAll('[data-k]').forEach(b=>b.setAttribute('aria-checked',b.dataset.k===st.k));
+    f.querySelector('[data-abrir=cuenta]').innerHTML=`<i class="ti ti-${GRUPOS[cta.g].i}" aria-hidden="true"></i><span>${cta.n}</span><i class="ti ti-chevron-down" aria-hidden="true"></i>`;
+    f.querySelector('[data-abrir=fecha]').innerHTML=`<i class="ti ti-calendar" aria-hidden="true"></i><span>${fechaTexto(st.fecha)}</span>`;
+    const r=f.querySelector('[data-reembolso]');r.setAttribute('aria-pressed',st.reembolso);
+    r.innerHTML=`<i class="ti ti-${st.reembolso?'check':'arrow-back-up'}" aria-hidden="true"></i><span>${st.k==='g'?'Reembolso':'Devolución'}</span>`;
+    const cats=f.querySelector('.cats');
+    if(cats.dataset.k!==st.k){cats.dataset.k=st.k;cats.innerHTML=CATS[st.k].map(([i,n])=>`<button class="cat" role="radio" data-c="${n}"><i class="ti ti-${i}" aria-hidden="true"></i>${n}</button>`).join('')}
+    cats.querySelectorAll('[data-c]').forEach(b=>b.setAttribute('aria-checked',b.dataset.c===st.cat));
+    const n=f.querySelector('.in-nota');if(n.value!==st.nota)n.value=st.nota;
+    f.querySelector('.guardar').setAttribute('aria-disabled',!v||!st.cat);
+    const av=f.querySelector('.aviso');av.textContent=st.aviso;av.classList.toggle('mal',!!st.aviso&&!st.aviso.startsWith('En la app'));
+    const h=f.querySelector('.hoja');h.classList.toggle('on',!!st.hoja);h.innerHTML=st.hoja?hoja():'';
+  });
+}
+
+/* Al abrir una hoja el foco entra en ella, y al cerrarla vuelve a quien la abrió */
+let volverA='';
+function enfoca(i){
+  const f=document.querySelectorAll('.form')[i];
+  if(!f)return;
+  (st.hoja?f.querySelector('.hoja [aria-checked=true],.hoja button'):volverA&&f.querySelector(volverA))?.focus({preventScroll:true});
+}
+Tuki.montar({titulo:'Registrar movimiento',pantalla:'',fab:false,barra:false,contenido,
+  clic(t){
+    const tel=[...document.querySelectorAll('.form')].indexOf(t.closest('.form')),antes=st.hoja;
+    const b=t.closest('button'),d=b?b.dataset:{};
+    if(t.classList.contains('hoja'))st.hoja='';
+    else if(!b)return false;
+    else if(d.salir){
+      if(!centavos()&&!st.cat&&!st.nota){location.href='inicio.html';return false}
+      st.hoja='salir';volverA='.x';
+    }
+    else if(d.seguir)st.hoja='';
+    else if(d.usar){
+      const v=t.closest('.form').querySelector('.in-fecha').value;
+      if(!v||v<MINIMA||v>iso(TODAY))st.aviso='Elige una fecha válida, que no sea futura.';else{st.fecha=v;st.aviso=''}
+      st.hoja='';
+    }
+    else if(d.k){if(d.k!==st.k){st.k=d.k;st.cat='';st.reembolso=false}}
+    else if(d.c){st.cat=d.c;st.aviso=''}
+    else if(d.n)tecla(d.n);
+    else if(d.reembolso)st.reembolso=!st.reembolso;
+    else if(d.abrir){st.hoja=d.abrir;volverA='[data-abrir='+d.abrir+']'}
+    else if(d.cuenta){st.cuenta=Number(d.cuenta);st.hoja=''}
+    else if(d.fecha){st.fecha=d.fecha;st.hoja=''}
+    else if(d.guardar)st.aviso=!centavos()?'Escribe un monto mayor a 0.':!st.cat?'Elige una categoría.':'En la app, aquí se guarda y vuelve.';
+    else return false;
+    sincroniza();
+    if(antes!==st.hoja)enfoca(tel);
+    return false;
+  }});
+const raiz=document.getElementById('root');
+raiz.addEventListener('input',e=>{if(e.target.matches('.in-nota')){st.nota=e.target.value;sincroniza()}});
+/* También se puede escribir el monto con un teclado físico */
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&st.hoja){const i=[...document.querySelectorAll('.form')].indexOf(e.target.closest('.form'));st.hoja='';sincroniza();enfoca(i);return}
+  if(st.hoja||e.target.matches('input')||e.ctrlKey||e.metaKey)return;
+  const k=e.key==='Backspace'?'del':e.key==='.'?',':e.key;
+  if(/^(\d|,|del)$/.test(k)){tecla(k);sincroniza()}
+});
+/* El marco vuelve a dibujar al cambiar de tema: hay que rellenar otra vez */
+new MutationObserver(sincroniza).observe(raiz,{childList:true});
+sincroniza();
+</script>
+</body>
+</html>
