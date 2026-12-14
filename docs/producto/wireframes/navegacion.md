@@ -49,5 +49,4 @@ Consideraciones:
 ## Pendientes
 
 - Etiquetas de la barra: abreviarlas o no.
-- Formulario de registro de movimientos.
 - Íconos definitivos (ver el [índice de wireframes](./README.md#pendientes-generales)).

@@ -17,11 +17,12 @@ Wireframes de la app Android de Tuki, en trabajo bajo el ticket TK-37. Cada pant
 - [Formulario de nueva cuenta](./nueva-cuenta.md): categoría, nombre y saldo inicial.
 - [Pantalla Más](./mas.md): perfil, opciones en cuadrícula y cierre de sesión.
 - [Bienvenida y acceso con correo](./acceso.md): Google, GitHub, correo y registro.
+- [Registrar un gasto o un ingreso](./movimiento-nuevo.md): monto, cuenta, categoría, fecha y nota.
 - [Prototipo visual](../prototipo/README.md): las pantallas anteriores en HTML, un archivo por pantalla.
 
 ## Pantallas por diseñar
 
-- Formulario para registrar un movimiento.
+- Detalle de un movimiento, para editarlo o eliminarlo.
 - Creación de categorías, con selector de íconos.
 
 ## Campos de texto
