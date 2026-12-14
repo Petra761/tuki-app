@@ -16,16 +16,17 @@
 .sc{padding-bottom:16px}
 .form{display:flex;flex-direction:column;min-height:100%}
 h1,h2,fieldset,legend{margin:0;padding:0;border:0;font:inherit}
-.hd{display:flex;align-items:center;gap:4px;padding:10px 0 6px;margin-left:-12px}
 .x{width:48px;height:48px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:21px}
 .muestra{width:150px;margin:6px auto 0;display:flex;flex-direction:column}
 .muestra .tile{width:150px}
 .et{display:flex;justify-content:space-between;font-size:13px;font-weight:600;margin:14px 0 6px}
 .et .s{font-weight:400}
-.cats{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.op-c{display:flex;align-items:center;gap:8px;min-height:48px;padding:0 10px;border:1px solid var(--bd);border-radius:14px;background:var(--sf);font-size:13px;font-weight:500}
-.op-c i{font-size:19px}
-.op-c[aria-checked="true"]{background:var(--pill);border-color:var(--pill);color:var(--pic);font-weight:700}
+.cats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.op-c{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;color:var(--t2);text-align:center;min-height:60px}
+.op-c .mosaico{width:44px;height:38px;border-radius:15px;background:var(--sf);border:0.5px solid var(--bd);display:flex;align-items:center;justify-content:center;font-size:20px;color:var(--tx)}
+.op-c[aria-checked="true"]{color:var(--tx);font-weight:700}
+.op-c[aria-checked="true"] .mosaico{background:var(--pill);border:2px solid var(--tx);color:#1B1F1D}
+.cab{display:flex;align-items:center;gap:8px;padding-top:10px;margin-left:-8px}
 /* Campos de línea simple, como en el acceso con correo */
 .campo{display:flex;align-items:center;gap:8px;border-bottom:1.5px solid var(--t2);min-height:48px}
 .campo:focus-within{border-color:var(--inc);box-shadow:0 1.5px 0 var(--inc)}
@@ -37,8 +38,6 @@ h1,h2,fieldset,legend{margin:0;padding:0;border:0;font:inherit}
 .sentido button{min-height:42px;text-align:center;border-radius:21px;font-size:13px;font-weight:500;color:var(--t2)}
 .sentido button[aria-checked="true"]{background:var(--thumb);color:var(--tx);font-weight:700;box-shadow:0 0 0 0.5px var(--bd)}
 /* La opción elegida lleva una marca, no solo color */
-.op-c[aria-checked="true"]::after{content:"\2713";margin-left:auto}
-.sentido button[aria-checked="true"]::before{content:"\2713\00a0"}
 .sentido{margin:0 0 8px}
 .ayuda{font-size:12px;color:var(--t2);margin-top:6px}
 .guardar{margin-top:auto;min-height:52px;width:100%;border-radius:26px;background:var(--pill);color:var(--pic);font-size:15px;font-weight:700;text-align:center;flex:none}
@@ -73,10 +72,10 @@ function limpiar(t,pegado){
 function contenido(dark){
   const i=dark?'o':'c'; /* ids distintos en cada teléfono */
   return `<div class="form">
-  <div class="hd"><a class="x" href="cuentas.html" aria-label="Cerrar sin guardar"><i class="ti ti-x" aria-hidden="true"></i></a><h1 style="font-size:18px;font-weight:600">Nueva cuenta</h1></div>
+  <div class="cab"><a class="x" href="cuentas.html" aria-label="Cerrar sin guardar"><i class="ti ti-x" aria-hidden="true"></i></a><h1 style="font-size:19px;font-weight:600">Nueva cuenta</h1></div>
   <div class="muestra" aria-hidden="true"></div>
   <div class="et">Categoría</div>
-  <div class="cats" role="radiogroup" aria-label="Categoría">${Object.entries(TIPOS).map(([k,c])=>`<button class="op-c" role="radio" data-c="${k}"><i class="ti ti-${GRUPOS[k].i}" aria-hidden="true"></i>${c[0]}</button>`).join('')}</div>
+  <div class="cats" role="radiogroup" aria-label="Categoría">${Object.entries(TIPOS).map(([k,c])=>`<button class="op-c" role="radio" data-c="${k}"><span class="mosaico" aria-hidden="true"><i class="ti ti-${GRUPOS[k].i}"></i></span>${GRUPOS[k].l.replace(' digitales','')}</button>`).join('')}</div>
   <div class="et"><label class="ln" for="nombre-${i}"></label><span class="s cuenta" id="cuenta-${i}"></span></div><span class="campo"><input class="in-nombre" id="nombre-${i}" aria-describedby="cuenta-${i}" maxlength="50" autocomplete="off" enterkeyhint="next"></span>
   <div class="et"><label for="monto-${i}">Saldo inicial</label></div>
   <div class="sentido" role="radiogroup" aria-label="Sentido del saldo"><button role="radio" data-signo="1"></button><button role="radio" data-signo="-1"></button></div>

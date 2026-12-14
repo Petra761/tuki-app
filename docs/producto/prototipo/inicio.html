@@ -12,12 +12,11 @@
 <link rel="stylesheet" href="compartido/estilos.css">
 <style>
 /* Estilos solo de esta pantalla */
-.hd{display:flex;justify-content:space-between;align-items:center;padding-top:16px;margin-bottom:14px}
 .av{width:38px;height:38px;border-radius:50%;background:#C7F25A;color:#162420;display:flex;align-items:center;justify-content:center;font-weight:600}
-.seg{position:relative;display:flex;background:var(--seg);border-radius:22px;padding:3px;margin:18px 0 14px}
-.seg .th{position:absolute;top:3px;bottom:3px;left:3px;width:calc(50% - 3px);background:var(--thumb);border-radius:19px;border:0.5px solid var(--bd);transition:transform .25s cubic-bezier(.3,.8,.3,1)}
+.seg{position:relative;display:flex;background:var(--seg);border-radius:24px;padding:3px;margin:18px 0 14px}
+.seg .th{position:absolute;top:3px;bottom:3px;left:3px;width:calc(50% - 3px);background:var(--thumb);border-radius:21px;border:0.5px solid var(--bd);transition:transform .25s cubic-bezier(.3,.8,.3,1)}
 .seg.i .th{transform:translateX(100%)}
-.tab{position:relative;flex:1;padding:8px 0;font-size:13px;font-weight:500;color:var(--t2);display:flex;justify-content:center;align-items:center;gap:5px}
+.tab{position:relative;flex:1;padding:8px 0;font-size:14px;min-height:42px;font-weight:500;color:var(--t2);display:flex;justify-content:center;align-items:center;gap:5px}
 .tab.on{color:var(--tx);font-weight:600}
 .pie{animation:pie .6s cubic-bezier(.3,.8,.3,1) both}
 @keyframes pie{from{opacity:0;transform:rotate(-70deg) scale(.88)}}
@@ -47,7 +46,7 @@ function contenido(dark){
     svg+=`<circle cx="50" cy="50" r="38" fill="none" stroke="${cols[j]}" stroke-width="15" stroke-dasharray="${Math.max(len-1.8,0.1)} ${C}" stroke-dashoffset="${-off}"/>`;off+=len;
     lg+=`<div class="lg"><i style="background:${cols[j]}"></i><span style="flex:1">${n}</span><span style="font-weight:${j===0?600:400}">${Math.round(f*100)}%</span></div>`;});
   const pct=T.i?Math.round(T.g/T.i*100):0,ult=all.slice(-6).reverse();
-  return `<div class="hd"><div><div class="s">Hola, Herberth</div><div style="font-size:19px;font-weight:600">Inicio</div></div><div class="av" aria-hidden="true">H</div></div>
+  return `<div class="hd" style="margin-bottom:10px"><div><div class="s">Hola, Herberth</div><div style="font-size:19px;font-weight:600">Inicio</div></div><div class="av" aria-hidden="true">H</div></div>
   <div class="hero"><div class="l">Balance total · todas las cuentas</div><div style="font-size:32px;font-weight:700;line-height:1.25">${fmt(SALDO_TOTAL)}</div>
    <div class="l" style="margin-bottom:14px">Este mes <span style="color:var(--gain);font-weight:600">${sn(T.b)}</span></div>
    <div style="display:flex;border-top:0.5px solid var(--h2);padding-top:12px"><div style="flex:1"><div class="l">Ingresos</div><div style="font-size:14px;font-weight:600;color:var(--gain)">+ ${fmt(T.i)}</div></div>

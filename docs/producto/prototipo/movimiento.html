@@ -32,11 +32,11 @@ const st={borrar:false};
 function contenido(){
   const cab=t=>`<div class="cab"><a class="atras" href="movimientos.html" onclick="if(document.referrer){history.back();return false}" aria-label="Volver"><i class="ti ti-arrow-left" aria-hidden="true"></i></a><h1>${t}</h1></div>`;
   if(!x)return `<div class="pant">${cab('Movimiento')}<div class="vacio"><i class="ti ti-file-unknown" aria-hidden="true"></i><b>Movimiento no encontrado</b><p>Puede que ya lo hayas eliminado.</p></div></div>`;
-  const icono=CATS[x.t].find(c=>c[1]===x.c)?.[0]||'dots',color=x.t==='i'?'var(--inc)':'var(--eb)';
+  const icono=CATS[x.t].find(c=>c[1]===x.c)?.[0]||'dots',tono=x.t==='i'?'inc':(x.v>=15000?'eb':'es'),color='var(--'+tono+')';
   const cuenta=CUENTAS.find(c=>c.n===x.a);
   const fila=(i,l,v)=>`<div class="fila"><i class="ti ti-${i}" aria-hidden="true"></i>${l}<span class="der">${v}</span></div>`;
   return `<div class="pant">${cab(x.t==='i'?'Ingreso':'Gasto')}
-  <div class="resumen"><span class="mosaico grande" aria-hidden="true"><i class="ti ti-${icono}"></i></span><p class="monto${x.v>=1e8?' largo':''}" style="color:${color}">${sg(x.t,x.v)}</p></div>
+  <div class="resumen"><span class="mosaico grande" style="background:color-mix(in srgb,${color} 14%,transparent);border:0;color:${color}" aria-hidden="true"><i class="ti ti-${icono}"></i></span><p class="monto${x.v>=1e8?' largo':''}" style="color:${color}">${sg(x.t,x.v)}</p></div>
   <div class="lista">${fila('category','Categoría',x.c)}${fila(GRUPOS[cuenta.g].i,'Cuenta',esc(x.a))}${fila('calendar','Fecha',dayLabel(x.y,x.m,x.d,false))}${fila('note','Nota',esc(x.n))}</div>
   <a class="boton fin" href="movimiento-nuevo.html?editar=${x.id}"><i class="ti ti-pencil" aria-hidden="true"></i>Editar</a>
   <button class="peligro" data-eliminar="1"><i class="ti ti-trash" aria-hidden="true"></i>Eliminar movimiento</button>

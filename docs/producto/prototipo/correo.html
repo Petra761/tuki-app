@@ -21,7 +21,7 @@ h1,p{margin:0}
 /* El isotipo, grande y saliendo por la esquina, da identidad sin estorbar */
 .deco{position:absolute;right:-92px;top:-40px;width:200px;transform:rotate(-12deg);pointer-events:none}
 .deco svg{width:100%;height:auto;display:block}
-.atras{position:relative;margin-top:12px;width:48px;height:48px;border-radius:50%;background:var(--sf);border:0.5px solid var(--bd);display:flex;align-items:center;justify-content:center;font-size:21px}
+.atras{position:relative;margin-top:10px;margin-left:-8px;width:48px;height:48px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:21px}
 h1{position:relative;font-size:38px;line-height:1.08;font-weight:700;letter-spacing:-1px;margin-top:40px}
 .hl{background:linear-gradient(transparent 60%,var(--marca) 60% 92%,transparent 92%);padding:0 2px}
 .sub{font-size:14px;color:var(--t2);margin-top:8px;line-height:1.5}
@@ -92,7 +92,7 @@ function contenido(dark){
   <h1>${crear?'Crea tu <br><span class="hl">cuenta</span>':'Hola de<br><span class="hl">nuevo</span>'}</h1>
   ${crear?'':'<p class="sub">Entra para ver cómo van tus cuentas.</p>'}
   <form novalidate>
-  ${crear?`<div class="campo c-nombre"><span class="in"><label for="nombre-${i}">Nombre</label><input class="in-nombre" id="nombre-${i}" autocomplete="name" maxlength="50" placeholder="Ana Pérez" aria-describedby="nn-${i}" enterkeyhint="next"></span></div>
+  ${crear?`<div class="campo c-nombre"><span class="in"><label for="nombre-${i}">Nombre</label><input class="in-nombre" id="nombre-${i}" autocomplete="name" maxlength="50" placeholder="Tu nombre" aria-describedby="nn-${i}" enterkeyhint="next"></span></div>
   <p class="nota n-nombre" id="nn-${i}"></p>`:''}
   <div class="campo c-correo"><span class="in"><label for="correo-${i}">Correo</label><input class="in-correo" id="correo-${i}" type="email" inputmode="email" autocomplete="email" placeholder="nombre@correo.com" aria-describedby="nc-${i}" enterkeyhint="next"></span><i class="ti ti-circle-check ok" aria-hidden="true"></i></div>
   <p class="nota n-correo" id="nc-${i}"></p>

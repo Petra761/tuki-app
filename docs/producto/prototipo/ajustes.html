@@ -38,7 +38,7 @@ function contenido(){
   if(estado==='cargando')return `<div class="pant">${cab}<div class="quien" role="status"><span class="oculto">Cargando tu perfil…</span><span class="hueso" style="width:72px;height:72px;border-radius:50%"></span><span class="hueso" style="width:140px"></span><span class="hueso" style="width:180px"></span></div></div>`;
   if(estado==='error')return `<div class="pant">${cab}<div class="vacio" role="alert"><i class="ti ti-wifi-off" aria-hidden="true"></i><b>No pudimos cargar tu perfil</b><p>Revisa tu conexión y vuelve a intentar.</p></div><a class="boton" href="ajustes.html"><i class="ti ti-refresh" aria-hidden="true"></i>Reintentar</a></div>`;
   return `<div class="pant">${cab}
-  <div class="quien"><span class="avatar" aria-hidden="true">A</span><p style="font-size:18px;font-weight:700">Ana Pérez</p><p class="s">ana@ejemplo.com</p></div>
+  <div class="quien"><span class="avatar" aria-hidden="true">H</span><p style="font-size:18px;font-weight:700">Herberth</p><p class="s">herberth@ejemplo.com</p></div>
   <div class="hero plan"><i class="ti ti-package" aria-hidden="true"></i><span style="flex:1"><span class="l" style="display:block">Plan de suscripción</span><b>Free</b></span></div>
   <div class="lista">${fila('moon','Tema','Del sistema')}${fila('coin','Moneda','Bs')}${fila('info-circle','Versión','0.1.0')}</div>
   <button class="peligro" style="margin-top:auto" data-salir="1"><i class="ti ti-logout" aria-hidden="true"></i>Cerrar sesión</button>

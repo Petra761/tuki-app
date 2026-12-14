@@ -13,7 +13,6 @@
 <link rel="stylesheet" href="compartido/tarjetas.css">
 <style>
 /* Estilos solo de esta pantalla */
-.hd{display:flex;justify-content:space-between;align-items:center;padding:16px 0 12px}
 h1,h2{margin:0;font:inherit}
 .add{width:48px;height:48px;border-radius:50%;background:var(--pill);color:var(--pic);display:flex;align-items:center;justify-content:center;font-size:20px}
 .cat{display:flex;align-items:center;gap:8px;width:100%;min-height:48px;margin-top:10px}
@@ -49,7 +48,7 @@ function categoria([k,g]){
 }
 
 function contenido(){
-  const cabecera=`<div class="hd"><h1 style="font-size:19px;font-weight:600">Cuentas</h1><a class="add" href="nueva-cuenta.html" aria-label="Agregar cuenta"><i class="ti ti-plus" aria-hidden="true"></i></a></div>`;
+  const cabecera=`<div class="hd"><h1>Cuentas</h1><a class="ib" href="nueva-cuenta.html" aria-label="Agregar cuenta"><i class="ti ti-plus" aria-hidden="true"></i></a></div>`;
   /* Sin ninguna cuenta: invitar a crear la primera (TK-68) */
   if(!CUENTAS.length)return cabecera+`<div class="vacia"><div style="font-size:15px;font-weight:600">Todavía no tienes cuentas</div><p class="s">Crea la primera para empezar a registrar tu dinero.</p><a class="add" href="nueva-cuenta.html" style="width:auto;border-radius:24px;padding:0 20px;font-size:14px;font-weight:600;display:inline-flex">Crear cuenta</a></div>`;
   return cabecera+`<div class="hero" style="container-type:inline-size"><div class="l">Balance total</div><div class="total" style="color:${total<0?'var(--eh)':'var(--ht)'}">${saldoTexto(total)}</div></div>

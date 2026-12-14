@@ -22,7 +22,8 @@ const Tuki=(function(){
       document.querySelectorAll('.tg button').forEach(x=>x.classList.toggle('on',x===b));monta();
     });
   }
-  function dock(sc){sc.parentElement.classList.toggle('dk',sc.scrollTop+sc.clientHeight>=sc.scrollHeight-6)}
+  /* La barra se funde con el borde solo al llegar al final de una pantalla que se desplaza */
+  function dock(sc){sc.parentElement.classList.toggle('dk',sc.scrollHeight>sc.clientHeight&&sc.scrollTop+sc.clientHeight>=sc.scrollHeight-6)}
   function monta(){
     const modos=tema==='ambos'?[['','Tema claro'],['d','Tema oscuro']]:tema==='claro'?[['','Tema claro']]:[['d','Tema oscuro']];
     root.innerHTML=modos.map(([c,l])=>`<div><div class="p ${c}"><div class="vp"><div class="sc"></div><button class="fab" data-sheet="1" aria-label="Registrar movimiento"><i class="ti ti-plus" aria-hidden="true"></i></button><nav class="nav" aria-label="Navegación principal"></nav><div class="sheet"></div></div></div><div class="cap">${l}</div></div>`).join('');
@@ -32,7 +33,7 @@ const Tuki=(function(){
   function pinta(reset){
     root.querySelectorAll('.p').forEach(p=>{
       const dark=p.classList.contains('d'),sc=p.querySelector('.sc'),t=sc.scrollTop;
-      sc.innerHTML=cfg.contenido(dark);sc.scrollTop=reset?0:t;dock(sc);
+      sc.classList.toggle('cf',!!cfg.fab);sc.innerHTML=cfg.contenido(dark);sc.scrollTop=reset?0:t;dock(sc);
       p.querySelector('.nav').innerHTML=NAV.map(([k,i,l])=>`<a class="n ${cfg.pantalla===k?'a':''}" href="${k}.html" ${cfg.pantalla===k?'aria-current="page"':''}><b><i class="ti ti-${i}" aria-hidden="true"></i></b>${l}</a>`).join('');
       p.querySelector('.fab').hidden=!cfg.fab;p.querySelector('.nav').hidden=cfg.barra===false;
       const sh=p.querySelector('.sheet');sh.classList.toggle('on',hoja);

@@ -27,11 +27,11 @@
 <script>
 /* ?estado=error muestra el fallo de conexión; "Reintentar" vuelve a la carga */
 const st={error:new URLSearchParams(location.search).get('estado')==='error'};
-const fila=a=>`<div class="fila"><span class="hueso" style="width:36px;height:36px;border-radius:50%"></span><span style="flex:1"><span class="hueso" style="width:${a}%"></span><span class="hueso" style="width:${a-25}%;margin-top:8px"></span></span><span class="hueso" style="width:64px"></span></div>`;
+const fila=a=>`<div class="fila"><span class="hueso" style="width:38px;height:36px;border-radius:14px"></span><span style="flex:1"><span class="hueso" style="width:${a}%"></span><span class="hueso" style="width:${a-25}%;margin-top:8px"></span></span><span class="hueso" style="width:64px"></span></div>`;
 function contenido(){
-  const cab='<h1 style="padding-top:16px;font-size:19px;font-weight:600">Movimientos</h1>';
+  const cab='<div class="hd"><h1>Movimientos</h1></div>';
   if(st.error)return `<div class="pant">${cab}<div class="centro" role="alert"><div class="vacio"><i class="ti ti-wifi-off" aria-hidden="true"></i><b>Sin conexión</b><p>No pudimos cargar tus datos.<br>Revisa tu internet y vuelve a intentar.</p></div><button class="boton" data-re="1"><i class="ti ti-refresh" aria-hidden="true"></i>Reintentar</button></div></div>`;
-  return `<div class="pant">${cab}<div role="status" aria-label="Cargando movimientos"><span class="hueso" style="height:96px;border-radius:24px"></span><div class="lista" style="margin-top:14px">${[70,55,80,60,75,50].map(fila).join('')}</div></div></div>`;
+  return `<div class="pant">${cab}<div role="status" aria-label="Cargando movimientos"><span class="hueso" style="height:92px;border-radius:20px"></span><div style="display:flex;gap:6px;margin-top:12px"><span class="hueso" style="width:64px;height:36px;border-radius:18px"></span><span class="hueso" style="width:64px;height:36px;border-radius:18px"></span><span class="hueso" style="width:64px;height:36px;border-radius:18px"></span></div><div class="lista" style="margin-top:14px">${[70,55,80,60,75,50].map(fila).join('')}</div></div></div>`;
 }
 Tuki.montar({titulo:'Carga y error',pantalla:'movimientos',fab:false,contenido,
   clic(t){if(!t.closest('[data-re]'))return false;st.error=false;return true}});
