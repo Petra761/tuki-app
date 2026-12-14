@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Más · Prototipo visual de Tuki</title>
+<!-- Pantalla Más. Descripción en docs/producto/wireframes/mas.md. Fuente e íconos se cargan de internet solo para el prototipo. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3/dist/tabler-icons.min.css">
+<link rel="stylesheet" href="compartido/estilos.css">
+<style>
+/* Estilos solo de esta pantalla */
+h1,h2{margin:0;font:inherit}
+.perfil{display:flex;align-items:center;gap:12px;width:100%}
+.avatar{width:48px;height:48px;border-radius:50%;background:var(--pill);color:#1B1F1D;display:flex;align-items:center;justify-content:center;font-size:19px;font-weight:700;flex:none}
+.tit{font-size:13px;font-weight:600;margin:16px 0 8px}
+.opc{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+/* Sin cajas: un botón redondo con el nombre debajo */
+.op-m{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;font-size:12px;font-weight:500;line-height:1.25;min-height:88px}
+.op-m .bola{width:60px;height:60px;border-radius:22px;background:var(--sf);border:0.5px solid var(--bd);display:flex;align-items:center;justify-content:center;font-size:26px}
+.op-m.pronto{color:var(--t2)}
+.op-m.pronto .bola{background:none;border:1px dashed var(--t2)}
+.salir{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:48px;margin-top:6px;color:var(--eh);font-size:14px;font-weight:600}
+.aviso{font-size:12px;color:var(--t2);text-align:center;min-height:16px;margin-top:2px}
+.sc{padding-bottom:88px}
+.dlg{position:absolute;inset:0;z-index:12;background:var(--scrim);display:flex;align-items:center;justify-content:center;padding:20px}
+.dlg>div{background:var(--bg);border-radius:28px;padding:22px;width:100%}
+.dlg .acc{display:flex;gap:8px;justify-content:flex-end;margin-top:18px}
+.dlg button{min-height:48px;padding:0 18px;border-radius:24px;font-size:14px;font-weight:600}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script src="compartido/datos.js"></script>
+<script src="compartido/marco.js"></script>
+<script>
+/* Contenido tomado de las opciones del Tuki original. "Ahora" es lo que ya tiene historia de usuario en Jira */
+const AHORA=[['category','Categorías','categorias.html'],['settings','Ajustes','ajustes.html']]; /* Perfil es la tarjeta de arriba */
+const LUEGO=[['chart-pie','Presupuestos'],['bolt','Atajos'],['tag','Marcadores'],['stack-2','Tipos de cuenta'],['shield-check','Seguridad'],['help-circle','Ayuda']];
+const st={aviso:'',salir:false};
+
+const opcion=([i,n,url])=>{const b=`<span class="bola" aria-hidden="true"><i class="ti ti-${i}"></i></span><span>${n}</span>`;
+  return url?`<a class="op-m" href="${url}">${b}</a>`:`<button class="op-m pronto" data-op="${n}" aria-label="${n}, próximamente">${b}</button>`};
+
+function contenido(){
+  return `<h1 class="hd">Más</h1>
+  <a class="hero perfil" href="ajustes.html" aria-label="Ver mi perfil, Herberth"><span class="avatar" aria-hidden="true">H</span><span style="flex:1;min-width:0"><span style="display:block;font-size:16px;font-weight:600">Herberth</span><span class="l">herberth@ejemplo.com</span></span><i class="ti ti-chevron-right" aria-hidden="true"></i></a>
+  <h2 class="tit">Opciones</h2><div class="opc">${AHORA.map(opcion).join('')}</div>
+  <h2 class="tit">Próximamente</h2><div class="opc">${LUEGO.map(opcion).join('')}</div>
+  <button class="salir" data-salir="1"><i class="ti ti-logout" aria-hidden="true"></i>Cerrar sesión</button>
+  <p class="aviso" role="status">${st.aviso}</p>
+  ${st.salir?`<div class="dlg"><div role="alertdialog" aria-label="Cerrar sesión"><div style="font-size:17px;font-weight:600">¿Cerrar sesión?</div><p class="s" style="margin-top:8px;line-height:1.5">Tendrás que iniciar sesión otra vez para ver tus datos.</p><div class="acc"><button data-salir="0">Cancelar</button><button data-salir="ok" style="background:var(--pill);color:#1B1F1D">Cerrar sesión</button></div></div></div>`:''}`;
+}
+
+Tuki.montar({titulo:'Más',pantalla:'mas',fab:false,contenido,
+  clic(t){
+    const o=t.closest('[data-op]'),s=t.closest('[data-salir]');
+    if(o)st.aviso=o.dataset.op+' llega en una versión posterior.';
+    else if(s){st.salir=s.dataset.salir==='1';st.aviso=s.dataset.salir==='ok'?'En la app, aquí vuelve al inicio de sesión.':''}
+    else return false;
+    return true;
+  }});
+</script>
+</body>
+</html>

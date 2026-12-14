@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Detalle de movimiento · Prototipo visual de Tuki</title>
+<!-- Ver, editar y eliminar un movimiento (TK-80, TK-81). Descripción en docs/producto/wireframes/movimiento.md. Fuente e íconos se cargan de internet solo para el prototipo. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3/dist/tabler-icons.min.css">
+<link rel="stylesheet" href="compartido/estilos.css">
+<link rel="stylesheet" href="compartido/formas.css">
+<style>
+/* Estilos solo de esta pantalla */
+.resumen{text-align:center;display:flex;flex-direction:column;align-items:center;gap:6px;margin-top:8px}
+.mosaico.grande{width:72px;height:62px;border-radius:24px;font-size:32px}
+.monto{font-size:40px;font-weight:700;letter-spacing:-1px;white-space:nowrap}
+.monto.largo{font-size:30px}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script src="compartido/datos.js"></script>
+<script src="compartido/marco.js"></script>
+<script src="compartido/formas.js"></script>
+<script>
+/* Sin ?id= muestra el último movimiento del mes; con uno que no existe, "no encontrado" */
+const id=new URLSearchParams(location.search).get('id');
+const x=id?movimiento(id):{...gen(2026,11).at(-1),y:2026,m:11};
+const st={borrar:false};
+function contenido(){
+  const cab=t=>`<div class="cab"><a class="atras" href="movimientos.html" onclick="if(document.referrer){history.back();return false}" aria-label="Volver"><i class="ti ti-arrow-left" aria-hidden="true"></i></a><h1>${t}</h1></div>`;
+  if(!x)return `<div class="pant">${cab('Movimiento')}<div class="vacio"><i class="ti ti-file-unknown" aria-hidden="true"></i><b>Movimiento no encontrado</b><p>Puede que ya lo hayas eliminado.</p></div></div>`;
+  const icono=CATS[x.t].find(c=>c[1]===x.c)?.[0]||'dots',tono=x.t==='i'?'inc':(x.v>=15000?'eb':'es'),color='var(--'+tono+')';
+  const cuenta=CUENTAS.find(c=>c.n===x.a);
+  const fila=(i,l,v)=>`<div class="fila"><i class="ti ti-${i}" aria-hidden="true"></i>${l}<span class="der">${v}</span></div>`;
+  return `<div class="pant">${cab(x.t==='i'?'Ingreso':'Gasto')}
+  <div class="resumen"><span class="mosaico grande" style="background:color-mix(in srgb,${color} 14%,transparent);border:0;color:${color}" aria-hidden="true"><i class="ti ti-${icono}"></i></span><p class="monto${x.v>=1e8?' largo':''}" style="color:${color}">${sg(x.t,x.v)}</p></div>
+  <div class="lista">${fila('category','Categoría',x.c)}${fila(GRUPOS[cuenta.g].i,'Cuenta',esc(x.a))}${fila('calendar','Fecha',dayLabel(x.y,x.m,x.d,false))}${fila('note','Nota',esc(x.n))}</div>
+  <a class="boton fin" href="movimiento-nuevo.html?editar=${x.id}"><i class="ti ti-pencil" aria-hidden="true"></i>Editar</a>
+  <button class="peligro" data-eliminar="1"><i class="ti ti-trash" aria-hidden="true"></i>Eliminar movimiento</button>
+  ${st.borrar?dialogo('¿Eliminar este movimiento?','El saldo de '+x.a+' volverá a ser el de antes. No se puede deshacer.','<button data-cerrar="1">Cancelar</button><a class="pr" href="movimientos.html">Eliminar</a>'):''}</div>`;
+}
+Tuki.montar({titulo:'Detalle de movimiento',pantalla:'',fab:false,barra:false,contenido,
+  clic(t){
+    const b=t.closest('button');if(!b)return false;
+    if(b.dataset.eliminar){st.borrar=true;enfocar(b,'.dlg button')}
+    else if(b.dataset.cerrar){st.borrar=false;enfocar(b,'[data-eliminar]')}
+    else return false;
+    return true}});
+</script>
+</body>
+</html>
