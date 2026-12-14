@@ -37,7 +37,6 @@ Durante el diseño de las pantallas se cambiaron decisiones que el `DESIGN.md` t
 | Oscuro: pastilla activa | lima con ícono oscuro | igual, y el selector usa pista `#1C332E` con pieza `#2C5446` |
 | Superficie de tarjetas | no estaba en la tabla de uso | claro `#FFFFFF`, oscuro `#1C332E`, ya definidas en el `DESIGN.md` |
 | Gasto sobre la tarjeta destacada | el color de gasto normal | claro `#C4301B`, oscuro `#FF9078`. En oscuro, `#FF6347` sobre `#24473A` da 3,5 y no alcanza 4,5 |
-| Formas decorativas de las tarjetas de cuenta | no existía | rol nuevo: claro `#D3D9CC`, oscuro `#3A6655` |
 | Barra inferior | cinco secciones | cuatro destinos: Inicio, Movimientos, Cuentas y Más |
 | Barra inferior: forma | fija | burbuja flotante que se funde con el borde al final del scroll |
 

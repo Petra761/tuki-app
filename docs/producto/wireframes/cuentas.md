@@ -10,14 +10,14 @@ Wireframe de la pantalla Cuentas de la app Android: el balance y las cuentas agr
 
 Todo es una cuenta, incluidas las personas. Las categorías de las maquetas son:
 
-| Categoría | Forma de la tarjeta |
-| --------- | ------------------- |
-| Efectivo | Esquinas casi rectas y un círculo arriba a la derecha |
-| Tarjetas | Esquinas redondeadas y un chip |
-| Billeteras digitales | Base muy redondeada y una solapa lateral |
-| Personas | Muy redondeada, centrada, con la inicial |
+| Categoría | Forma de la tarjeta | Fondo claro | Fondo oscuro |
+| --------- | ------------------- | ----------- | ------------ |
+| Efectivo | Billetera: costuras y una correa lima con broche | `#EAF4CF` | `#24473A` |
+| Tarjetas | Tarjeta bancaria: chip lima y señal sin contacto | `#E9ECE3` | `#12201C` |
+| Billeteras digitales | Celular: marco grueso, muesca y QR | `#FFFFFF` | `#1C332E` |
+| Personas | Muy redondeada, centrada, con la inicial en un círculo lima | `#FFFFFF` | `#1C332E` |
 
-La forma permite reconocer la categoría sin depender del color: el rojo y el verde se reservan para el dinero. Los nombres de las cuentas de ejemplo son genéricos. La moneda oficial de la app es el boliviano (Bs); otras monedas se evaluarán en el futuro.
+Se usan solo colores de la paleta de Tuki: las categorías se distinguen sobre todo por la forma. El rojo y el verde se reservan para el dinero. Los nombres de las cuentas de ejemplo son genéricos. La moneda oficial de la app es el boliviano (Bs); otras monedas se evaluarán en el futuro.
 
 ## Estructura, de arriba hacia abajo
 
@@ -52,7 +52,7 @@ Del backlog (TK-68, TK-69, TK-70 y TK-71):
 
 ## Propuestas descartadas
 
-Carrusel, pila, burbujas y barra de reparto. El carrusel y la pila escondían cuentas y obligaban a elegir entre dos vistas; las burbujas y la barra no se leían bien con deudas.
+Carrusel, pila, burbujas y barra de reparto. El carrusel y la pila escondían cuentas y obligaban a elegir entre dos vistas; las burbujas y la barra no se leían bien con deudas. También se descartó dar a cada categoría un color ajeno a la paleta: no encajaba en el tema oscuro.
 
 ## Pendientes y decisiones abiertas
 
