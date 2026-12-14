@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Acceso con correo · Prototipo visual de Tuki</title>
+<!-- Entrar o crear cuenta con correo. Descripción en docs/producto/wireframes/acceso.md. Fuente e íconos se cargan de internet solo para el prototipo. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3/dist/tabler-icons.min.css">
+<link rel="stylesheet" href="compartido/estilos.css">
+<link rel="stylesheet" href="compartido/tarjetas.css">
+<style>
+/* Estilos solo de esta pantalla */
+.sc{padding:0 22px 18px;overflow-x:hidden}
+.p{--marca:#C7F25A;--err:#C4301B}
+.p.d{--marca:#2C5446;--err:#FF9078}
+h1,p{margin:0}
+.c{position:relative;display:flex;flex-direction:column;min-height:100%}
+/* El isotipo, grande y saliendo por la esquina, da identidad sin estorbar */
+.deco{position:absolute;right:-92px;top:-40px;width:200px;transform:rotate(-12deg);pointer-events:none}
+.deco svg{width:100%;height:auto;display:block}
+.atras{position:relative;margin-top:12px;width:48px;height:48px;border-radius:50%;background:var(--sf);border:0.5px solid var(--bd);display:flex;align-items:center;justify-content:center;font-size:21px}
+h1{position:relative;font-size:38px;line-height:1.08;font-weight:700;letter-spacing:-1px;margin-top:40px}
+.hl{background:linear-gradient(transparent 60%,var(--marca) 60% 92%,transparent 92%);padding:0 2px}
+.sub{font-size:14px;color:var(--t2);margin-top:8px;line-height:1.5}
+/* Campos de línea simple: etiqueta arriba y una línea debajo, sin caja */
+.campo{display:flex;align-items:center;gap:8px;height:60px;margin-top:10px;border-bottom:1.5px solid var(--t2)}
+/* La línea se engrosa con una sombra, para no mover el contenido */
+.campo:focus-within{border-color:var(--inc);box-shadow:0 1.5px 0 var(--inc)}
+.campo.mal{border-color:var(--err);box-shadow:0 1.5px 0 var(--err)}
+.campo.c-clave{margin-top:0}
+.reg .campo.c-clave{margin-top:10px}
+.campo .in{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:flex-end;height:100%;padding-bottom:6px}
+.campo label{font-size:12px;font-weight:500;color:var(--t2)}
+.campo input{border:0;background:none;outline:0;color:var(--tx);font:inherit;font-size:17px;width:100%;padding:0;height:30px}
+.campo input::placeholder{color:var(--t2)}
+.ok{font-size:21px;color:var(--inc);margin-right:8px;visibility:hidden}
+.ojo{width:48px;height:48px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:21px;color:var(--t2);flex:none}
+.nota{font-size:12px;color:var(--t2);margin-top:8px;min-height:18px}
+.nota.mal{color:var(--err);font-weight:500}
+/* Medidor: 8 tramos, uno por cada carácter que falta */
+.medidor{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;margin-top:10px}
+.medidor span{height:4px;border-radius:2px;background:var(--tr)}
+.medidor span.on{background:var(--inc)}
+.cta{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:60px;margin-top:14px;padding:0 8px 0 24px;border-radius:30px;background:var(--pill);color:#1B1F1D;font-size:16px;font-weight:700}
+.cta b{width:44px;height:44px;border-radius:50%;background:#1B1F1D;color:#C7F25A;display:flex;align-items:center;justify-content:center;font-size:21px}
+.caja-error{display:flex;gap:10px;align-items:center;margin-top:14px;font-size:13px;line-height:1.4;color:var(--err);font-weight:500}
+.caja-error i{font-size:20px;flex:none}
+.caja-error button{margin-left:auto;min-height:48px;font-weight:700;color:var(--tx);text-decoration:underline}
+.pie{margin-top:auto;padding-top:14px}
+.o{display:flex;align-items:center;gap:10px;font-size:12px;color:var(--t2)}
+.o::before,.o::after{content:"";flex:1;height:1px;background:var(--bd)}
+.redes{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.redes button{height:52px;border-radius:26px;background:var(--sf);border:0.5px solid var(--bd);display:flex;align-items:center;justify-content:center;gap:8px;font-size:14px;font-weight:600}
+.redes i{font-size:20px}
+.cambio{text-align:center;font-size:14px;color:var(--t2);margin-top:8px}
+.cambio button{min-height:48px;padding:0 6px;font-weight:700;color:var(--tx);text-decoration:underline;text-underline-offset:3px}
+.aviso{font-size:12px;color:var(--t2);text-align:center;min-height:18px}
+.nota.bien{color:var(--inc);font-weight:500}
+/* El registro tiene cuatro campos: cabecera más baja y campos más compactos */
+.reg .deco{width:168px;right:-80px;top:-46px}
+.reg h1{font-size:30px;margin-top:34px;margin-bottom:8px}
+.reg h1 br{display:none}
+.reg .campo{height:58px;margin-top:10px}
+.reg .nota{min-height:0;margin-top:4px}
+.reg .nota:empty{margin-top:0}
+.reg .medidor{margin-top:8px}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script src="compartido/datos.js"></script>
+<script src="compartido/logo.js"></script>
+<script src="compartido/marco.js"></script>
+<script>
+const q=new URLSearchParams(location.search);
+const ESTADOS={credenciales:'Correo o contraseña incorrectos.',sinred:'No hay conexión. Revisa tu internet.',existe:'Ese correo ya tiene una cuenta.'};
+/* ?modo=crear abre el registro. ?estado=credenciales|sinred|existe muestra cada error */
+const st={nombre:'',clave2:'',modo:q.get('modo')==='crear'?'crear':'entrar',estado:Object.hasOwn(ESTADOS,q.get('estado'))?q.get('estado'):'',correo:'',clave:'',ver:false,intentado:false,aviso:''};
+if(st.estado==='existe')st.modo='crear';
+if(st.estado==='credenciales')st.modo='entrar';
+const correoOk=()=>/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(st.correo.trim()); /* el teclado puede dejar un espacio al autocompletar */
+const claveOk=()=>st.modo==='crear'?st.clave.length>=8:st.clave.length>0;
+
+function contenido(dark){
+  const i=dark?'o':'c',crear=st.modo==='crear';
+  return `<div class="c${crear?' reg':''}">
+  <div class="deco" aria-hidden="true">${LOGO}</div>
+  <a class="atras" href="bienvenida.html" aria-label="Volver"><i class="ti ti-arrow-left" aria-hidden="true"></i></a>
+  <h1>${crear?'Crea tu <br><span class="hl">cuenta</span>':'Hola de<br><span class="hl">nuevo</span>'}</h1>
+  ${crear?'':'<p class="sub">Entra para ver cómo van tus cuentas.</p>'}
+  <form novalidate>
+  ${crear?`<div class="campo c-nombre"><span class="in"><label for="nombre-${i}">Nombre</label><input class="in-nombre" id="nombre-${i}" autocomplete="name" maxlength="50" placeholder="Ana Pérez" aria-describedby="nn-${i}" enterkeyhint="next"></span></div>
+  <p class="nota n-nombre" id="nn-${i}"></p>`:''}
+  <div class="campo c-correo"><span class="in"><label for="correo-${i}">Correo</label><input class="in-correo" id="correo-${i}" type="email" inputmode="email" autocomplete="email" placeholder="nombre@correo.com" aria-describedby="nc-${i}" enterkeyhint="next"></span><i class="ti ti-circle-check ok" aria-hidden="true"></i></div>
+  <p class="nota n-correo" id="nc-${i}"></p>
+  <div class="campo c-clave"><span class="in"><label for="clave-${i}">Contraseña</label><input class="in-clave" type="password" id="clave-${i}" autocomplete="${crear?'new-password':'current-password'}" aria-describedby="nk-${i}" enterkeyhint="${crear?'next':'done'}"></span><button type="button" class="ojo" data-ver="1"><i class="ti" aria-hidden="true"></i></button></div>
+  ${crear?'<div class="medidor" aria-hidden="true">'+'<span></span>'.repeat(8)+'</div>':''}
+  <p class="nota n-clave" id="nk-${i}"></p>
+  ${crear?`<div class="campo c-clave2"><span class="in"><label for="clave2-${i}">Confirmar contraseña</label><input class="in-clave2" type="password" id="clave2-${i}" autocomplete="new-password" aria-describedby="nr-${i}" enterkeyhint="done"></span></div>
+  <p class="nota n-clave2" id="nr-${i}"></p>`:''}
+  ${st.estado?`<div class="caja-error" role="alert"><i class="ti ti-${st.estado==='sinred'?'wifi-off':'alert-circle'}" aria-hidden="true"></i><span>${ESTADOS[st.estado]}</span>${st.estado==='sinred'?'<button type="button" data-reintentar="1">Reintentar</button>':st.estado==='existe'?'<button type="button" data-modo="entrar">Entrar</button>':''}</div>`:''}
+  <button class="cta" type="submit"><span>${crear?'Crear cuenta':'Entrar'}</span><b aria-hidden="true"><i class="ti ti-arrow-right"></i></b></button>
+  </form>
+  <div class="pie">
+    ${crear?'':`<div class="o">o continúa con</div>
+    <div class="redes"><button data-op="Google" aria-label="Continuar con Google"><i class="ti ti-brand-google" aria-hidden="true"></i>Google</button><button data-op="GitHub" aria-label="Continuar con GitHub"><i class="ti ti-brand-github" aria-hidden="true"></i>GitHub</button></div>`}
+    <p class="cambio">${crear?'¿Ya tienes cuenta?':'¿No tienes cuenta?'} <button data-modo="${crear?'entrar':'crear'}">${crear?'Entra':'Créala'}</button></p>
+    <p class="aviso" role="status">${st.aviso}</p>
+  </div></div>`;
+}
+
+/* Actualiza los dos teléfonos sin redibujar, para no perder el foco al escribir */
+function sincroniza(){
+  const falta=8-st.clave.length;
+  document.querySelectorAll('.c').forEach((f,n)=>{
+    const c=f.querySelector('.in-correo'),k=f.querySelector('.in-clave'),ojo=f.querySelector('.ojo');
+    if(c.value!==st.correo)c.value=st.correo;if(k.value!==st.clave)k.value=st.clave;
+    k.type=st.ver?'text':'password';
+    if(st.modo==='crear'){
+      const nom=f.querySelector('.in-nombre'),k2=f.querySelector('.in-clave2'),nn=f.querySelector('.n-nombre'),nr=f.querySelector('.n-clave2');
+      if(nom.value!==st.nombre)nom.value=st.nombre;if(k2.value!==st.clave2)k2.value=st.clave2;k2.type=k.type;
+      const malN=st.intentado&&!st.nombre.trim(),igual=st.clave2!==''&&st.clave2===st.clave;
+      /* avisa que no coinciden al enviar, o cuando ya escribió tantos caracteres como la primera */
+      const malR=!igual&&(st.intentado||(st.clave2!==''&&st.clave2.length>=st.clave.length));
+      f.querySelector('.c-nombre').classList.toggle('mal',malN);nom.setAttribute('aria-invalid',malN);
+      f.querySelector('.c-clave2').classList.toggle('mal',malR);k2.setAttribute('aria-invalid',malR);
+      nn.textContent=malN?'Escribe tu nombre.':'';nn.classList.toggle('mal',malN);
+      nr.textContent=malR?(st.clave2?'Las contraseñas no coinciden.':'Repite la contraseña.'):igual?'Las contraseñas coinciden.':'';
+      nr.classList.toggle('mal',malR);nr.classList.toggle('bien',igual);
+    }
+    ojo.setAttribute('aria-pressed',st.ver);
+    f.querySelector('.ok').style.visibility=correoOk()?'visible':'hidden';
+    ojo.setAttribute('aria-label',st.ver?'Ocultar contraseña':'Mostrar contraseña');
+    ojo.firstElementChild.className='ti ti-eye'+(st.ver?'-off':'');
+    const malC=st.intentado&&!correoOk(),malK=st.intentado&&!claveOk();
+    f.querySelector('.c-correo').classList.toggle('mal',malC);f.querySelector('.c-clave').classList.toggle('mal',malK);
+    c.setAttribute('aria-invalid',malC);k.setAttribute('aria-invalid',malK);
+    const nc=f.querySelector('.n-correo'),nk=f.querySelector('.n-clave');
+    nc.textContent=malC?'Escribe un correo válido.':'';nc.classList.toggle('mal',malC);
+    nk.textContent=st.modo==='crear'?(falta>0?(st.clave?'Faltan '+falta+(falta===1?' carácter.':' caracteres.'):'Mínimo 8 caracteres.'):'Contraseña lista.'):(malK?'Escribe tu contraseña.':'');
+    nk.classList.toggle('mal',malK);
+    f.querySelectorAll('.medidor span').forEach((s,j)=>s.classList.toggle('on',j<st.clave.length));
+  });
+}
+
+Tuki.montar({titulo:'Acceso con correo',pantalla:'',fab:false,barra:false,contenido,
+  clic(t){
+    const m=t.closest('[data-modo]'),o=t.closest('[data-op]');
+    if(t.closest('[data-ver]')){st.ver=!st.ver;sincroniza();return false}
+    if(m){st.modo=m.dataset.modo;st.estado='';st.intentado=false;st.aviso='';st.clave='';st.clave2='';st.ver=false}
+    else if(o)st.aviso='En la app, aquí se abre '+o.dataset.op+'.';
+    else if(t.closest('[data-reintentar]')){st.estado='';st.aviso='En la app, aquí se vuelve a intentar.'}
+    else return false;
+    return true;
+  }});
+const raiz=document.getElementById('root');
+raiz.addEventListener('input',e=>{
+  if(e.target.matches('.in-correo'))st.correo=e.target.value;
+  else if(e.target.matches('.in-clave'))st.clave=e.target.value;
+  else if(e.target.matches('.in-clave2'))st.clave2=e.target.value;
+  else if(e.target.matches('.in-nombre'))st.nombre=e.target.value;
+  sincroniza();
+});
+raiz.addEventListener('submit',e=>{
+  e.preventDefault();
+  const i=[...raiz.querySelectorAll('.c')].indexOf(e.target.closest('.c'));
+  /* primer campo con error, en el orden en que se ven */
+  const crear=st.modo==='crear';
+  const malo=crear&&!st.nombre.trim()?'.in-nombre':!correoOk()?'.in-correo':!claveOk()?'.in-clave':crear&&st.clave2!==st.clave?'.in-clave2':'';
+  st.intentado=true;st.estado='';st.aviso=malo?'':'En la app, aquí entra al inicio.';
+  Tuki.pinta(false);sincroniza();
+  /* el foco va al primer campo con error */
+  const f=raiz.querySelectorAll('.c')[i];
+  if(malo)f.querySelector(malo).focus();
+});
+/* El marco vuelve a dibujar al cambiar de estado o de tema: hay que rellenar otra vez */
+new MutationObserver(cambios=>{if(cambios.some(c=>c.target.matches('.sc,#root')))sincroniza()}).observe(raiz,{childList:true,subtree:true});
+sincroniza();
+</script>
+</body>
+</html>

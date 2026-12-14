@@ -23,11 +23,14 @@ prototipo/
 ├── movimientos.html    pantalla Movimientos
 ├── cuentas.html        pantalla Cuentas
 ├── nueva-cuenta.html   formulario de nueva cuenta
+├── bienvenida.html     primera pantalla sin sesión
+├── correo.html         entrar o crear cuenta con correo
 ├── mas.html            pantalla Más
 └── compartido/
     ├── estilos.css     colores por tema, marco del celular, barra inferior
     ├── tarjetas.css    tarjetas de cuenta, usadas por Cuentas y Nueva cuenta
     ├── datos.js        datos de ejemplo y formato de dinero
+    ├── logo.js         copia del logo para las pantallas de acceso
     └── marco.js        tema claro y oscuro, barra inferior y hoja de registro
 ```
 
@@ -42,6 +45,7 @@ Las decisiones de cada una están en [Wireframes](../wireframes/README.md):
 - [Pantalla Cuentas](../wireframes/cuentas.md)
 - [Formulario de nueva cuenta](../wireframes/nueva-cuenta.md)
 - [Pantalla Más](../wireframes/mas.md)
+- [Bienvenida y acceso con correo](../wireframes/acceso.md)
 - [Navegación principal](../wireframes/navegacion.md)
 
 ## Cómo agregar una pantalla
