@@ -1,6 +1,6 @@
 # Diseño visual de Tuki
 
-Fecha de redacción: 11-12-2026
+Fecha de redacción: 14-12-2026
 
 Autor: Herberth
 
@@ -13,19 +13,20 @@ Autor: Herberth
 - [Dinero en pantalla](#dinero-en-pantalla)
 - [Forma y espacio](#forma-y-espacio)
 - [Componentes](#componentes)
+- [Carga, error y vacío](#carga-error-y-vacío)
 - [Movimiento](#movimiento)
 - [Accesibilidad](#accesibilidad)
 - [Decisiones pendientes](#decisiones-pendientes)
 
 Reglas visuales de la app Android: marca, color, tipografía, dinero en pantalla, componentes y movimiento. Las reglas del [AGENTS.md de la app](./AGENTS.md) mandan que colores, tipografías y componentes sigan este documento.
 
-> **Estado: borrador.** Las decisiones de color, tipografía y movimiento se tomaron con maquetas de prueba. El diseño de cada pantalla (wireframes) se hace en TK-37 y no está aquí. Lo que no se pudo verificar o sigue sin decidir está en [Decisiones pendientes](#decisiones-pendientes).
+> **Estado: borrador.** Los valores salen del prototipo de pantallas hecho en TK-37; los wireframes describen cada pantalla y no se repiten aquí. Nada de esto se probó todavía en la app. Lo que sigue sin verificar o sin decidir está en [Decisiones pendientes](#decisiones-pendientes).
 
 ## Principios
 
 1. **El color cuenta el dinero.** El verde lima es lo que entra y la gama de rojo a naranja es lo que sale.
 2. **El color nunca va solo.** Todo monto lleva signo, y el nivel de un gasto se distingue también por el peso de la letra.
-3. **El lima resalta, no rellena.** Se usa en puntos pequeños; nunca como fondo de una tarjeta.
+3. **El lima marca la acción y la selección.** Rellena botones principales y lo elegido; no se usa como fondo de pantallas ni de listas.
 4. **Tema claro y oscuro con los mismos roles.** Cada rol de color tiene un valor por tema.
 5. **El movimiento explica, no decora.** Cada animación comunica un cambio de estado.
 
@@ -42,7 +43,7 @@ El logo es una billetera con una tarjeta lima detrás y otra de naranja a rojo. 
 
 Reglas:
 
-- Sobre fondo claro se usa la versión negra. El lima contra blanco tiene un contraste de 1,3 a 1, y el logo a color casi no se lee.
+- El lima contra blanco tiene un contraste de 1,3 a 1. Sobre fondo claro el logo a color del prototipo (bienvenida y carga) se lee poco en sus partes lima; donde deba leerse bien se usa la versión negra.
 - No se recolorea ni se deforma el logo.
 
 Los SVG se trazaron a partir de un PNG de 1536 por 1024, con degradados reconstruidos de colores medidos en cuatro puntos. Son una aproximación fiel pero no el original: si hay un archivo vectorial de origen, debe reemplazarlos.
@@ -55,22 +56,28 @@ Los colores se usan por su **rol**, no por su valor. En el código no hay colore
 
 | Rol | Tema claro | Tema oscuro | Uso |
 | --- | ---------- | ----------- | --- |
-| Fondo | `#F1F4ED` | `#162420` | Fondo de la pantalla |
-| Superficie | `#FFFFFF` | `#1C332E` | Tarjetas y listas |
-| Borde | `#E1E6DB` | `#27443B` | Líneas de 0,5 px entre filas y tarjetas |
-| Texto | `#162420` | `#F1F4ED` | Texto principal |
-| Texto secundario | `#5C6B64` | `#9DB0A6` | Etiquetas, fechas, ayudas |
-| Ingreso | `#3C6B14` | `#C7F25A` | Montos de ingreso y su ícono |
+| Fondo | `#F6F7F3` | `#162420` | Fondo de la pantalla |
+| Superficie | `#FFFFFF` | `#1C332E` | Chips, mosaicos de ícono y tarjetas |
+| Borde | `#E3E6DF` | `#27443B` | Líneas de 0,5 px entre filas |
+| Texto | `#1B1F1D` | `#F1F4ED` | Texto principal |
+| Texto secundario | `#5E6662` | `#9DB0A6` | Etiquetas, fechas, ayudas y línea de los campos |
+| Ingreso | `#3C6B14` | `#C7F25A` | Montos de ingreso, foco e indicador de carga |
 | Gasto grande | `#C4301B` | `#FF6347` | Gastos de importe alto |
 | Gasto chico | `#B8450F` | `#FD8443` | Gastos de importe bajo y la barra "gastado del ingreso" |
-| Destacada | `#162420` | `#24473A` | Tarjeta del saldo total |
-| Texto sobre destacada | `#F1F4ED` | `#F1F4ED` | Cifra del saldo |
-| Secundario sobre destacada | `#C9D6CE` | `#F1F4ED` | Etiqueta "Saldo total" |
-| Pista | `#D6DDCF` | `#27443B` | Fondo de las barras de progreso |
-| Acento lima | `#C7F25A` | `#C7F25A` | Ver [Dónde se permite el lima](#dónde-se-permite-el-lima) |
-| Pastilla activa y botón flotante | fondo `#162420`, ícono `#C7F25A` | fondo `#C7F25A`, ícono `#162420` | Sección activa de la barra inferior y botón `+` |
+| Gasto sobre destacada, error y eliminar | `#C4301B` | `#FF9078` | Gastos en la tarjeta destacada, errores y acciones que borran o cierran |
+| Destacada | `#EAF4CF` | `#24473A` | Tarjeta del saldo total y del plan |
+| Texto sobre destacada | `#1B1F1D` | `#F1F4ED` | Cifra del saldo |
+| Secundario sobre destacada | `#4D5750` | `#C9D6CE` | Etiquetas de la tarjeta |
+| Lima | `#C7F25A` | `#C7F25A` | Ver [Dónde se permite el lima](#dónde-se-permite-el-lima) |
+| Texto sobre lima | `#1B1F1D` | `#162420` | Botón principal, pastilla activa y botón `+` |
+| Pista | `#DDE2D8` | `#27443B` | Fondo de las barras y bloques de carga |
+| Pista del selector | `#E9ECE3` | `#1C332E` | Fondo del selector segmentado |
+| Pieza del selector | `#FFFFFF` | `#2C5446` | Opción elegida del selector |
+| Barra inferior | `#FFFFFF` | `#12201C` | Fondo de la navegación |
 
-El rojo del tema claro es oscuro a propósito: el rojo brillante `#F5452A` solo alcanza 3,3 de contraste sobre el fondo claro. En el tema oscuro, el rojo base sube a `#FF6347` porque `#FF5A3D` quedaba en 4,3 sobre la superficie.
+El rojo del tema claro es oscuro a propósito: el rojo brillante `#F5452A` solo alcanza 3,3 de contraste sobre un fondo claro. En el tema oscuro, el rojo base sube a `#FF6347` porque `#FF5A3D` quedaba en 4,3 sobre la superficie. Sobre la tarjeta destacada oscura, `#FF6347` da 3,5 y por eso se usa `#FF9078`.
+
+El rojo de error y de eliminar es el mismo del gasto. Es la única excepción a que el rojo signifique dinero, y siempre va con un texto o un ícono.
 
 ### Contrastes medidos
 
@@ -78,32 +85,34 @@ Calculados con la fórmula de contraste de WCAG 2.x. El mínimo es 4,5 a 1 para 
 
 | Par | Tema claro | Tema oscuro |
 | --- | ---------- | ----------- |
-| Texto sobre superficie | 16,1 | 12,1 |
-| Texto sobre fondo | 14,5 | 14,5 |
-| Texto secundario sobre superficie | 5,6 | 5,9 |
-| Ingreso sobre superficie | 6,4 | 10,4 |
+| Texto sobre fondo | 15,5 | 14,5 |
+| Texto sobre superficie | 16,7 | 12,1 |
+| Texto secundario sobre fondo | 5,5 | 7,0 |
+| Texto secundario sobre superficie | 5,9 | 5,9 |
+| Ingreso sobre fondo | 5,9 | 12,5 |
+| Gasto grande sobre fondo | 5,2 | 5,5 |
 | Gasto grande sobre superficie | 5,5 | 4,6 |
-| Gasto chico sobre superficie | 5,4 | 5,5 |
-| Gasto grande sobre fondo | 5,0 | 5,5 |
-| Gasto chico sobre fondo | 4,9 | no medido |
-| Lima sobre destacada | 12,5 | 8,0 |
-| Texto sobre destacada | 14,5 | 9,3 |
-| Ícono sobre pastilla y botón flotante | 12,5 | 12,5 |
-| Botón flotante sobre fondo | 14,5 | 12,5 |
-| Relleno naranja sobre pista | 3,9 | 4,3 |
-| Pista sobre superficie | 1,4 | 1,3 |
+| Gasto chico sobre fondo | 5,0 | 6,5 |
+| Texto sobre destacada | 14,6 | 9,3 |
+| Secundario sobre destacada | 6,6 | 6,9 |
+| Ingreso sobre destacada | 5,5 | 8,0 |
+| Gasto sobre destacada | 4,8 | 4,7 |
+| Texto sobre lima | 12,9 | 12,5 |
+| Relleno de gasto chico sobre pista | 4,1 | 4,3 |
+| Destacada sobre fondo | 1,1 | 1,6 |
+| Lima sobre fondo | 1,2 | 12,5 |
+
+La tarjeta destacada casi no se separa del fondo claro: se distingue por forma y tinte, no por contraste. Lo mismo pasa con el lima como relleno en tema claro; por eso lo elegido lleva además negrita y, en mosaicos de categoría, un borde.
 
 ### Dónde se permite el lima
 
-El lima intenso cansa la vista cuando ocupa áreas grandes. Solo se usa en:
+- Botón principal, botón `+`, pastilla de la sección activa y chip activo.
+- Lo elegido: categoría, categoría de cuenta e ícono.
+- Avatar y detalles de las tarjetas de cuenta.
+- El texto de ingresos y el anillo de carga en el tema oscuro.
+- La decoración de la pantalla de acceso con correo.
 
-- el botón flotante `+` (tema oscuro) o su ícono (tema claro);
-- el avatar, con la letra oscura;
-- la pastilla de la sección activa;
-- la cifra de ganancia sobre la tarjeta destacada;
-- el texto de ingresos en el tema oscuro.
-
-Nunca es el fondo de una tarjeta, de una lista o de una pantalla.
+La tarjeta destacada del tema claro usa un lima muy pálido (`#EAF4CF`), no el lima intenso. Nunca es el fondo de una pantalla ni de una lista.
 
 ### Gasto grande y gasto chico
 
@@ -123,7 +132,9 @@ Las categorías se ordenan de mayor a menor gasto y toman los colores de esta es
 | 4 | `#F29A5C` | 2,2 | `#FF9457` | 6,2 |
 | 5 | `#F8C9A4` | 1,5 | `#FFB27C` | 7,6 |
 
-En el tema claro, las posiciones 4 y 5 quedan por debajo de 3 a 1. Para compensarlo:
+Los ingresos usan una escala de verdes: en claro `#2D5410`, `#4F8A1C`, `#86B83F`, `#BFDC8A` y `#DDEBB8`; en oscuro `#C7F25A`, `#A9D645`, `#8BB838`, `#6D9A2C` y `#557E22`. Sus contrastes no están medidos.
+
+En el tema claro, las posiciones 4 y 5 de gasto quedan por debajo de 3 a 1. Para compensarlo:
 
 - Las porciones llevan un separador entre ellas.
 - Toda porción tiene una leyenda con su monto y su porcentaje.
@@ -148,10 +159,11 @@ Lo verificado en el archivo oficial `Rubik[wght].ttf` (repositorio `google/fonts
 
 ### Escala
 
-Valores de la maqueta; se confirman con los wireframes.
+Valores del prototipo.
 
 | Uso | Tamaño | Peso |
 | --- | ------ | ---- |
+| Monto al registrar o en el detalle | 40 a 44, menor si es largo | 700 |
 | Saldo total | 32 | 700 |
 | Título de pantalla | 19 | 600 |
 | Título de sección | 16 | 600 |
@@ -170,33 +182,60 @@ El dinero se guarda y se transmite como entero en centavos. La conversión a bol
 - **Formato:** `Bs 4.486,25`. Punto para los miles y coma para los decimales; `Bs` va antes de la cifra.
 - **Signo:** los movimientos y los totales de ingresos y gastos llevan `+` o `−`, con un espacio antes de `Bs`. El signo menos es el carácter `−` (U+2212), no un guion.
 - **Color y peso:** el signo va siempre, además del color. El nivel del gasto se distingue por el peso, como indica [Gasto grande y gasto chico](#gasto-grande-y-gasto-chico).
-- **Saldo total:** se muestra sin signo. Qué hacer si es negativo está pendiente.
-- **Lo que escribe la persona:** los campos de monto aceptan signo menos, como indica el [AGENTS.md de la app](./AGENTS.md).
+- **Saldo total:** se muestra sin signo si es positivo y con `−` si es negativo.
+- **Lo que escribe la persona:** el [AGENTS.md de la app](./AGENTS.md) pide que los campos de monto acepten signo menos. En el prototipo, al registrar se elige "Reembolso" o "Devolución", y al crear una cuenta, "Tengo" o "Debo".
+- **Montos largos:** la letra se achica; nunca se cortan.
 
 ## Forma y espacio
 
-Valores de la maqueta; son provisionales hasta tener los wireframes.
+| Elemento | Esquinas |
+| -------- | -------- |
+| Tarjeta destacada, hojas y diálogos | 28 |
+| Botón principal (52 de alto) | píldora |
+| Barra inferior | 30 |
+| Chips y botones de cuenta o fecha | píldora |
+| Mosaico de ícono y fila de movimiento | 14 o 15 |
+| Botón de volver, cerrar o agregar | círculo |
 
-- Tarjetas con esquinas redondeadas de 18, contenedores de ícono de 12 y chips de 16. La pastilla activa de la barra inferior es una píldora.
-- Bordes de 0,5 px y sin sombras.
-- Separaciones de 8, 10, 12, 14 y 16.
+- El ícono de una categoría va en un cuadrado redondeado. El círculo queda para avatares y personas.
+- Las tarjetas de cuenta tienen una forma por categoría: billetera para efectivo, tarjeta para las tarjetas, teléfono para las billeteras digitales y muy redondeada para las personas.
+- Bordes de 0,5 px y sin sombras. Margen lateral de 16; separaciones de 6 a 16.
+- No se apilan cajas dentro de cajas.
 
 ## Componentes
 
-Aquí solo se define cómo se usa el color en cada componente. La disposición de las pantallas va en los wireframes.
+Aquí se define cómo se usa cada pieza. La disposición de cada pantalla va en los wireframes.
 
 | Componente | Regla |
 | ---------- | ----- |
-| Tarjeta destacada | Muestra el saldo total, con el rol Destacada de fondo. La ganancia del mes va en lima. Hay una sola por pantalla. |
-| Fila de movimiento | El ícono y el monto toman el color del monto. La categoría y la fecha van en texto secundario. |
-| Barra de progreso | Pista más relleno. "Gastado del ingreso" usa el color de gasto chico; cada categoría usa su color del pastel. |
+| Cabecera | Pestañas: título a la izquierda. Pantallas secundarias: flecha para volver si solo se consulta, `x` para cerrar si se edita. |
+| Barra inferior | Cuatro destinos: Inicio, Movimientos ("Movim."), Cuentas y Más. Flota como una burbuja y se funde con el borde al final de una pantalla que se desplaza. La sección activa lleva pastilla, ícono y etiqueta en negrita. |
+| Botón `+` | Lima con ícono oscuro, solo en Inicio y Movimientos. Abre una hoja con Gasto e Ingreso. La lista deja espacio para que no tape el último elemento. |
+| Botón principal | Uno por pantalla, lima, ancho completo y abajo. Se ve apagado mientras falten datos y al tocarlo dice qué falta. |
+| Acción destructiva | Texto en color de error con ícono, debajo del botón principal. Pide confirmación. |
+| Campo de texto | Línea simple: etiqueta arriba y línea de 1,5 en color secundario; 3 con foco o error, sin mover el contenido. |
+| Selector segmentado | Pista y una sola pieza elegida, en negrita. Sin marca de verificación. |
+| Chips de filtro | El activo usa lima. |
+| Fila de lista | 56 de alto, separadas por una línea; sin caja. |
+| Fila de movimiento | Ícono con un tinte del color del monto, nombre, categoría y monto. |
+| Tarjeta destacada | Saldo o plan. Una por pantalla. |
+| Diálogo | Para confirmar. Acciones en una fila: cancelar y la acción en lima. |
+| Hoja inferior | Para elegir: tipo de movimiento, cuenta o fecha. |
+| Teclado de monto | Propio de la app, al registrar un movimiento. |
 | Gráfico de pastel | Colores y reglas de [Gráfico de pastel por categoría](#gráfico-de-pastel-por-categoría). En el centro va el porcentaje de la categoría mayor. |
-| Barra inferior | Cinco secciones: Inicio, Movimientos, Cuentas, Categorías y Ajustes. La sección activa se marca con la pastilla, el ícono y la etiqueta en negrita; nunca solo con el fondo. |
-| Botón flotante | El botón `+` registra un movimiento. Oscuro con ícono lima en el tema claro; lima con ícono oscuro en el tema oscuro. |
-| Chips de filtro | El chip activo usa los mismos colores que la pastilla activa. |
+| Barra de progreso | "Gastado del ingreso" usa el color de gasto chico. |
 | Avatar | Fondo lima y letra oscura. |
 
-Los íconos de la barra inferior de la maqueta son dibujos de trazo fino de 1,9 de grosor. El conjunto de íconos definitivo está pendiente.
+Los íconos del prototipo son de Tabler y solo ilustran. El conjunto definitivo está pendiente.
+
+## Carga, error y vacío
+
+| Caso | Qué se muestra |
+| ---- | -------------- |
+| Carga una lista o una pantalla | Bloques con la forma del contenido, que pulsan |
+| Una tarea que tarda | Anillo que gira alrededor del logo, a pantalla completa, con un mensaje; pasados 8 segundos (provisional) avisa que está tardando |
+| Falla la conexión | "Sin conexión", una explicación y "Reintentar" |
+| No hay datos | Ícono, título corto y qué hacer para empezar |
 
 ## Movimiento
 
@@ -230,13 +269,15 @@ Es una propuesta, probada en la maqueta:
 | Pastel y barras | Se dibujan al entrar a la pantalla, una porción tras otra |
 | Barra inferior | El ícono de la sección activa da un pequeño salto |
 | Listas | Las filas entran escalonadas y salen suavemente al borrarse |
-| Botón `+` | Gira al presionarlo y se expande hasta el formulario |
+| Botón `+` | Gira al presionarlo; la hoja sube desde abajo |
 | Entre secciones | Deslizamiento corto |
 | Color de un monto que cambia | Se desvanece, no salta |
 
 Ninguna animación debe pasar de unos 300 ms. Ese límite es una propuesta, no una regla de Android.
 
 ### Reducir movimiento
+
+Con movimiento reducido, el anillo de carga no gira: se atenúa y vuelve.
 
 Compose respeta desde la versión 1.2 la opción del sistema "Escala de duración de animación". Lo que **no** está verificado es que la opción de accesibilidad "Quitar animaciones" ponga esa escala en cero. Hay que comprobarlo en un dispositivo. Una animación propia que no use las APIs de Compose no respeta el ajuste por sí sola.
 
@@ -251,11 +292,10 @@ Compose respeta desde la versión 1.2 la opción del sistema "Escala de duració
 
 1. **Más del 100 % del ingreso:** qué color usa la barra "gastado del ingreso" y cuándo aparece un aviso.
 2. **Escala del gasto:** si "grande" y "chico" se definen por un monto fijo (provisional: Bs 150) o por el porcentaje sobre el total del mes.
-3. **Conjunto de íconos:** hay que elegirlo y fijar su grosor.
-4. **Barra inferior:** si las etiquetas se abrevian (en la maqueta, "Movim." y "Categ.") o se muestran solo íconos.
-5. **Logo:** tamaño mínimo, zona libre, un original vectorial y el ícono adaptable de Android.
-6. **Wireframes:** el diseño de cada pantalla, en TK-37.
-7. **Compose:** cómo se expresan los roles de color en el código. Propuesta: roles con nombre propio en el paquete `core`, sin colores escritos a mano en las pantallas.
-8. **Saldo negativo:** cómo se muestra.
+3. **Conjunto de íconos:** hay que elegirlo y fijar su grosor. Material Symbols es candidato; falta confirmar su licencia en la fuente oficial.
+4. **Logo:** tamaño mínimo, zona libre, un original vectorial y el ícono adaptable de Android. Falta revisar las normas de marca del botón de Google.
+5. **Compose:** cómo se expresan los roles de color en el código. Propuesta: roles con nombre propio en el paquete `core`, sin colores escritos a mano en las pantallas.
+6. **Área táctil:** el prototipo tiene piezas de 36 a 44 (chips y flechas). En la app deben responder en 48 dp.
+7. **Pantallas bajas y fuente agrandada:** registrar un movimiento no cabe entero en unos 570 dp de alto; sin probar con letra grande.
+8. **Gestos:** deslizar para cambiar de mes, sin diseño.
 9. **Pruebas en dispositivo:** cifras tabulares de Rubik, "Quitar animaciones", y cómo se ve el peso 400 en tamaños chicos.
-10. **Tamaño mínimo táctil y fuente agrandada:** sin definir.
