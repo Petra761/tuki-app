@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Categoría · Prototipo visual de Tuki</title>
+<!-- Crear, editar y eliminar una categoría (TK-73, TK-74, TK-75). Descripción en docs/producto/wireframes/categorias.md. Fuente e íconos se cargan de internet solo para el prototipo. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3/dist/tabler-icons.min.css">
+<link rel="stylesheet" href="compartido/estilos.css">
+<link rel="stylesheet" href="compartido/formas.css">
+<style>
+/* Estilos solo de esta pantalla */
+.muestra{width:80px;height:68px;border-radius:26px;background:var(--pill);color:#1B1F1D;display:flex;align-items:center;justify-content:center;font-size:36px;margin:0 auto;flex:none}
+.iconos{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin-top:8px}
+.iconos button{height:44px;border-radius:15px;background:var(--sf);border:2px solid transparent;display:flex;align-items:center;justify-content:center;font-size:21px}
+.iconos button[aria-checked="true"]{background:var(--pill);color:#1B1F1D;border-color:var(--tx)}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script src="compartido/datos.js"></script>
+<script src="compartido/marco.js"></script>
+<script src="compartido/formas.js"></script>
+<script>
+const ICONOS=['soup','coffee','shopping-cart','bus','car','home','bulb','wifi','heart','school','gift','shirt','movie','plane','ball-football','paw','tool','shopping-bag','cash','briefcase','bike','device-laptop','pig-money','dots'];
+const NOMBRES=['Comida','Café','Compras del mercado','Transporte','Auto','Casa','Luz','Internet','Salud','Estudio','Regalo','Ropa','Cine','Viajes','Deporte','Mascotas','Reparaciones','Bolsa','Dinero','Trabajo','Bicicleta','Computadora','Ahorro','Otros'];
+const q=new URLSearchParams(location.search);
+const previa=CATS[q.get('tipo')==='i'?'i':'g'].find(c=>c[1]===q.get('nombre'));
+const st={k:q.get('tipo')==='i'?'i':'g',nombre:previa?previa[1]:'',icono:previa?previa[0]:'dots',error:'',dlg:''};
+/* Cuenta los movimientos de todo el año de ejemplo, no solo del mes */
+const usos=previa?[...Array(12).keys()].reduce((s,m)=>s+gen(2026,m).filter(x=>x.t===st.k&&x.c===previa[1]).length,0):0;
+const inicial={...st},cambiado=()=>['k','nombre','icono'].some(k=>st[k]!==inicial[k]);
+const volver='categorias.html?tipo='+st.k;
+function contenido(){
+  return `<div class="pant"><div class="cab"><button class="atras" data-salir="1" aria-label="Cerrar sin guardar"><i class="ti ti-x" aria-hidden="true"></i></button><h1>${previa?'Editar categoría':'Nueva categoría'}</h1></div>
+  <div class="muestra" aria-hidden="true"><i class="ti ti-${st.icono}"></i></div>
+  <div><div class="et"><span>Nombre</span><span>${st.nombre.length}/30</span></div><div class="campo${st.error?' mal':''}"><input class="in-nombre" maxlength="30" aria-label="Nombre de la categoría" autocomplete="off" value="${esc(st.nombre)}"></div><p class="error" role="alert">${st.error}</p></div>
+  <div><div class="seg" role="radiogroup" aria-label="Tipo"><button role="radio" data-k="g" aria-checked="${st.k==='g'}" ${previa&&st.k!=='g'?'disabled':''}>Gasto</button><button role="radio" data-k="i" aria-checked="${st.k==='i'}" ${previa&&st.k!=='i'?'disabled':''}>Ingreso</button></div>${previa?'<p class="s" style="margin-top:6px">El tipo no se puede cambiar.</p>':''}</div>
+  <div><div class="et"><span>Ícono</span></div><div class="iconos" role="radiogroup" aria-label="Ícono">${ICONOS.map((i,n)=>`<button role="radio" data-i="${i}" aria-checked="${st.icono===i}" aria-label="${NOMBRES[n]}"><i class="ti ti-${i}" aria-hidden="true"></i></button>`).join('')}</div></div>
+  <button class="boton fin" data-guardar="1">Guardar</button>
+  ${previa?'<button class="peligro" data-eliminar="1"><i class="ti ti-trash" aria-hidden="true"></i>Eliminar categoría</button>':''}
+  ${st.dlg==='usada'?dialogo('No se puede eliminar',previa[1]+' tiene '+usos+(usos===1?' movimiento. Cambia su categoría':' movimientos. Cambia su categoría')+' antes de eliminarla.','<button class="pr" data-cerrar="1">Entendido</button>'):''}
+  ${st.dlg==='borrar'?dialogo('¿Eliminar '+previa[1]+'?','No tiene movimientos. Dejará de aparecer al registrar.','<button data-cerrar="1">Cancelar</button><a class="pr" href="'+volver+'">Eliminar</a>'):''}
+  ${st.dlg==='salir'?dialogo('¿Descartar los cambios?','Lo que escribiste no se guardará.','<button data-cerrar="1">Seguir editando</button><a class="pr" href="'+volver+'">Descartar</a>'):''}</div>`;
+}
+Tuki.montar({titulo:previa?'Editar categoría':'Nueva categoría',pantalla:'',fab:false,barra:false,contenido,
+  clic(t){const b=t.closest('button');if(!b||b.disabled)return false;const d=b.dataset;
+    if(d.salir){if(!cambiado()){location.href=volver;return false}st.dlg='salir';enfocar(b,'.dlg button')}
+    else if(d.k){st.k=d.k;st.error='';enfocar(b,'[data-k='+d.k+']')}
+    else if(d.i){st.icono=d.i;enfocar(b,'[data-i="'+d.i+'"]')}
+    else if(d.guardar){
+      const n=st.nombre.trim(),repetida=CATS[st.k].some(c=>c[1].toLowerCase()===n.toLowerCase()&&c!==previa);
+      st.error=!n?'Escribe un nombre.':repetida?'Ya tienes una categoría de ese tipo con ese nombre.':'';
+      if(st.error)enfocar(b,'.in-nombre');else location.href='categorias.html?tipo='+st.k;
+    }
+    else if(d.eliminar){st.dlg=usos?'usada':'borrar';enfocar(b,'.dlg button')}
+    else if(d.cerrar){enfocar(b,st.dlg==='salir'?'[data-salir]':'[data-eliminar]');st.dlg=''}
+    else return false;
+    return true}});
+document.getElementById('root').addEventListener('input',e=>{
+  if(!e.target.matches('.in-nombre'))return;st.nombre=e.target.value;st.error='';
+  document.querySelectorAll('.in-nombre').forEach(i=>{if(i!==e.target)i.value=st.nombre;const c=i.closest('.campo');c.classList.remove('mal');c.previousElementSibling.lastElementChild.textContent=st.nombre.length+'/30';c.nextElementSibling.textContent=''});
+});
+</script>
+</body>
+</html>

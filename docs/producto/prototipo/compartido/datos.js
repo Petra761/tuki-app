@@ -9,6 +9,10 @@ const GRUPOS={efectivo:{l:'Efectivo',i:'wallet'},tarjetas:{l:'Tarjetas',i:'credi
 const CUENTAS=[{id:1,n:'Efectivo',g:'efectivo',v:45000},{id:9,n:'Ahorro en casa',g:'efectivo',v:120000},{id:2,n:'Débito BNB',g:'tarjetas',v:185000},{id:3,n:'Débito Mercantil',g:'tarjetas',v:234010},{id:4,n:'Crédito BCP',g:'tarjetas',v:-62000},{id:5,n:'Billetera 1',g:'billeteras',v:320040},{id:6,n:'Billetera 2',g:'billeteras',v:406000},{id:7,n:'Carlos',g:'personas',v:30000},{id:8,n:'Ana',g:'personas',v:-15000}];
 const SALDO_TOTAL=CUENTAS.reduce((s,x)=>s+x.v,0); /* en centavos. Las personas son cuentas y suman */
 
+/* Categorías de ejemplo: ícono y nombre. g = gasto, i = ingreso */
+const CATS={g:[['soup','Comida'],['bus','Transporte'],['bulb','Servicios'],['movie','Ocio'],['home','Casa'],['heart','Salud'],['shopping-bag','Compras'],['dots','Otros']],
+            i:[['cash','Sueldo'],['briefcase','Freelance'],['bike','Ventas'],['gift','Regalo'],['dots','Otros']]};
+
 /* Generador pseudoaleatorio con semilla: el mismo mes siempre da los mismos movimientos */
 function rng(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 const GT=[['Mercado','Comida','shopping-cart',4000,24000],['Almuerzo','Comida','soup',2500,6000],['Pasaje','Transporte','bus',300,2000],['Café','Comida','coffee',1200,2500],['Cine','Ocio','movie',3500,8000]];
@@ -35,8 +39,11 @@ function gen(y,m){
     else if(x.t==='g'&&x.c==='Comida'&&x.d%5===0)x.a='Ana';
     else x.a=prop[Math.floor(ra()*prop.length)];
   });
+  out.forEach((x,k)=>{x.id=y+'-'+m+'-'+k});
   return out;
 }
+/* Busca un movimiento de ejemplo por su identificador */
+function movimiento(id){const[y,m]=String(id).split('-').map(Number);const x=Number.isInteger(y)&&Number.isInteger(m)?gen(y,m).find(v=>v.id===id):null;return x?{...x,y,m}:null}
 const tot=a=>{const i=a.filter(x=>x.t==='i').reduce((s,x)=>s+x.v,0),g=a.filter(x=>x.t==='g').reduce((s,x)=>s+x.v,0);return{i,g,b:i-g}};
 
 /* Formato de dinero: Bs 4.486,25. Signo + o − (U+2212) siempre visible */
@@ -47,7 +54,8 @@ const sn=v=>(v>=0?'+ ':'− ')+fmt(v);
 /* Gasto grande (desde Bs 150) e ingreso en peso 600; gasto chico en 400. Umbral provisional */
 function row(x,first){
   const c=x.t==='i'?'inc':(x.v>=15000?'eb':'es'),w=(x.t==='i'||x.v>=15000)?600:400;
-  return `<div class="r${first?' f':''}"><div class="ic" style="background:color-mix(in srgb,var(--${c}) 14%,transparent);color:var(--${c})"><i class="ti ti-${x.i}" aria-hidden="true"></i></div><div style="flex:1"><div style="font-size:14px">${x.n}</div><div class="s">${x.c}</div></div><div style="font-size:14px;font-weight:${w};color:var(--${c})">${sg(x.t,x.v)}</div></div>`;
+  const et=x.id?'a':'div';
+  return `<${et} class="r${first?' f':''}"${x.id?` href="movimiento.html?id=${x.id}"`:''}><div class="ic" style="background:color-mix(in srgb,var(--${c}) 14%,transparent);color:var(--${c})"><i class="ti ti-${x.i}" aria-hidden="true"></i></div><div style="flex:1;min-width:0;overflow-wrap:anywhere"><div style="font-size:14px">${x.n}</div><div class="s">${x.c}</div></div><div style="font-size:14px;font-weight:${w};color:var(--${c})">${sg(x.t,x.v)}</div></${et}>`;
 }
 function dayLabel(y,m,d,low){
   const dt=new Date(y,m,d),df=Math.round((TODAY-dt)/864e5);

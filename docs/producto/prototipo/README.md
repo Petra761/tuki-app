@@ -27,6 +27,13 @@ prototipo/
 ├── bienvenida.html     primera pantalla sin sesión
 ├── correo.html         entrar o crear cuenta con correo
 ├── mas.html            pantalla Más
+├── movimiento.html     detalle de un movimiento
+├── cuenta-editar.html  editar y archivar una cuenta
+├── categorias.html     lista de categorías
+├── categoria.html      crear y editar una categoría
+├── ajustes.html        perfil y ajustes
+├── estados.html        carga y error de conexión
+├── cargando.html       indicador giratorio
 └── compartido/
     ├── estilos.css     colores por tema, marco del celular, barra inferior
     ├── tarjetas.css    tarjetas de cuenta, usadas por Cuentas y Nueva cuenta
@@ -48,6 +55,9 @@ Las decisiones de cada una están en [Wireframes](../wireframes/README.md):
 - [Pantalla Más](../wireframes/mas.md)
 - [Bienvenida y acceso con correo](../wireframes/acceso.md)
 - [Registrar un gasto o un ingreso](../wireframes/movimiento-nuevo.md)
+- [Categorías](../wireframes/categorias.md)
+- [Detalle y edición de un movimiento](../wireframes/movimiento.md)
+- [Carga y error](../wireframes/estados.md)
 - [Navegación principal](../wireframes/navegacion.md)
 
 ## Cómo agregar una pantalla

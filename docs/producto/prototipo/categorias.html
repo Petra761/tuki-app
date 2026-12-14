@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Categorías · Prototipo visual de Tuki</title>
+<!-- Lista de categorías de gasto e ingreso (TK-72, TK-75). Descripción en docs/producto/wireframes/categorias.md. Fuente e íconos se cargan de internet solo para el prototipo. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3/dist/tabler-icons.min.css">
+<link rel="stylesheet" href="compartido/estilos.css">
+<link rel="stylesheet" href="compartido/formas.css">
+<style>
+/* Estilos solo de esta pantalla */
+
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script src="compartido/datos.js"></script>
+<script src="compartido/marco.js"></script>
+<script src="compartido/formas.js"></script>
+<script>
+/* ?tipo=i abre Ingresos y ?estado=vacio muestra una sección sin categorías */
+const q=new URLSearchParams(location.search);
+const st={k:q.get('tipo')==='i'?'i':'g'};
+const usos=(k,n)=>gen(2026,11).filter(x=>x.t===k&&x.c===n).length;
+function contenido(){
+  const L=q.get('estado')==='vacio'?[]:CATS[st.k];
+  return `<div class="pant"><div class="cab"><a class="atras" href="mas.html" aria-label="Volver"><i class="ti ti-arrow-left" aria-hidden="true"></i></a><h1>Categorías</h1></div>
+  <div class="seg" role="radiogroup" aria-label="Tipo de categoría"><button role="radio" data-k="g" aria-checked="${st.k==='g'}">Gastos</button><button role="radio" data-k="i" aria-checked="${st.k==='i'}">Ingresos</button></div>
+  ${L.length?`<div class="lista">${L.map(([i,n])=>{const u=usos(st.k,n);return `<a class="fila" href="categoria.html?tipo=${st.k}&nombre=${encodeURIComponent(n)}"><span class="mosaico" aria-hidden="true"><i class="ti ti-${i}"></i></span><span style="flex:1;min-width:0;overflow-wrap:anywhere">${n}</span><span class="der">${u?u+' este mes':'sin uso'}</span><i class="ti ti-chevron-right" aria-hidden="true"></i></a>`}).join('')}</div>`
+  :`<div class="vacio"><i class="ti ti-category" aria-hidden="true"></i><b>Todavía no hay categorías de ${st.k==='g'?'gasto':'ingreso'}</b><p>Crea la primera para clasificar tus movimientos.</p></div>`}
+  <a class="boton fin" href="categoria.html?tipo=${st.k}"><i class="ti ti-plus" aria-hidden="true"></i>Nueva categoría</a></div>`;
+}
+Tuki.montar({titulo:'Categorías',pantalla:'',fab:false,barra:false,contenido,
+  clic(t){const b=t.closest('[data-k]');if(!b)return false;st.k=b.dataset.k;enfocar(b,'[data-k='+st.k+']');return true}});
+</script>
+</body>
+</html>

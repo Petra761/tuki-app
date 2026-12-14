@@ -18,6 +18,7 @@ h1,p{margin:0}
 .cab{display:flex;align-items:center;gap:8px;padding-top:10px;margin-left:-8px}
 .x{width:48px;height:48px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:21px;flex:none}
 .seg{flex:1;display:grid;grid-template-columns:1fr 1fr;background:var(--seg);border-radius:24px;padding:3px;margin-right:40px}
+.seg button:disabled{cursor:default;opacity:.55}
 .seg button{min-height:42px;border-radius:21px;text-align:center;font-size:14px;font-weight:500;color:var(--t2)}
 .seg button[aria-checked="true"]{background:var(--thumb);color:var(--tx);font-weight:700;box-shadow:0 0 0 0.5px var(--bd)}
 .seg button[aria-checked="true"]::before{content:"\2713\00a0"}
@@ -31,7 +32,7 @@ h1,p{margin:0}
 .chip span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .chip[aria-pressed="true"]{background:var(--pill);border-color:var(--pill);color:#1B1F1D;font-weight:700}
 .cats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px 4px;margin-top:14px}
-.cat{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;color:var(--t2);text-align:center;min-height:60px}
+.cat{min-width:0;overflow-wrap:anywhere;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;color:var(--t2);text-align:center;min-height:60px}
 .cat i{width:52px;height:42px;border-radius:17px;background:var(--sf);border:0.5px solid var(--bd);display:flex;align-items:center;justify-content:center;font-size:21px;color:var(--tx)}
 .cat[aria-checked="true"]{color:var(--tx);font-weight:700}
 .cat[aria-checked="true"] i{background:var(--pill);border:2px solid var(--tx);color:#1B1F1D}
@@ -69,10 +70,14 @@ h1,p{margin:0}
 <script src="compartido/datos.js"></script>
 <script src="compartido/marco.js"></script>
 <script>
-const CATS={g:[['soup','Comida'],['bus','Transporte'],['bulb','Servicios'],['movie','Ocio'],['home','Casa'],['heart','Salud'],['shopping-bag','Compras'],['dots','Otros']],
-            i:[['cash','Sueldo'],['briefcase','Freelance'],['bike','Ventas'],['gift','Regalo'],['dots','Otros']]};
 /* Las cuentas de personas quedan fuera mientras no se decida qué significa registrar en ellas */
-const PROPIAS=CUENTAS.filter(c=>c.g!=='personas');
+/* Con ?editar= se abre un movimiento existente (TK-80): mismos campos, con el tipo bloqueado */
+const pedido=new URLSearchParams(location.search).get('editar');
+const previo=movimiento(pedido);
+if(pedido&&!previo)location.replace('movimiento.html?id=no-existe');
+const PROPIAS=CUENTAS.filter(c=>c.g!=='personas'||c.n===previo?.a);
+const salida=previo?'movimiento.html?id='+previo.id:'inicio.html';
+const conSigno=x=>x.t==='i'?x.v:-x.v;
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const hace=n=>{const d=new Date(TODAY);d.setDate(d.getDate()-n);return iso(d)};
 const fechaTexto=f=>{const [y,m,d]=f.split('-').map(Number);return dayLabel(y,m-1,d,false)+(y!==TODAY.getFullYear()?' '+y:'')};
@@ -80,6 +85,8 @@ const MINIMA='2000-01-01'; /* límite provisional */
 
 /* El monto se guarda como texto de lo tecleado y se convierte a centavos enteros */
 const st={k:new URLSearchParams(location.search).get('tipo')==='ingreso'?'i':'g',monto:'',reembolso:false,cat:'',cuenta:1,fecha:iso(TODAY),nota:'',hoja:'',aviso:''};
+if(previo)Object.assign(st,{k:previo.t,monto:Math.floor(previo.v/100)+(previo.v%100?','+String(previo.v%100).padStart(2,'0'):''),cat:previo.c,cuenta:CUENTAS.find(c=>c.n===previo.a).id,nota:previo.n,fecha:iso(new Date(previo.y,previo.m,previo.d))});
+const foto=()=>[st.monto,st.reembolso,st.cat,st.cuenta,st.fecha,st.nota].join('|'),inicial=foto();
 const centavos=()=>{const[e,d='']=st.monto.split(',');return Number(e||0)*100+Number((d+'00').slice(0,2))};
 /* Un gasto resta y un ingreso suma; un reembolso o devolución invierte el signo (TK-76) */
 const resta=()=>(st.k==='g')!==st.reembolso;
@@ -108,7 +115,7 @@ function contenido(dark){
 }
 
 function hoja(){
-  if(st.hoja==='salir')return `<div role="alertdialog" aria-modal="true" aria-label="Descartar movimiento"><div style="font-size:16px;font-weight:600">¿Descartar este movimiento?</div><p class="s" style="margin-top:6px">Lo que escribiste no se guardará.</p><div class="acciones"><button data-seguir="1">Seguir editando</button><a class="pr" href="inicio.html">Descartar</a></div></div>`;
+  if(st.hoja==='salir')return `<div role="alertdialog" aria-modal="true" aria-label="${previo?'Descartar los cambios':'Descartar movimiento'}"><div style="font-size:16px;font-weight:600">${previo?'¿Descartar los cambios?':'¿Descartar este movimiento?'}</div><p class="s" style="margin-top:6px">Lo que escribiste no se guardará.</p><div class="acciones"><button data-seguir="1">Seguir editando</button><a class="pr" href="${salida}">Descartar</a></div></div>`;
   if(st.hoja==='cuenta')return `<div role="dialog" aria-modal="true" aria-label="Elegir cuenta"><div style="font-size:16px;font-weight:600;margin-bottom:8px">Cuenta</div><div role="radiogroup" aria-label="Cuenta">${PROPIAS.map(c=>`<button class="fila" role="radio" aria-checked="${c.id===st.cuenta}" data-cuenta="${c.id}"><i class="ti ti-${GRUPOS[c.g].i}" aria-hidden="true"></i>${c.n}<span class="s">${c.v<0?'− ':''}${fmt(c.v)}</span></button>`).join('')}</div></div>`;
   return `<div role="dialog" aria-modal="true" aria-label="Elegir fecha"><div style="font-size:16px;font-weight:600;margin-bottom:8px">Fecha</div><div role="radiogroup" aria-label="Fecha">${[0,1,2,3].map(n=>`<button class="fila" role="radio" aria-checked="${st.fecha===hace(n)}" data-fecha="${hace(n)}"><i class="ti ti-calendar" aria-hidden="true"></i>${fechaTexto(hace(n))}</button>`).join('')}
     </div><label class="otra">Otra fecha<input type="date" class="in-fecha" min="${MINIMA}" max="${iso(TODAY)}" value="${st.fecha}"></label><div class="acciones"><button class="pr" data-usar="1">Usar esa fecha</button></div></div>`;
@@ -119,13 +126,13 @@ function sincroniza(){
   const v=centavos(),cta=PROPIAS.find(c=>c.id===st.cuenta),[e,d]=st.monto.split(',');
   const entero=String(Number(e||0)).replace(/\B(?=(\d{3})+(?!\d))/g,'.');
   const texto=(v?(resta()?'− ':'+ '):'')+'Bs '+entero+(d!==undefined?','+d:'');
-  const queda=cta.v+(resta()?-v:v);
+  const queda=cta.v-(previo&&cta.n===previo.a?conSigno(previo):0)+(resta()?-v:v);
   document.querySelectorAll('.form').forEach((f,n_)=>{
     if(n_===0){f.querySelector('.efecto').setAttribute('role','status');f.querySelector('.aviso').setAttribute('role','status')}
     const m=f.querySelector('.monto');m.textContent=texto;m.setAttribute('aria-label','Monto: '+texto);m.classList.toggle('largo',texto.length>12);m.classList.toggle('enorme',texto.length>15);
     m.style.color=!v?'var(--t2)':resta()?'var(--eb)':'var(--inc)';
     f.querySelector('.efecto').textContent=v?cta.n+' quedará en '+(queda<0?'− ':'')+fmt(queda):'Escribe el monto';
-    f.querySelectorAll('[data-k]').forEach(b=>b.setAttribute('aria-checked',b.dataset.k===st.k));
+    f.querySelectorAll('[data-k]').forEach(b=>{b.setAttribute('aria-checked',b.dataset.k===st.k);b.disabled=!!previo&&b.dataset.k!==st.k});
     f.querySelector('[data-abrir=cuenta]').innerHTML=`<i class="ti ti-${GRUPOS[cta.g].i}" aria-hidden="true"></i><span>${cta.n}</span><i class="ti ti-chevron-down" aria-hidden="true"></i>`;
     f.querySelector('[data-abrir=fecha]').innerHTML=`<i class="ti ti-calendar" aria-hidden="true"></i><span>${fechaTexto(st.fecha)}</span>`;
     const r=f.querySelector('[data-reembolso]');r.setAttribute('aria-pressed',st.reembolso);
@@ -147,14 +154,14 @@ function enfoca(i){
   if(!f)return;
   (st.hoja?f.querySelector('.hoja [aria-checked=true],.hoja button'):volverA&&f.querySelector(volverA))?.focus({preventScroll:true});
 }
-Tuki.montar({titulo:'Registrar movimiento',pantalla:'',fab:false,barra:false,contenido,
+Tuki.montar({titulo:previo?'Editar movimiento':'Registrar movimiento',pantalla:'',fab:false,barra:false,contenido,
   clic(t){
     const tel=[...document.querySelectorAll('.form')].indexOf(t.closest('.form')),antes=st.hoja;
     const b=t.closest('button'),d=b?b.dataset:{};
     if(t.classList.contains('hoja'))st.hoja='';
     else if(!b)return false;
     else if(d.salir){
-      if(!centavos()&&!st.cat&&!st.nota){location.href='inicio.html';return false}
+      if(previo?foto()===inicial:!centavos()&&!st.cat&&!st.nota){location.href=salida;return false}
       st.hoja='salir';volverA='.x';
     }
     else if(d.seguir)st.hoja='';
@@ -163,7 +170,7 @@ Tuki.montar({titulo:'Registrar movimiento',pantalla:'',fab:false,barra:false,con
       if(!v||v<MINIMA||v>iso(TODAY))st.aviso='Elige una fecha válida, que no sea futura.';else{st.fecha=v;st.aviso=''}
       st.hoja='';
     }
-    else if(d.k){if(d.k!==st.k){st.k=d.k;st.cat='';st.reembolso=false}}
+    else if(d.k){if(!previo&&d.k!==st.k){st.k=d.k;st.cat='';st.reembolso=false}}
     else if(d.c){st.cat=d.c;st.aviso=''}
     else if(d.n)tecla(d.n);
     else if(d.reembolso)st.reembolso=!st.reembolso;

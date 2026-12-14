@@ -51,10 +51,10 @@ h1,h2,fieldset,legend{margin:0;padding:0;border:0;font:inherit}
 <script src="compartido/datos.js"></script>
 <script src="compartido/marco.js"></script>
 <script>
-const CATS={efectivo:['Efectivo','Ej. Ahorro en casa'],tarjetas:['Tarjeta','Ej. Débito BNB'],billeteras:['Billetera','Ej. Billetera 1'],personas:['Persona','Ej. Carlos']};
+const TIPOS={efectivo:['Efectivo','Ej. Ahorro en casa'],tarjetas:['Tarjeta','Ej. Débito BNB'],billeteras:['Billetera','Ej. Billetera 1'],personas:['Persona','Ej. Carlos']};
 const pedida=new URLSearchParams(location.search).get('categoria');
 /* El saldo se guarda como texto de lo tecleado y se convierte a centavos enteros */
-const st={g:Object.hasOwn(CATS,pedida)?pedida:'efectivo',nombre:'',monto:'',signo:1,aviso:'',intentado:false};
+const st={g:Object.hasOwn(TIPOS,pedida)?pedida:'efectivo',nombre:'',monto:'',signo:1,aviso:'',intentado:false};
 const centavos=()=>{const [e,d='']=st.monto.split(',');return Number(e||0)*100+Number((d+'00').slice(0,2))};
 
 /* Deja solo dígitos y una coma, con hasta 8 enteros y 2 decimales (máximo 99.999.999,99).
@@ -76,7 +76,7 @@ function contenido(dark){
   <div class="hd"><a class="x" href="cuentas.html" aria-label="Cerrar sin guardar"><i class="ti ti-x" aria-hidden="true"></i></a><h1 style="font-size:18px;font-weight:600">Nueva cuenta</h1></div>
   <div class="muestra" aria-hidden="true"></div>
   <div class="et">Categoría</div>
-  <div class="cats" role="radiogroup" aria-label="Categoría">${Object.entries(CATS).map(([k,c])=>`<button class="op-c" role="radio" data-c="${k}"><i class="ti ti-${GRUPOS[k].i}" aria-hidden="true"></i>${c[0]}</button>`).join('')}</div>
+  <div class="cats" role="radiogroup" aria-label="Categoría">${Object.entries(TIPOS).map(([k,c])=>`<button class="op-c" role="radio" data-c="${k}"><i class="ti ti-${GRUPOS[k].i}" aria-hidden="true"></i>${c[0]}</button>`).join('')}</div>
   <div class="et"><label class="ln" for="nombre-${i}"></label><span class="s cuenta" id="cuenta-${i}"></span></div><span class="campo"><input class="in-nombre" id="nombre-${i}" aria-describedby="cuenta-${i}" maxlength="50" autocomplete="off" enterkeyhint="next"></span>
   <div class="et"><label for="monto-${i}">Saldo inicial</label></div>
   <div class="sentido" role="radiogroup" aria-label="Sentido del saldo"><button role="radio" data-signo="1"></button><button role="radio" data-signo="-1"></button></div>
@@ -108,7 +108,7 @@ function sincroniza(){
     f.querySelector('.ln').textContent=per?'Nombre de la persona':'Nombre';
     f.querySelector('.cuenta').textContent=st.nombre.length+'/50';
     const n=f.querySelector('.in-nombre'),m=f.querySelector('.in-monto');
-    n.placeholder=CATS[st.g][1];if(n.value!==st.nombre)n.value=st.nombre;if(m.value!==st.monto)m.value=st.monto;
+    n.placeholder=TIPOS[st.g][1];if(n.value!==st.nombre)n.value=st.nombre;if(m.value!==st.monto)m.value=st.monto;
     f.querySelector('.ayuda').textContent=per?'Cuánto te debe o le debes hoy. Vacío es 0.':'Lo que hay hoy en la cuenta. Vacío es 0.';
     f.querySelector('.guardar').setAttribute('aria-disabled',falta);
     av.textContent=st.aviso||(falta&&st.intentado?'Escribe un nombre para guardar.':'');
