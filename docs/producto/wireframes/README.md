@@ -15,11 +15,11 @@ Wireframes de la app Android de Tuki, en trabajo bajo el ticket TK-37. Cada pant
 - [Pantalla Movimientos](./movimientos.md): lista y calendario por mes.
 - [Pantalla Cuentas](./cuentas.md): balance y cuentas por categoría.
 - [Formulario de nueva cuenta](./nueva-cuenta.md): categoría, nombre y saldo inicial.
+- [Pantalla Más](./mas.md): perfil, opciones en cuadrícula y cierre de sesión.
 - [Prototipo visual](../prototipo/README.md): las pantallas anteriores en HTML, un archivo por pantalla.
 
 ## Pantallas por diseñar
 
-- Más: Categorías, Ajustes y perfil.
 - Formulario para registrar un movimiento.
 - Creación de categorías, con selector de íconos.
 - Inicio de sesión y registro.

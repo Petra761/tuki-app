@@ -15,9 +15,9 @@ Cuatro destinos, con la etiqueta siempre visible:
 | Inicio | Resumen: balance, pastel y últimos movimientos. Ver [Inicio](./inicio.md) |
 | Movimientos | Todos los movimientos del mes. Ver [Movimientos](./movimientos.md) |
 | Cuentas | Balance y cuentas por categoría. Ver [Cuentas](./cuentas.md) |
-| Más | Pantalla con una lista: Categorías, Ajustes y perfil. Sin diseñar |
+| Más | Perfil, cuadrícula de opciones y cierre de sesión. Ver [Más](./mas.md) |
 
-- "Más" abre una pantalla con lista, no un menú desplegable. Así lo que guarda queda a la vista.
+- "Más" abre una pantalla propia, no un menú desplegable. Así lo que guarda queda a la vista.
 - Categorías y Ajustes van en "Más" porque se usan menos que las otras secciones. El `DESIGN.md` todavía las trata como secciones aparte.
 - La sección activa se marca con una pastilla lima y el ícono oscuro, y la etiqueta en negrita. Nunca solo con el fondo.
 - En la maqueta, "Movimientos" se abrevia como "Movim." por espacio. Falta decidir si se abrevia.
@@ -49,6 +49,5 @@ Consideraciones:
 ## Pendientes
 
 - Etiquetas de la barra: abreviarlas o no.
-- Diseño de la pantalla Más.
 - Formulario de registro de movimientos.
 - Íconos definitivos (ver el [índice de wireframes](./README.md#pendientes-generales)).
