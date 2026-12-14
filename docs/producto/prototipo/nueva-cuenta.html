@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nueva cuenta · Prototipo visual de Tuki</title>
+<!-- Formulario de nueva cuenta. Descripción en docs/producto/wireframes/nueva-cuenta.md. Fuente e íconos se cargan de internet solo para el prototipo. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3/dist/tabler-icons.min.css">
+<link rel="stylesheet" href="compartido/estilos.css">
+<link rel="stylesheet" href="compartido/tarjetas.css">
+<style>
+/* Estilos solo de esta pantalla */
+.sc{padding-bottom:16px}
+.form{display:flex;flex-direction:column;min-height:100%}
+h1,h2,fieldset,legend{margin:0;padding:0;border:0;font:inherit}
+.hd{display:flex;align-items:center;gap:4px;padding:10px 0 6px;margin-left:-12px}
+.x{width:48px;height:48px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:21px}
+.muestra{width:150px;margin:6px auto 0;display:flex;flex-direction:column}
+.muestra .tile{width:150px}
+.et{display:flex;justify-content:space-between;font-size:13px;font-weight:600;margin:14px 0 6px}
+.et .s{font-weight:400}
+.cats{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.op-c{display:flex;align-items:center;gap:8px;min-height:48px;padding:0 10px;border:1px solid var(--bd);border-radius:14px;background:var(--sf);font-size:13px;font-weight:500}
+.op-c i{font-size:19px}
+.op-c[aria-checked="true"]{background:var(--pill);border-color:var(--pill);color:var(--pic);font-weight:700}
+.campo{display:flex;align-items:center;gap:8px;background:var(--sf);border:1px solid var(--t2);border-radius:14px;padding:0 14px;min-height:52px}
+.campo:focus-within{border-color:var(--tx);box-shadow:0 0 0 1px var(--tx)}
+.campo input{flex:1;min-width:0;border:0;background:none;color:var(--tx);font:inherit;font-size:16px;outline:0;height:50px}
+.campo input::placeholder{color:var(--t2)}
+.campo.monto input{font-size:24px;font-weight:700;text-align:right}
+.sentido{display:grid;grid-template-columns:1fr 1fr;background:var(--seg);border-radius:24px;padding:3px}
+.sentido button{min-height:42px;text-align:center;border-radius:21px;font-size:13px;font-weight:500;color:var(--t2)}
+.sentido button[aria-checked="true"]{background:var(--thumb);color:var(--tx);font-weight:700;box-shadow:0 0 0 0.5px var(--bd)}
+/* La opción elegida lleva una marca, no solo color */
+.op-c[aria-checked="true"]::after{content:"\2713";margin-left:auto}
+.sentido button[aria-checked="true"]::before{content:"\2713\00a0"}
+.sentido{margin:0 0 8px}
+.ayuda{font-size:12px;color:var(--t2);margin-top:6px}
+.guardar{margin-top:auto;min-height:52px;width:100%;border-radius:26px;background:var(--pill);color:var(--pic);font-size:15px;font-weight:700;text-align:center;flex:none}
+.guardar[aria-disabled="true"]{background:var(--seg);color:var(--t2);cursor:default}
+.aviso{font-size:12px;text-align:center;min-height:18px;margin:10px 0 6px;color:var(--t2)}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script src="compartido/datos.js"></script>
+<script src="compartido/marco.js"></script>
+<script>
+const CATS={efectivo:['Efectivo','Ej. Ahorro en casa'],tarjetas:['Tarjeta','Ej. Débito BNB'],billeteras:['Billetera','Ej. Billetera 1'],personas:['Persona','Ej. Carlos']};
+const pedida=new URLSearchParams(location.search).get('categoria');
+/* El saldo se guarda como texto de lo tecleado y se convierte a centavos enteros */
+const st={g:Object.hasOwn(CATS,pedida)?pedida:'efectivo',nombre:'',monto:'',signo:1,aviso:'',intentado:false};
+const centavos=()=>{const [e,d='']=st.monto.split(',');return Number(e||0)*100+Number((d+'00').slice(0,2))};
+
+/* Deja solo dígitos y una coma, con hasta 8 enteros y 2 decimales (máximo 99.999.999,99).
+   Al teclear, el punto vale como coma. Al pegar, "1.500" y "1.234,56" se leen con separador de miles */
+function limpiar(t,pegado){
+  let s=t.replace(/[^\d.,]/g,'');
+  if(pegado){
+    const corte=Math.max(s.lastIndexOf('.'),s.lastIndexOf(',')),cola=s.length-corte-1;
+    const decimal=corte>=0&&cola<=2;
+    s=decimal?s.slice(0,corte).replace(/[.,]/g,'')+','+s.slice(corte+1):s.replace(/[.,]/g,'');
+  }else s=s.replace(/\./g,',');
+  const i=s.indexOf(','),entero=i<0?s:s.slice(0,i);
+  return{monto:entero.slice(0,8)+(i<0?'':','+s.slice(i+1).replace(/,/g,'').slice(0,2)),excede:entero.length>8};
+}
+
+function contenido(dark){
+  const i=dark?'o':'c'; /* ids distintos en cada teléfono */
+  return `<div class="form">
+  <div class="hd"><a class="x" href="cuentas.html" aria-label="Cerrar sin guardar"><i class="ti ti-x" aria-hidden="true"></i></a><h1 style="font-size:18px;font-weight:600">Nueva cuenta</h1></div>
+  <div class="muestra" aria-hidden="true"></div>
+  <div class="et">Categoría</div>
+  <div class="cats" role="radiogroup" aria-label="Categoría">${Object.entries(CATS).map(([k,c])=>`<button class="op-c" role="radio" data-c="${k}"><i class="ti ti-${GRUPOS[k].i}" aria-hidden="true"></i>${c[0]}</button>`).join('')}</div>
+  <div class="et"><label class="ln" for="nombre-${i}"></label><span class="s cuenta" id="cuenta-${i}"></span></div><span class="campo"><input class="in-nombre" id="nombre-${i}" aria-describedby="cuenta-${i}" maxlength="50" autocomplete="off" enterkeyhint="next"></span>
+  <div class="et"><label for="monto-${i}">Saldo inicial</label></div>
+  <div class="sentido" role="radiogroup" aria-label="Sentido del saldo"><button role="radio" data-signo="1"></button><button role="radio" data-signo="-1"></button></div>
+  <span class="campo monto"><span style="font-size:18px;font-weight:600">Bs</span><input class="in-monto" id="monto-${i}" aria-describedby="ayuda-${i}" inputmode="decimal" placeholder="0,00" autocomplete="off" enterkeyhint="done"></span>
+  <p class="ayuda" id="ayuda-${i}"></p>
+  <p class="aviso"></p>
+  <button class="guardar">Guardar cuenta</button>
+  </div>`;
+}
+
+/* La tarjeta de muestra usa las mismas formas que la pantalla Cuentas */
+function muestra(el){
+  const per=st.g==='personas',v=centavos()*st.signo,neg=v<0,nombre=st.nombre.trim()||(per?'Nombre':'Tu cuenta');
+  const texto=(neg?'− ':per&&v>0?'+ ':'')+fmt(v),color=neg?'var(--eh)':per&&v>0?'var(--inc)':'var(--tx)';
+  const marca={tarjetas:'wifi',billeteras:'qrcode'}[st.g];
+  el.innerHTML=`<div class="tile ${st.g}" data-g="${st.g}">${per?'<span class="inicial"></span>':''}${st.g==='tarjetas'?'<span class="chip1"></span>':''}${marca?`<i class="ti ti-${marca} marca"></i>`:''}<span class="nom"></span><span class="mon${texto.length>13?' largo':''}" style="color:${color}">${texto}</span>${per&&v!==0?`<span class="rel">${st.signo<0?'Le debes':'Te debe'}</span>`:''}</div>`;
+  el.querySelector('.nom').textContent=nombre; /* textContent: lo que escribe la persona nunca se interpreta como HTML */
+  if(per)el.querySelector('.inicial').textContent=[...nombre][0].toUpperCase();
+}
+
+/* Actualiza los dos teléfonos sin volver a dibujarlos, para no perder el foco al escribir */
+function sincroniza(){
+  const per=st.g==='personas',falta=!st.nombre.trim();
+  document.querySelectorAll('.form').forEach((f,n_)=>{
+    const av=f.querySelector('.aviso');if(n_===0)av.setAttribute('role','status'); /* un solo anuncio para el lector de pantalla */
+    muestra(f.querySelector('.muestra'));
+    f.querySelectorAll('[data-c]').forEach(b=>{const on=b.dataset.c===st.g;b.setAttribute('aria-checked',on);b.tabIndex=on?0:-1});
+    f.querySelectorAll('[data-signo]').forEach(b=>{const s=+b.dataset.signo;b.setAttribute('aria-checked',s===st.signo);b.tabIndex=s===st.signo?0:-1;b.textContent=per?(s>0?'Me debe':'Le debo'):(s>0?'Tengo':'Debo')});
+    f.querySelector('.ln').textContent=per?'Nombre de la persona':'Nombre';
+    f.querySelector('.cuenta').textContent=st.nombre.length+'/50';
+    const n=f.querySelector('.in-nombre'),m=f.querySelector('.in-monto');
+    n.placeholder=CATS[st.g][1];if(n.value!==st.nombre)n.value=st.nombre;if(m.value!==st.monto)m.value=st.monto;
+    f.querySelector('.ayuda').textContent=per?'Cuánto te debe o le debes hoy. Vacío es 0.':'Lo que hay hoy en la cuenta. Vacío es 0.';
+    f.querySelector('.guardar').setAttribute('aria-disabled',falta);
+    av.textContent=st.aviso||(falta&&st.intentado?'Escribe un nombre para guardar.':'');
+  });
+}
+
+Tuki.montar({titulo:'Nueva cuenta',pantalla:'cuentas',fab:false,barra:false,contenido,
+  clic(t){
+    const c=t.closest('[data-c]'),s=t.closest('[data-signo]');
+    if(c)st.g=c.dataset.c;
+    else if(s)st.signo=+s.dataset.signo;
+    else if(!t.closest('.guardar'))return false;
+    const guarda=!!t.closest('.guardar');st.intentado=st.intentado||guarda;
+    st.aviso=guarda&&st.nombre.trim()?'En la app, aquí se guarda y vuelve a Cuentas.':'';
+    sincroniza();return false; /* ya se actualizó en el sitio */
+  }});
+const raiz=document.getElementById('root');
+raiz.addEventListener('input',e=>{
+  st.aviso='';
+  if(e.target.matches('.in-nombre'))st.nombre=e.target.value;
+  else if(e.target.matches('.in-monto')){
+    const r=limpiar(e.target.value,e.inputType==='insertFromPaste');
+    if(e.target.value.includes('-'))st.signo=-1; /* un monto pegado con signo menos es una deuda */
+    st.monto=r.monto;e.target.value=r.monto;
+    if(r.excede)st.aviso='El máximo es Bs 99.999.999,99.';
+  }
+  sincroniza();
+});
+/* Las flechas cambian de opción dentro de cada grupo, como en un grupo de opciones nativo */
+raiz.addEventListener('keydown',e=>{
+  const paso={ArrowRight:1,ArrowDown:1,ArrowLeft:-1,ArrowUp:-1}[e.key],b=e.target.closest('[role=radio]');
+  if(!paso||!b)return;
+  const l=[...b.parentElement.children],sig=l[(l.indexOf(b)+paso+l.length)%l.length];
+  e.preventDefault();sig.click();sig.focus();
+});
+/* El marco vuelve a dibujar al cambiar de tema: hay que rellenar otra vez */
+new MutationObserver(sincroniza).observe(raiz,{childList:true});
+sincroniza();
+</script>
+</body>
+</html>

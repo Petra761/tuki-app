@@ -5,6 +5,7 @@
     Tuki.montar({titulo, pantalla, fab, contenido(dark), clic(elemento)})
   - contenido(dark) devuelve el HTML de la pantalla para el tema claro (false) u oscuro (true).
   - clic(elemento) devuelve true si el clic cambió el estado de la pantalla.
+    - barra: false oculta la barra inferior (formularios a pantalla completa).
 */
 const Tuki=(function(){
   const NAV=[['inicio','home','Inicio'],['movimientos','list','Movim.'],['cuentas','wallet','Cuentas'],['mas','dots','Más']];
@@ -33,7 +34,7 @@ const Tuki=(function(){
       const dark=p.classList.contains('d'),sc=p.querySelector('.sc'),t=sc.scrollTop;
       sc.innerHTML=cfg.contenido(dark);sc.scrollTop=reset?0:t;dock(sc);
       p.querySelector('.nav').innerHTML=NAV.map(([k,i,l])=>`<a class="n ${cfg.pantalla===k?'a':''}" href="${k}.html" ${cfg.pantalla===k?'aria-current="page"':''}><b><i class="ti ti-${i}" aria-hidden="true"></i></b>${l}</a>`).join('');
-      p.querySelector('.fab').hidden=!cfg.fab;
+      p.querySelector('.fab').hidden=!cfg.fab;p.querySelector('.nav').hidden=cfg.barra===false;
       const sh=p.querySelector('.sheet');sh.classList.toggle('on',hoja);
       sh.innerHTML=`<div class="pn" role="dialog" aria-label="Registrar movimiento"><div class="hn"></div><div style="font-size:16px;font-weight:600;margin-bottom:8px">Registrar</div>
        <button class="op" data-sheet="0"><div class="ic" style="background:color-mix(in srgb,var(--eb) 14%,transparent);color:var(--eb)"><i class="ti ti-arrow-down-right" aria-hidden="true"></i></div>Gasto</button>
