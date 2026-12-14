@@ -14,6 +14,7 @@ Wireframes de la app Android de Tuki, en trabajo bajo el ticket TK-37. Cada pant
 - [Pantalla Inicio](./inicio.md): balance, pastel y últimos movimientos.
 - [Pantalla Movimientos](./movimientos.md): lista y calendario por mes.
 - [Pantalla Cuentas](./cuentas.md): balance y cuentas por categoría.
+- [Formulario de nueva cuenta](./nueva-cuenta.md): categoría, nombre y saldo inicial.
 - [Prototipo visual](../prototipo/README.md): las pantallas anteriores en HTML, un archivo por pantalla.
 
 ## Pantallas por diseñar

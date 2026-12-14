@@ -61,4 +61,4 @@ Carrusel, pila, burbujas y barra de reparto. El carrusel y la pila escondían cu
 - **Categorías:** si son fijas o las crea la persona.
 - **Personas:** que sumen al balance coincide con TK-82. Falta definir qué significa registrar un movimiento en la cuenta de una persona (un préstamo no es un gasto).
 - **Dos formas de agregar:** el botón `+` y la tarjeta punteada. Evaluar si sobra una.
-- **Formulario de cuenta:** crear y editar, sin diseñar.
+- **Formulario de cuenta:** crear está en [Formulario de nueva cuenta](./nueva-cuenta.md); editar, sin diseñar.
