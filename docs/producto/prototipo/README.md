@@ -39,6 +39,8 @@ prototipo/
     ├── tarjetas.css    tarjetas de cuenta, usadas por Cuentas y Nueva cuenta
     ├── datos.js        datos de ejemplo y formato de dinero
     ├── logo.js         copia del logo para las pantallas de acceso
+    ├── formas.css      cabecera, campos, botones y diálogos de las pantallas secundarias
+    ├── formas.js       diálogo de confirmación, foco y texto seguro
     └── marco.js        tema claro y oscuro, barra inferior y hoja de registro
 ```
 
