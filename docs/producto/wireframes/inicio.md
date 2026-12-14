@@ -24,7 +24,7 @@ Wireframe de la pantalla Inicio de la app Android: balance, ingresos y gastos, g
 
 ## Fila de movimiento
 
-- Ícono de la categoría en un círculo con un tinte suave del color del monto.
+- Ícono de la categoría en un cuadrado redondeado con un tinte suave del color del monto.
 - Nombre del movimiento y, debajo, la categoría y la fecha relativa ("hoy", "ayer").
 - Monto a la derecha con signo `+` o `−`. Ingreso y gasto grande en peso 600; gasto chico en peso 400.
 
@@ -47,7 +47,7 @@ Los montos se guardan en centavos y se muestran como `Bs 4.486,25`. Ver [Dinero 
 ## Estilo
 
 - Una sola capa visual: se evitan las cajas sobre cajas.
-- Formas redondeadas: tarjeta de balance con esquinas de 28, íconos en círculo y leyendas con punto redondo.
+- Formas redondeadas: tarjeta de balance con esquinas de 28, íconos en cuadrados redondeados y leyendas con punto redondo.
 - La tarjeta de balance usa un lima muy pálido en tema claro y el verde oscuro `#24473A` en tema oscuro.
 - Gama del pastel de ingresos: verdes, del más intenso al más claro. **Es una propuesta nueva**: el `DESIGN.md` solo define la escala de gastos y sus contrastes no se midieron.
 
