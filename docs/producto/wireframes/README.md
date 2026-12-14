@@ -13,7 +13,7 @@ Wireframes de la app Android de Tuki, en trabajo bajo el ticket TK-37. Cada pant
 - [Navegación principal](./navegacion.md): barra inferior y botón de registro.
 - [Pantalla Inicio](./inicio.md): balance, pastel y últimos movimientos.
 - [Pantalla Movimientos](./movimientos.md): lista y calendario por mes.
-- [Pantalla Cuentas](./cuentas.md): balance, grupos de cuentas y personas.
+- [Pantalla Cuentas](./cuentas.md): balance y cuentas por categoría.
 - [Prototipo visual](../prototipo/README.md): las pantallas anteriores en HTML, un archivo por pantalla.
 
 ## Pantallas por diseñar
@@ -37,6 +37,7 @@ Durante el diseño de las pantallas se cambiaron decisiones que el `DESIGN.md` t
 | Oscuro: pastilla activa | lima con ícono oscuro | igual, y el selector usa pista `#1C332E` con pieza `#2C5446` |
 | Superficie de tarjetas | no estaba en la tabla de uso | claro `#FFFFFF`, oscuro `#1C332E`, ya definidas en el `DESIGN.md` |
 | Gasto sobre la tarjeta destacada | el color de gasto normal | claro `#C4301B`, oscuro `#FF9078`. En oscuro, `#FF6347` sobre `#24473A` da 3,5 y no alcanza 4,5 |
+| Formas decorativas de las tarjetas de cuenta | no existía | rol nuevo: claro `#D3D9CC`, oscuro `#3A6655` |
 | Barra inferior | cinco secciones | cuatro destinos: Inicio, Movimientos, Cuentas y Más |
 | Barra inferior: forma | fija | burbuja flotante que se funde con el borde al final del scroll |
 
@@ -58,7 +59,7 @@ Contrastes medidos de la paleta clara nueva (WCAG 2.x):
 
 Medidos con una auditoría del texto visible de las pantallas del prototipo (todo el texto cumple 4,5 en ambos temas): el rojo oscuro `#FF9078` sobre la tarjeta destacada da 4,67 y el rojo de gasto claro sobre ella da 4,84.
 
-Sin medir todavía: los colores de la gama de ingresos del pastel y los tonos de la barra de reparto de Cuentas, cuyos tramos vecinos se parecen entre sí.
+Sin medir todavía: los colores de la gama de ingresos del pastel.
 
 Decisiones que el cambio obliga a revisar:
 

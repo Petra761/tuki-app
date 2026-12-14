@@ -14,7 +14,7 @@ Cuatro destinos, con la etiqueta siempre visible:
 | ------- | -------- |
 | Inicio | Resumen: balance, pastel y últimos movimientos. Ver [Inicio](./inicio.md) |
 | Movimientos | Todos los movimientos del mes. Ver [Movimientos](./movimientos.md) |
-| Cuentas | Balance y cuentas agrupadas, en carrusel o pila. Ver [Cuentas](./cuentas.md) |
+| Cuentas | Balance y cuentas por categoría. Ver [Cuentas](./cuentas.md) |
 | Más | Pantalla con una lista: Categorías, Ajustes y perfil. Sin diseñar |
 
 - "Más" abre una pantalla con lista, no un menú desplegable. Así lo que guarda queda a la vista.
