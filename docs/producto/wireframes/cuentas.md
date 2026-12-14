@@ -56,9 +56,9 @@ Carrusel, pila, burbujas y barra de reparto. El carrusel y la pila escondían cu
 
 ## Pendientes y decisiones abiertas
 
-- **Editar y archivar:** con las tarjetas abriendo Movimientos, falta decidir desde dónde se hacen.
+- **Editar y archivar:** resuelto. Con Movimientos filtrado por una cuenta, "Editar cuenta" abre un formulario con el saldo actual, el nombre y la categoría, y "Archivar cuenta". El saldo no se edita ahí, y el aviso de archivado dice cuánto deja de contar en el balance.
 - **Modelo de datos:** TK-69 propone tipos fijos (efectivo, banco o ahorro), pero el diseño usa categorías con varias cuentas dentro. Hay que ajustar TK-68 y TK-69.
 - **Categorías:** si son fijas o las crea la persona.
 - **Personas:** que sumen al balance coincide con TK-82. Falta definir qué significa registrar un movimiento en la cuenta de una persona (un préstamo no es un gasto).
 - **Dos formas de agregar:** el botón `+` y la tarjeta punteada. Evaluar si sobra una.
-- **Formulario de cuenta:** crear está en [Formulario de nueva cuenta](./nueva-cuenta.md); editar, sin diseñar.
+- **Formulario de cuenta:** crear está en [Formulario de nueva cuenta](./nueva-cuenta.md); editar, en "Editar y archivar".
