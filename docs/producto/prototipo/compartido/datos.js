@@ -5,7 +5,7 @@ const TODAY=new Date(2026,11,11);
 
 /* Cuentas de ejemplo, agrupadas por categoría. Las de grupo 'personas' son cuentas que representan personas:
    saldo positivo = te debe, negativo = le debes. Solo la moneda oficial de la app: bolivianos (Bs). */
-const GRUPOS={efectivo:{l:'Efectivo',i:'cash'},tarjetas:{l:'Tarjetas',i:'credit-card'},billeteras:{l:'Billeteras digitales',i:'wallet'},personas:{l:'Personas',i:'users'}};
+const GRUPOS={efectivo:{l:'Efectivo',i:'wallet'},tarjetas:{l:'Tarjetas',i:'credit-card'},billeteras:{l:'Billeteras digitales',i:'device-mobile'},personas:{l:'Personas',i:'users'}};
 const CUENTAS=[{id:1,n:'Efectivo',g:'efectivo',v:45000},{id:9,n:'Ahorro en casa',g:'efectivo',v:120000},{id:2,n:'Débito BNB',g:'tarjetas',v:185000},{id:3,n:'Débito Mercantil',g:'tarjetas',v:234010},{id:4,n:'Crédito BCP',g:'tarjetas',v:-62000},{id:5,n:'Billetera 1',g:'billeteras',v:320040},{id:6,n:'Billetera 2',g:'billeteras',v:406000},{id:7,n:'Carlos',g:'personas',v:30000},{id:8,n:'Ana',g:'personas',v:-15000}];
 const SALDO_TOTAL=CUENTAS.reduce((s,x)=>s+x.v,0); /* en centavos. Las personas son cuentas y suman */
 
