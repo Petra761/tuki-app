@@ -23,7 +23,7 @@ prototipo/
 ├── movimientos.html    pantalla Movimientos
 ├── cuentas.html        pantalla Cuentas
 ├── nueva-cuenta.html   formulario de nueva cuenta
-├── mas.html            boceto de la lista, sin diseñar
+├── mas.html            pantalla Más
 └── compartido/
     ├── estilos.css     colores por tema, marco del celular, barra inferior
     ├── tarjetas.css    tarjetas de cuenta, usadas por Cuentas y Nueva cuenta
@@ -41,11 +41,12 @@ Las decisiones de cada una están en [Wireframes](../wireframes/README.md):
 - [Pantalla Movimientos](../wireframes/movimientos.md)
 - [Pantalla Cuentas](../wireframes/cuentas.md)
 - [Formulario de nueva cuenta](../wireframes/nueva-cuenta.md)
+- [Pantalla Más](../wireframes/mas.md)
 - [Navegación principal](../wireframes/navegacion.md)
 
 ## Cómo agregar una pantalla
 
-1. Copia `mas.html` con el nombre nuevo.
+1. Copia `inicio.html` con el nombre nuevo.
 2. Cambia el título y `Tuki.montar({...})`: el título, la clave `pantalla`, si lleva botón `+` y la función `contenido`.
 3. Agrega el destino en la lista `NAV` de `compartido/marco.js` si va en la barra inferior.
 4. Enlázala desde `index.html`.
