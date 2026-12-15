@@ -21,6 +21,10 @@ builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddDbContext<FinanceContext>(options =>
     FinanceDatabase.Configure(options, builder.Configuration.GetConnectionString("Finance")));
 
+// Application: casos de uso.
+builder.Services.AddScoped<ListAccountsUseCase>();
+builder.Services.AddScoped<CreateAccountUseCase>();
+
 // Infrastructure: implementaciones de las interfaces de Application.
 builder.Services.AddScoped<ITenantContext, HttpTenantContext>();
 builder.Services.AddScoped<IAccountRepository, AccountRepository>();
