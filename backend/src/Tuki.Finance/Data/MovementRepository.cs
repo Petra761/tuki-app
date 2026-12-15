@@ -24,20 +24,9 @@ public sealed class MovementRepository(FinanceContext db) : IMovementRepository
             where filter.To == null || movement.Date <= filter.To
             where filter.Type == null || movement.Type == filter.Type
             orderby movement.Date descending, movement.CreatedAt descending, movement.Id descending
-            select new MovementDetails(
-                movement.Id,
-                movement.Type,
-                movement.AmountCents,
-                movement.Date,
-                movement.Note,
-                account.Id,
-                account.Name,
-                category.Id,
-                category.Name,
-                category.Icon,
-                movement.CreatedAt);
+            select MovementDetails.From(movement, account, category);
 
-        return await rows.Take(filter.Limit).ToListAsync(cancellationToken);
+        return await rows.AsNoTracking().Take(filter.Limit).ToListAsync(cancellationToken);
     }
 
     public Task<long> GetNetCentsAsync(Guid accountId, CancellationToken cancellationToken) =>

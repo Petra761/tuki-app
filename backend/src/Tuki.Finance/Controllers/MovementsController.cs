@@ -20,16 +20,8 @@ public sealed class MovementsController(ListMovementsUseCase listMovements, Crea
     [HttpPost]
     public async Task<IActionResult> Create(CreateMovementRequest request, CancellationToken cancellationToken)
     {
-        // [ApiController] ya respondió 400 si falta alguno de los obligatorios.
         var result = await createMovement.ExecuteAsync(
-            new NewMovement(
-                MovementTypeCodes.FromCode(request.Type),
-                request.AmountCents!.Value,
-                request.Date!.Value,
-                request.Note,
-                request.AccountId!.Value,
-                request.CategoryId!.Value),
-            cancellationToken);
+            MovementTypeCodes.FromCode(request.Type), request.ToData(), cancellationToken);
 
         return result.Movement is null
             ? InvalidMovement(result.Errors)

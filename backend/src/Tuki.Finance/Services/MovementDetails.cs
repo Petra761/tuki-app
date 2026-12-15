@@ -14,4 +14,18 @@ public sealed record MovementDetails(
     Guid CategoryId,
     string CategoryName,
     string CategoryIcon,
-    DateTimeOffset CreatedAt);
+    DateTimeOffset CreatedAt)
+{
+    public static MovementDetails From(Movement movement, Account account, Category category) => new(
+        movement.Id,
+        movement.Type,
+        movement.AmountCents,
+        movement.Date,
+        movement.Note,
+        account.Id,
+        account.Name,
+        category.Id,
+        category.Name,
+        category.Icon,
+        movement.CreatedAt);
+}
