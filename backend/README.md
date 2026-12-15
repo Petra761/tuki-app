@@ -15,6 +15,7 @@ Cómo correr el backend de Tuki en local, con qué usuarios probarlo y qué se p
 - [Probar las cuentas](#probar-las-cuentas)
 - [Probar las categorías](#probar-las-categorías)
 - [Probar los movimientos](#probar-los-movimientos)
+- [Probar el resumen del mes](#probar-el-resumen-del-mes)
 - [Configuración](#configuración)
 - [Tests](#tests)
 - [Migraciones](#migraciones)
@@ -197,6 +198,16 @@ curl -X DELETE localhost:8080/api/v1/movements/<id> -H "Authorization: Bearer <a
 ```
 
 Editar pide todos los datos con las mismas reglas que al registrar, también que la cuenta esté activa, y nunca cambia el tipo. Eliminar responde `204` sin cuerpo. En los dos casos los saldos quedan al día. Un movimiento que no existe o es de otro tenant responde `404` con `code: not_found`.
+
+## Probar el resumen del mes
+
+Trae los ingresos, los gastos y la diferencia del mes, los totales del mes anterior para compararlos y la suma de cada categoría para el gráfico del inicio:
+
+```bash
+curl "localhost:8080/api/v1/summary/month?month=2026-12" -H "Authorization: Bearer <accessToken>"
+```
+
+Con `accountId` cuenta solo los movimientos de esa cuenta. Sin él entran todas las cuentas activas, también las que tienen `includeInTotal` en `false`: ese atributo solo cambia el saldo total.
 
 ## Configuración
 
