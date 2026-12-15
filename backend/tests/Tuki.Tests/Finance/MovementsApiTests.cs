@@ -5,7 +5,7 @@ using Tuki.Tests.Support;
 
 namespace Tuki.Tests.Finance;
 
-/// <summary>Registrar y ver movimientos (TK-76 a TK-79). Cada test usa un tenant nuevo.</summary>
+/// <summary>Registrar, ver, editar y eliminar movimientos (TK-76 a TK-81). Cada test usa un tenant nuevo.</summary>
 [Collection(PostgresCollection.Name)]
 public sealed class MovementsApiTests(PostgresFixture postgres) : IAsyncLifetime
 {
@@ -57,7 +57,20 @@ public sealed class MovementsApiTests(PostgresFixture postgres) : IAsyncLifetime
             categoryId = categoryId ?? (type == "income" ? _income : _expense),
         });
 
-    private async Task Register(
+    private Task<HttpResponseMessage> Put(
+        Guid id, long? amountCents, DateOnly? date = null, string? note = null, Guid? accountId = null,
+        Guid? categoryId = null) =>
+        _client.PutAsJsonAsync($"{Url}/{id}", new
+        {
+            type = "income", // No se edita: se ignora.
+            amountCents,
+            date = date ?? Today,
+            note,
+            accountId = accountId ?? _account,
+            categoryId = categoryId ?? _expense,
+        });
+
+    private async Task<Guid> Register(
         string type, long amountCents, DateOnly? date = null, string? note = null, Guid? accountId = null) =>
         await CreatedId(await Post(type, amountCents, date, note, accountId));
 
@@ -283,6 +296,92 @@ public sealed class MovementsApiTests(PostgresFixture postgres) : IAsyncLifetime
         Assert.Equal(2, problem.GetProperty("movementCount").GetInt32());
         Assert.Equal(0, await MonthCountOf(_expense));
         Assert.Equal(HttpStatusCode.NoContent, (await _client.DeleteAsync($"{Categories}/{_income}")).StatusCode);
+    }
+
+    [Fact]
+    public async Task Get_returns_the_movement_even_if_its_account_is_archived()
+    {
+        var id = await Register("expense", 2_550, note: "Alimento");
+        await _client.PostAsync($"{Accounts}/{_account}/archive", null);
+
+        var movement = await _client.GetFromJsonAsync<JsonElement>($"{Url}/{id}");
+
+        Assert.Equal(id, movement.GetProperty("id").GetGuid());
+        Assert.Equal("expense", movement.GetProperty("type").GetString());
+        Assert.Equal(2_550, movement.GetProperty("amountCents").GetInt64());
+        Assert.Equal("Alimento", movement.GetProperty("note").GetString());
+        Assert.Equal("Ahorros", movement.GetProperty("accountName").GetString());
+        Assert.Equal("Mascotas", movement.GetProperty("categoryName").GetString());
+    }
+
+    [Fact]
+    public async Task Update_changes_the_movement_but_not_its_type()
+    {
+        var id = await Register("expense", 2_550, note: "Alimento");
+        var other = await CreateCategory("Viajes", "expense");
+        var yesterday = Today.AddDays(-1);
+
+        var response = await Put(id, 4_000, yesterday, " Pasaje ", categoryId: other);
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var updated = await response.Content.ReadFromJsonAsync<JsonElement>();
+        var saved = await _client.GetFromJsonAsync<JsonElement>($"{Url}/{id}");
+        Assert.All([updated, saved], movement =>
+        {
+            Assert.Equal(id, movement.GetProperty("id").GetGuid());
+            Assert.Equal("expense", movement.GetProperty("type").GetString());
+            Assert.Equal(4_000, movement.GetProperty("amountCents").GetInt64());
+            Assert.Equal(Day(yesterday), movement.GetProperty("date").GetString());
+            Assert.Equal("Pasaje", movement.GetProperty("note").GetString());
+            Assert.Equal("Viajes", movement.GetProperty("categoryName").GetString());
+        });
+    }
+
+    [Fact]
+    public async Task Changing_the_amount_or_the_account_fixes_both_balances()
+    {
+        var other = await CreateAccount("Viaje", 50_000);
+        var id = await Register("expense", 30_000);
+
+        await Put(id, 10_000);
+        Assert.Equal((90_000, 50_000), (await BalanceOf(_account), await BalanceOf(other)));
+
+        await Put(id, 20_000, accountId: other);
+        Assert.Equal((100_000, 30_000), (await BalanceOf(_account), await BalanceOf(other)));
+    }
+
+    [Fact]
+    public async Task Update_validates_like_create_and_changes_nothing()
+    {
+        var id = await Register("expense", 100, note: "original");
+
+        var zero = await ProblemAssert.Is(await Put(id, 0), HttpStatusCode.BadRequest, "validation_error");
+        Assert.Equal(["amountCents"], zero.GetProperty("errors").EnumerateObject().Select(e => e.Name));
+
+        var together = await ProblemAssert.Is(
+            await Put(id, 100, Today.AddDays(1), accountId: Guid.NewGuid(), categoryId: _income),
+            HttpStatusCode.BadRequest, "validation_error");
+        Assert.Equal(
+            ["accountId", "categoryId", "date"],
+            together.GetProperty("errors").EnumerateObject().Select(e => e.Name).Order());
+
+        Assert.Equal(["original"], await Notes());
+        Assert.Equal(99_900, await BalanceOf(_account));
+    }
+
+    [Fact]
+    public async Task Deleted_movement_is_gone_and_the_balance_comes_back()
+    {
+        var id = await Register("expense", 30_000);
+
+        Assert.Equal(HttpStatusCode.NoContent, (await _client.DeleteAsync($"{Url}/{id}")).StatusCode);
+
+        Assert.Empty(await Notes());
+        Assert.Equal(100_000, await BalanceOf(_account));
+        await ProblemAssert.Is(await _client.GetAsync($"{Url}/{id}"), HttpStatusCode.NotFound, "not_found");
+        await ProblemAssert.Is(await _client.DeleteAsync($"{Url}/{id}"), HttpStatusCode.NotFound, "not_found");
+        await ProblemAssert.Is(await Put(id, 100), HttpStatusCode.NotFound, "not_found");
+        Assert.Equal(HttpStatusCode.NoContent, (await _client.DeleteAsync($"{Categories}/{_expense}")).StatusCode);
     }
 
     [Fact]

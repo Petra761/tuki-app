@@ -12,6 +12,25 @@ public sealed class MovementRepository(FinanceContext db) : IMovementRepository
         return db.SaveChangesAsync(cancellationToken);
     }
 
+    public Task<Movement?> FindAsync(Guid id, CancellationToken cancellationToken) =>
+        db.Movements.SingleOrDefaultAsync(movement => movement.Id == id, cancellationToken);
+
+    public Task<MovementDetails?> FindDetailsAsync(Guid id, CancellationToken cancellationToken) =>
+        (from movement in db.Movements
+         join account in db.Accounts on movement.AccountId equals account.Id
+         join category in db.Categories on movement.CategoryId equals category.Id
+         where movement.Id == id
+         select MovementDetails.From(movement, account, category))
+        .AsNoTracking()
+        .SingleOrDefaultAsync(cancellationToken);
+
+    /// <summary>El movimiento viene de FindAsync, así que EF Core ya sabe qué cambió.</summary>
+    public Task UpdateAsync(Movement movement, CancellationToken cancellationToken) =>
+        db.SaveChangesAsync(cancellationToken);
+
+    public async Task<bool> DeleteAsync(Guid id, CancellationToken cancellationToken) =>
+        await db.Movements.Where(movement => movement.Id == id).ExecuteDeleteAsync(cancellationToken) == 1;
+
     public async Task<IReadOnlyList<MovementDetails>> ListAsync(
         MovementFilter filter, CancellationToken cancellationToken)
     {

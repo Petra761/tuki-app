@@ -1,13 +1,18 @@
 using Microsoft.AspNetCore.Mvc;
 using Tuki.Finance.Application;
 using Tuki.Finance.Domain;
+using Tuki.ServiceDefaults;
 
 namespace Tuki.Finance.Api;
 
 [ApiController]
 [Route("api/v1/movements")]
-public sealed class MovementsController(ListMovementsUseCase listMovements, CreateMovementUseCase createMovement)
-    : ControllerBase
+public sealed class MovementsController(
+    ListMovementsUseCase listMovements,
+    CreateMovementUseCase createMovement,
+    GetMovementUseCase getMovement,
+    UpdateMovementUseCase updateMovement,
+    DeleteMovementUseCase deleteMovement) : ControllerBase
 {
     [HttpGet]
     public async Task<IActionResult> List(
@@ -27,6 +32,35 @@ public sealed class MovementsController(ListMovementsUseCase listMovements, Crea
             ? InvalidMovement(result.Errors)
             : StatusCode(StatusCodes.Status201Created, MovementResponse.From(result.Movement));
     }
+
+    [HttpGet("{movementId:guid}")]
+    public async Task<IActionResult> Get(Guid movementId, CancellationToken cancellationToken)
+    {
+        var movement = await getMovement.ExecuteAsync(movementId, cancellationToken);
+        return movement is null ? MovementNotFound() : Ok(MovementResponse.From(movement));
+    }
+
+    [HttpPut("{movementId:guid}")]
+    public async Task<IActionResult> Update(
+        Guid movementId, UpdateMovementRequest request, CancellationToken cancellationToken)
+    {
+        var result = await updateMovement.ExecuteAsync(movementId, request.ToData(), cancellationToken);
+        if (result is null)
+        {
+            return MovementNotFound();
+        }
+
+        return result.Movement is null
+            ? InvalidMovement(result.Errors)
+            : Ok(MovementResponse.From(result.Movement));
+    }
+
+    [HttpDelete("{movementId:guid}")]
+    public async Task<IActionResult> Delete(Guid movementId, CancellationToken cancellationToken) =>
+        await deleteMovement.ExecuteAsync(movementId, cancellationToken) ? NoContent() : MovementNotFound();
+
+    private ObjectResult MovementNotFound() =>
+        this.ProblemWithCode(StatusCodes.Status404NotFound, ErrorCodes.NotFound, "No existe ese movimiento.");
 
     private ActionResult InvalidMovement(IEnumerable<MovementError> errors)
     {

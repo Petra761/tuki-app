@@ -25,6 +25,8 @@ public sealed class MovementUseCaseTests
 
     private MovementRules Rules => new(new OneAccount(_account), new OneCategory(_category), new FixedTime());
     private CreateMovementUseCase CreateMovement => new(_session, Rules, _movements, new FixedTime());
+    private UpdateMovementUseCase UpdateMovement => new(Rules, _movements);
+    private DeleteMovementUseCase DeleteMovement => new(_movements);
 
     private MovementData Valid => new(2_550, Today, "Almuerzo", _account.Id, _category.Id);
 
@@ -81,6 +83,41 @@ public sealed class MovementUseCaseTests
         Assert.Equal(
             [MovementError.FutureDate, MovementError.AccountNotAvailable, MovementError.CategoryNotAvailable],
             result.Errors);
+    }
+
+    [Fact]
+    public async Task Update_changes_everything_but_the_type_and_the_registration()
+    {
+        var created = (await Create(Valid)).Movement!;
+
+        var result = await UpdateMovement.ExecuteAsync(
+            created.Id, Valid with { AmountCents = -900, Date = Today.AddDays(-3), Note = null }, default);
+
+        Assert.Equal(created with { AmountCents = -900, Date = Today.AddDays(-3), Note = null }, result!.Movement);
+        Assert.Equal(-900, Assert.Single(_movements.Items).AmountCents);
+    }
+
+    [Fact]
+    public async Task Update_with_errors_does_not_change_the_movement()
+    {
+        var created = (await Create(Valid)).Movement!;
+
+        var result = await UpdateMovement.ExecuteAsync(
+            created.Id, Valid with { AmountCents = 1, Date = Today.AddDays(1), AccountId = Guid.NewGuid() }, default);
+
+        Assert.Equal([MovementError.FutureDate, MovementError.AccountNotAvailable], result!.Errors);
+        Assert.Null(result.Movement);
+        Assert.Equal(2_550, Assert.Single(_movements.Items).AmountCents);
+    }
+
+    [Fact]
+    public async Task Update_and_delete_tell_when_the_movement_does_not_exist()
+    {
+        var created = (await Create(Valid)).Movement!;
+
+        Assert.Null(await UpdateMovement.ExecuteAsync(Guid.NewGuid(), Valid, default));
+        Assert.True(await DeleteMovement.ExecuteAsync(created.Id, default));
+        Assert.False(await DeleteMovement.ExecuteAsync(created.Id, default));
     }
 
     [Fact]
