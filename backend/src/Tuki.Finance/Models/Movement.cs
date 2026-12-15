@@ -13,13 +13,13 @@ public sealed class Movement : ITenantOwned
     /// Tal como se registró, con signo y nunca cero. Un gasto negativo es un reembolso y un
     /// ingreso negativo, una devolución.
     /// </summary>
-    public long AmountCents { get; init; }
+    public long AmountCents { get; set; }
 
     /// <summary>Día del movimiento, sin hora. Nunca es futuro.</summary>
-    public DateOnly Date { get; init; }
+    public DateOnly Date { get; set; }
 
-    public string? Note { get; init; }
-    public Guid AccountId { get; init; }
-    public Guid CategoryId { get; init; }
+    public string? Note { get; set; }
+    public Guid AccountId { get; set; }
+    public Guid CategoryId { get; set; }
     public DateTimeOffset CreatedAt { get; init; }
 }

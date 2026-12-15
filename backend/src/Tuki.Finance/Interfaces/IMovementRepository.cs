@@ -7,6 +7,17 @@ public interface IMovementRepository
 {
     Task AddAsync(Movement movement, CancellationToken cancellationToken);
 
+    /// <summary>Para editarlo. Nulo si no existe o es de otro tenant.</summary>
+    Task<Movement?> FindAsync(Guid id, CancellationToken cancellationToken);
+
+    /// <summary>Para mostrarlo, con su cuenta y su categoría. Nulo si no existe o es de otro tenant.</summary>
+    Task<MovementDetails?> FindDetailsAsync(Guid id, CancellationToken cancellationToken);
+
+    Task UpdateAsync(Movement movement, CancellationToken cancellationToken);
+
+    /// <returns>Falso si no existe o es de otro tenant.</returns>
+    Task<bool> DeleteAsync(Guid id, CancellationToken cancellationToken);
+
     /// <summary>Del día más reciente al más antiguo y, dentro del día, el último registrado primero.</summary>
     Task<IReadOnlyList<MovementDetails>> ListAsync(MovementFilter filter, CancellationToken cancellationToken);
 

@@ -23,15 +23,20 @@ public sealed class MovementUseCaseTests
         Icon = "bowl",
     };
 
-    private CreateMovementUseCase CreateMovement => new(
-        _session, new OneAccount(_account), new OneCategory(_category), _movements, new FixedTime());
+    private MovementRules Rules => new(new OneAccount(_account), new OneCategory(_category), new FixedTime());
+    private CreateMovementUseCase CreateMovement => new(_session, Rules, _movements, new FixedTime());
+    private UpdateMovementUseCase UpdateMovement => new(Rules, _movements);
+    private DeleteMovementUseCase DeleteMovement => new(_movements);
 
-    private NewMovement Valid => new(MovementType.Expense, 2_550, Today, "Almuerzo", _account.Id, _category.Id);
+    private MovementData Valid => new(2_550, Today, "Almuerzo", _account.Id, _category.Id);
+
+    private Task<SaveMovementResult> Create(MovementData data, MovementType type = MovementType.Expense) =>
+        CreateMovement.ExecuteAsync(type, data, default);
 
     [Fact]
     public async Task Create_saves_the_movement_in_the_tenant_of_the_session()
     {
-        var result = await CreateMovement.ExecuteAsync(Valid, default);
+        var result = await Create(Valid);
 
         var saved = Assert.Single(_movements.Items);
         Assert.Equal(_session.TenantId, saved.TenantId);
@@ -46,7 +51,7 @@ public sealed class MovementUseCaseTests
     [Fact]
     public async Task Tomorrow_in_Bolivia_is_future_even_if_it_is_already_today_in_utc()
     {
-        var result = await CreateMovement.ExecuteAsync(Valid with { Date = Today.AddDays(1) }, default);
+        var result = await Create(Valid with { Date = Today.AddDays(1) });
 
         Assert.Equal([MovementError.FutureDate], result.Errors);
         Assert.Null(result.Movement);
@@ -58,14 +63,13 @@ public sealed class MovementUseCaseTests
     {
         _account.Archive(Now);
 
-        Assert.Equal(
-            [MovementError.AccountNotAvailable], (await CreateMovement.ExecuteAsync(Valid, default)).Errors);
+        Assert.Equal([MovementError.AccountNotAvailable], (await Create(Valid)).Errors);
     }
 
     [Fact]
     public async Task A_category_of_the_other_type_is_not_available()
     {
-        var result = await CreateMovement.ExecuteAsync(Valid with { Type = MovementType.Income }, default);
+        var result = await Create(Valid, MovementType.Income);
 
         Assert.Equal([MovementError.CategoryNotAvailable], result.Errors);
     }
@@ -73,12 +77,47 @@ public sealed class MovementUseCaseTests
     [Fact]
     public async Task All_the_errors_come_together()
     {
-        var result = await CreateMovement.ExecuteAsync(
-            Valid with { Date = Today.AddDays(1), AccountId = Guid.NewGuid(), CategoryId = Guid.NewGuid() }, default);
+        var result = await Create(
+            Valid with { Date = Today.AddDays(1), AccountId = Guid.NewGuid(), CategoryId = Guid.NewGuid() });
 
         Assert.Equal(
             [MovementError.FutureDate, MovementError.AccountNotAvailable, MovementError.CategoryNotAvailable],
             result.Errors);
+    }
+
+    [Fact]
+    public async Task Update_changes_everything_but_the_type_and_the_registration()
+    {
+        var created = (await Create(Valid)).Movement!;
+
+        var result = await UpdateMovement.ExecuteAsync(
+            created.Id, Valid with { AmountCents = -900, Date = Today.AddDays(-3), Note = null }, default);
+
+        Assert.Equal(created with { AmountCents = -900, Date = Today.AddDays(-3), Note = null }, result!.Movement);
+        Assert.Equal(-900, Assert.Single(_movements.Items).AmountCents);
+    }
+
+    [Fact]
+    public async Task Update_with_errors_does_not_change_the_movement()
+    {
+        var created = (await Create(Valid)).Movement!;
+
+        var result = await UpdateMovement.ExecuteAsync(
+            created.Id, Valid with { AmountCents = 1, Date = Today.AddDays(1), AccountId = Guid.NewGuid() }, default);
+
+        Assert.Equal([MovementError.FutureDate, MovementError.AccountNotAvailable], result!.Errors);
+        Assert.Null(result.Movement);
+        Assert.Equal(2_550, Assert.Single(_movements.Items).AmountCents);
+    }
+
+    [Fact]
+    public async Task Update_and_delete_tell_when_the_movement_does_not_exist()
+    {
+        var created = (await Create(Valid)).Movement!;
+
+        Assert.Null(await UpdateMovement.ExecuteAsync(Guid.NewGuid(), Valid, default));
+        Assert.True(await DeleteMovement.ExecuteAsync(created.Id, default));
+        Assert.False(await DeleteMovement.ExecuteAsync(created.Id, default));
     }
 
     [Fact]

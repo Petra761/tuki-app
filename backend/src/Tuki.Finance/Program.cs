@@ -33,7 +33,11 @@ builder.Services.AddScoped<UpdateCategoryUseCase>();
 builder.Services.AddScoped<DeleteCategoryUseCase>();
 builder.Services.AddScoped<GetTotalBalanceUseCase>();
 builder.Services.AddScoped<ListMovementsUseCase>();
+builder.Services.AddScoped<MovementRules>();
 builder.Services.AddScoped<CreateMovementUseCase>();
+builder.Services.AddScoped<GetMovementUseCase>();
+builder.Services.AddScoped<UpdateMovementUseCase>();
+builder.Services.AddScoped<DeleteMovementUseCase>();
 
 // Infrastructure: implementaciones de las interfaces de Application.
 builder.Services.AddScoped<ITenantContext, HttpTenantContext>();

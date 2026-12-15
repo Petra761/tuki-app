@@ -16,6 +16,18 @@ internal sealed class FakeMovements : IMovementRepository
         return Task.CompletedTask;
     }
 
+    public Task<Movement?> FindAsync(Guid id, CancellationToken cancellationToken) =>
+        Task.FromResult(Items.SingleOrDefault(m => m.Id == id));
+
+    public Task UpdateAsync(Movement movement, CancellationToken cancellationToken) => Task.CompletedTask;
+
+    public Task<bool> DeleteAsync(Guid id, CancellationToken cancellationToken) =>
+        Task.FromResult(Items.RemoveAll(m => m.Id == id) == 1);
+
+    /// <summary>Cruza con cuentas y categorías: se prueba con PostgreSQL.</summary>
+    public Task<MovementDetails?> FindDetailsAsync(Guid id, CancellationToken cancellationToken) =>
+        throw new NotSupportedException();
+
     /// <summary>El orden y los filtros son de la consulta: se prueban con PostgreSQL.</summary>
     public Task<IReadOnlyList<MovementDetails>> ListAsync(MovementFilter filter, CancellationToken cancellationToken) =>
         throw new NotSupportedException();

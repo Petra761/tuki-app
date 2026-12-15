@@ -131,7 +131,7 @@ public sealed class TenantIsolationTests(PostgresFixture postgres) : IAsyncLifet
             accountId = account,
             categoryId = category,
         };
-        await CreatedId(_clientB, url, movement);
+        var id = await CreatedId(_clientB, url, movement);
 
         var problem = await ProblemAssert.Is(
             await _clientA.PostAsJsonAsync(url, movement), HttpStatusCode.BadRequest, "validation_error");
@@ -139,10 +139,22 @@ public sealed class TenantIsolationTests(PostgresFixture postgres) : IAsyncLifet
             ["accountId", "categoryId"],
             problem.GetProperty("errors").EnumerateObject().Select(e => e.Name).Order());
 
+        await ProblemAssert.Is(await _clientA.GetAsync($"{url}/{id}"), HttpStatusCode.NotFound, "not_found");
+        await ProblemAssert.Is(await _clientA.DeleteAsync($"{url}/{id}"), HttpStatusCode.NotFound, "not_found");
+        var accountOfA = await CreatedId(
+            _clientA, Url, new { name = "Solo de A", kind = "cash", initialBalanceCents = 0 });
+        var categoryOfA = await CreatedId(
+            _clientA, "/api/v1/categories", new { name = "Solo de A", type = "expense", icon = "paw" });
+        await ProblemAssert.Is(
+            await _clientA.PutAsJsonAsync(
+                $"{url}/{id}", new { amountCents = 1, date, accountId = accountOfA, categoryId = categoryOfA }),
+            HttpStatusCode.NotFound, "not_found");
+
         Assert.DoesNotContain("Nota de B", await _clientA.GetStringAsync(url));
         Assert.DoesNotContain("Nota de B", await _clientA.GetStringAsync($"{url}?accountId={account}"));
         var ofB = await _clientB.GetFromJsonAsync<JsonElement>(url);
-        Assert.Single(ofB.GetProperty("items").EnumerateArray());
+        var listed = Assert.Single(ofB.GetProperty("items").EnumerateArray());
+        Assert.Equal(100, listed.GetProperty("amountCents").GetInt64());
 
         // La lista también cruza con cuentas y categorías, que ya filtran: sin esto no se
         // notaría que falta el filtro propio de los movimientos.
