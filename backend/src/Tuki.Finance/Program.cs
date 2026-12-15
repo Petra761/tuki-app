@@ -16,11 +16,19 @@ builder.Services.AddAuthorizationBuilder()
 builder.Services.AddControllers(options =>
     options.ModelMetadataDetailsProviders.Add(new SystemTextJsonValidationMetadataProvider()));
 builder.Services.AddHttpContextAccessor();
+builder.Services.AddSingleton(TimeProvider.System);
+
+builder.Services.AddDbContext<FinanceContext>(options =>
+    FinanceDatabase.Configure(options, builder.Configuration.GetConnectionString("Finance")));
 
 // Infrastructure: implementaciones de las interfaces de Application.
 builder.Services.AddScoped<ITenantContext, HttpTenantContext>();
+builder.Services.AddScoped<IAccountRepository, AccountRepository>();
+builder.Services.AddScoped<ITenantSeeder, TenantSeeder>();
 
 var app = builder.Build();
+
+await FinanceDatabase.PrepareAsync(app.Services);
 
 app.UseTukiProblemDetails();
 app.UseAuthentication();
