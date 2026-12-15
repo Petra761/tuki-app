@@ -12,6 +12,7 @@ Cómo correr el backend de Tuki en local, con qué usuarios probarlo y qué se p
 - [Arrancar en local](#arrancar-en-local)
 - [Usuarios de demostración](#usuarios-de-demostración)
 - [Probar el inicio de sesión](#probar-el-inicio-de-sesión)
+- [Probar las cuentas](#probar-las-cuentas)
 - [Configuración](#configuración)
 - [Tests](#tests)
 - [Migraciones](#migraciones)
@@ -65,7 +66,7 @@ Todos los comandos se corren desde la carpeta `backend/`.
 
 La app solo habla con el Gateway. Con el celular por USB, `adb reverse tcp:8080 tcp:8080` lleva el `localhost:8080` del celular a la PC.
 
-Identity aplica sus migraciones al arrancar y, en desarrollo, carga los usuarios de demostración. Para detener PostgreSQL sin borrar sus datos, usar `docker compose stop`; para borrarlos, `docker compose down -v`.
+Identity y Finance aplican sus migraciones al arrancar y, en desarrollo, Identity carga los usuarios de demostración. Para detener PostgreSQL sin borrar sus datos, usar `docker compose stop`; para borrarlos, `docker compose down -v`.
 
 ## Usuarios de demostración
 
@@ -92,6 +93,22 @@ curl localhost:8080/api/v1/me -H "Authorization: Bearer <accessToken>"
 
 Sin token, el Gateway responde `401` con `code: unauthorized`. Con una contraseña incorrecta, Identity responde `401` con `code: invalid_credentials`.
 
+## Probar las cuentas
+
+Con el mismo token se listan las cuentas. La primera vez que un tenant entra, Finance le crea tres en cero: Efectivo, Tarjeta y Billetera digital.
+
+```bash
+curl localhost:8080/api/v1/accounts -H "Authorization: Bearer <accessToken>"
+```
+
+Para crear una, el saldo inicial va en centavos (Bs 150,50 es `15050`) y `kind` es `cash`, `card`, `digital_wallet` o `person`:
+
+```bash
+curl -X POST localhost:8080/api/v1/accounts -H "Authorization: Bearer <accessToken>" -H "Content-Type: application/json" -d '{"name":"Ahorros","kind":"cash","initialBalanceCents":15050}'
+```
+
+Si ya hay una cuenta activa con ese nombre, sin distinguir mayúsculas, responde `409` con `code: duplicate_name`.
+
 ## Configuración
 
 Los secretos van en `backend/.env`, que leen `docker compose` y los servicios .NET en desarrollo. [.env.example](./.env.example) lista todas las variables con valores de ejemplo. Cada valor también se puede pasar como variable de entorno, que gana sobre el `.env`; en .NET se usa `__` en lugar de `:`.
@@ -103,6 +120,7 @@ Los secretos van en `backend/.env`, que leen `docker compose` y los servicios .N
 | `Jwt__LifetimeDays` | Identity | Días de validez del token. Por defecto, 7. |
 | `Gateway__RequireSession` | Gateway | Exige sesión en las rutas que no son `/health` ni `/auth`. Por defecto, `true`. |
 | `ConnectionStrings__Identity` | Identity | Conexión a PostgreSQL. |
+| `ConnectionStrings__Finance` | Finance | Conexión a PostgreSQL. En local es la misma base que Identity, con otro esquema. |
 | `DemoData__Enabled` | Identity | Carga los usuarios de demostración. |
 
 Sin clave JWT, el servicio no arranca y avisa que falta el `.env`. La clave de ejemplo empieza por `solo-desarrollo`: fuera de desarrollo el servicio no arranca con una clave así, y en producción el `.env` no se lee, así que los valores van como variables de entorno del servicio. El Gateway tampoco arranca fuera de desarrollo con `Gateway__RequireSession=false`.
@@ -113,11 +131,11 @@ Sin clave JWT, el servicio no arranca y avisa que falta el `.env`. La clave de e
 dotnet test
 ```
 
-Los tests de Identity levantan un PostgreSQL real con Testcontainers, así que Docker tiene que estar en marcha. No usan la base de `docker compose` ni el `.env`: traen su propia configuración.
+Los tests de Identity y Finance levantan un PostgreSQL real con Testcontainers, así que Docker tiene que estar en marcha. No usan la base de `docker compose` ni el `.env`: traen su propia configuración.
 
 ## Migraciones
 
-Cada servicio guarda sus tablas en su propio esquema de PostgreSQL (`identity`, más adelante `finance`). La herramienta `dotnet-ef` está fijada en `dotnet-tools.json`; la primera vez hay que restaurarla:
+Cada servicio guarda sus tablas en su propio esquema de PostgreSQL (`identity` y `finance`). La herramienta `dotnet-ef` está fijada en `dotnet-tools.json`; la primera vez hay que restaurarla:
 
 ```bash
 dotnet tool restore
@@ -129,4 +147,6 @@ Para crear una migración de Identity después de cambiar sus entidades:
 dotnet ef migrations add NombreDelCambio --project src/Tuki.Identity --output-dir Data/Migrations --namespace Tuki.Identity.Infrastructure.Migrations
 ```
 
-El espacio de nombres `Tuki.Identity.Infrastructure.Migrations` mantiene las migraciones en la capa `Infrastructure`.
+Para Finance, el mismo comando cambiando `Tuki.Identity` por `Tuki.Finance` en los dos lugares. El espacio de nombres terminado en `Infrastructure.Migrations` mantiene las migraciones en la capa `Infrastructure`.
+
+En la primera migración de un servicio, la herramienta deja el archivo `ModelSnapshot` en una carpeta `Tuki/` dentro del proyecto: hay que moverlo a `Data/Migrations/`.
