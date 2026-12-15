@@ -540,7 +540,7 @@ paths:
           description: Mes en formato `YYYY-MM`.
           schema:
             type: string
-            pattern: "^[0-9]{4}-(0[1-9]|1[0-2])$"
+            pattern: "^[1-9][0-9]{3}-(0[1-9]|1[0-2])$"
             examples: ["2026-12"]
         - name: accountId
           in: query
@@ -957,7 +957,10 @@ components:
           $ref: "#/components/schemas/Cents"
         byCategory:
           type: array
-          description: Totales por categoría, de mayor a menor dentro de cada tipo.
+          description: |
+            Totales por categoría: primero los gastos y después los ingresos, de mayor a menor
+            dentro de cada tipo. Las categorías sin movimientos en el mes no vienen. Un total
+            puede ser cero o negativo si los reembolsos igualan o superan a los gastos.
           items:
             type: object
             required: [categoryId, name, icon, type, totalCents]

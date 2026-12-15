@@ -47,6 +47,11 @@ internal sealed class FakeMovements : IMovementRepository
         Task.FromResult<IReadOnlyDictionary<Guid, int>>(
             Items.Where(m => m.Date >= firstDay).GroupBy(m => m.CategoryId).ToDictionary(g => g.Key, g => g.Count()));
 
+    /// <summary>Cruza con cuentas y categorías: se prueba con PostgreSQL.</summary>
+    public Task<IReadOnlyList<CategoryTotal>> GetTotalsByCategoryAsync(
+        DateOnly firstDay, DateOnly lastDay, Guid? accountId, CancellationToken cancellationToken) =>
+        throw new NotSupportedException();
+
     private static long NetCents(Movement movement) =>
         movement.Type == MovementType.Income ? movement.AmountCents : -movement.AmountCents;
 }
