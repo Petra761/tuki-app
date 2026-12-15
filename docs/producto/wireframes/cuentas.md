@@ -22,7 +22,7 @@ Se usan solo colores de la paleta de Tuki: las categorías se distinguen sobre t
 ## Estructura, de arriba hacia abajo
 
 1. **Cabecera.** Título "Cuentas" y el botón `+` lima para agregar una cuenta.
-2. **Balance total.** Suma de todas las cuentas, incluidas las personas: lo que te deben suma y lo que debes resta.
+2. **Balance total.** Suma de las cuentas que la persona incluye, también las de personas: lo que te deben suma y lo que debes resta.
 3. **Una sección por categoría.** Ícono, nombre, cantidad de cuentas, suma y una flecha. Tocar el encabezado pliega o despliega la sección; plegada sigue mostrando la suma.
 4. **Tarjetas en dos columnas.** Nombre y saldo. La última tarjeta, punteada, agrega una cuenta en esa categoría.
 
@@ -48,7 +48,7 @@ Tocar una tarjeta abre [Movimientos](./movimientos.md#filtro-por-cuenta) filtrad
 Del backlog (TK-68, TK-69, TK-70 y TK-71):
 
 - La lista muestra nombre, tipo y saldo de cada cuenta activa; un saldo negativo se distingue por signo y color.
-- Editar cambia nombre y tipo, no el saldo inicial. Archivar pide confirmación y la cuenta deja de contar en el balance.
+- Editar cambia nombre, tipo y si la cuenta se incluye en el balance total, no el saldo inicial. Archivar pide confirmación y la cuenta deja de contar en el balance.
 
 ## Propuestas descartadas
 
@@ -57,8 +57,8 @@ Carrusel, pila, burbujas y barra de reparto. El carrusel y la pila escondían cu
 ## Pendientes y decisiones abiertas
 
 - **Editar y archivar:** resuelto. Con Movimientos filtrado por una cuenta, "Editar cuenta" abre un formulario con el saldo actual, el nombre y la categoría, y "Archivar cuenta". El saldo no se edita ahí, y el aviso de archivado dice cuánto deja de contar en el balance.
-- **Modelo de datos:** TK-69 propone tipos fijos (efectivo, banco o ahorro), pero el diseño usa categorías con varias cuentas dentro. Hay que ajustar TK-68 y TK-69.
-- **Categorías:** si son fijas o las crea la persona.
-- **Personas:** que sumen al balance coincide con TK-82. Falta definir qué significa registrar un movimiento en la cuenta de una persona (un préstamo no es un gasto).
+- **Categorías:** resuelto. Son fijas: las cuatro de este documento. Ver [Contrato de API](../../api/contrato-de-api.md#decisiones-confirmadas).
+- **Personas:** resuelto. Aceptan movimientos como cualquier otra cuenta.
+- **Cuentas fuera del balance total:** cada cuenta se puede incluir o no, y lo decide la persona. Falta diseñar el control en los formularios de crear y editar, cómo se distingue una cuenta excluida en la lista y si la suma de su sección la cuenta.
 - **Dos formas de agregar:** el botón `+` y la tarjeta punteada. Evaluar si sobra una.
 - **Formulario de cuenta:** crear está en [Formulario de nueva cuenta](./nueva-cuenta.md); editar, en "Editar y archivar".

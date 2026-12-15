@@ -10,6 +10,7 @@ public sealed record AccountResponse(
     string Kind,
     long InitialBalanceCents,
     long BalanceCents,
+    bool IncludeInTotal,
     bool Archived,
     DateTimeOffset CreatedAt)
 {
@@ -19,6 +20,7 @@ public sealed record AccountResponse(
         account.Kind.ToCode(),
         account.InitialBalanceCents,
         account.BalanceCents,
+        account.IncludeInTotal,
         account.Archived,
         account.CreatedAt);
 }

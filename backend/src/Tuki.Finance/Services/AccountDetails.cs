@@ -9,6 +9,7 @@ public sealed record AccountDetails(
     AccountKind Kind,
     long InitialBalanceCents,
     long BalanceCents,
+    bool IncludeInTotal,
     bool Archived,
     DateTimeOffset CreatedAt)
 {
@@ -19,6 +20,7 @@ public sealed record AccountDetails(
         account.Kind,
         account.InitialBalanceCents,
         BalanceCents: account.InitialBalanceCents,
+        account.IncludeInTotal,
         Archived: account.ArchivedAt is not null,
         account.CreatedAt);
 }

@@ -38,7 +38,7 @@ public sealed class AccountsApiTests(PostgresFixture postgres) : IAsyncLifetime
     }
 
     private static Task<HttpResponseMessage> Update(HttpClient client, Guid id, string name, string kind) =>
-        client.PutAsJsonAsync($"{Url}/{id}", new { name, kind });
+        client.PutAsJsonAsync($"{Url}/{id}", new { name, kind, includeInTotal = true });
 
     private static Task<HttpResponseMessage> Archive(HttpClient client, Guid id) =>
         client.PostAsync($"{Url}/{id}/archive", null);
@@ -87,6 +87,7 @@ public sealed class AccountsApiTests(PostgresFixture postgres) : IAsyncLifetime
         Assert.Equal("card", account.GetProperty("kind").GetString());
         Assert.Equal(cents, account.GetProperty("initialBalanceCents").GetInt64());
         Assert.Equal(cents, account.GetProperty("balanceCents").GetInt64());
+        Assert.True(account.GetProperty("includeInTotal").GetBoolean());
         Assert.False(account.GetProperty("archived").GetBoolean());
         Assert.True(account.TryGetProperty("createdAt", out _));
         Assert.False(account.TryGetProperty("tenantId", out _));
@@ -186,7 +187,7 @@ public sealed class AccountsApiTests(PostgresFixture postgres) : IAsyncLifetime
         var id = await CreateAndGetId(_client, "Ahorros", "cash", 1_000);
 
         var response = await _client.PutAsJsonAsync(
-            $"{Url}/{id}", new { name = "  Viaje ", kind = "digital_wallet", initialBalanceCents = 999 });
+            $"{Url}/{id}", new { name = "  Viaje ", kind = "digital_wallet", includeInTotal = false, initialBalanceCents = 999 });
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         var updated = await response.Content.ReadFromJsonAsync<JsonElement>();
@@ -195,6 +196,7 @@ public sealed class AccountsApiTests(PostgresFixture postgres) : IAsyncLifetime
         {
             Assert.Equal("Viaje", account.GetProperty("name").GetString());
             Assert.Equal("digital_wallet", account.GetProperty("kind").GetString());
+            Assert.False(account.GetProperty("includeInTotal").GetBoolean());
             Assert.Equal(1_000, account.GetProperty("initialBalanceCents").GetInt64());
         });
     }
@@ -229,6 +231,19 @@ public sealed class AccountsApiTests(PostgresFixture postgres) : IAsyncLifetime
             await Update(_client, id, name, kind), HttpStatusCode.BadRequest, "validation_error");
 
         Assert.Equal([field], problem.GetProperty("errors").EnumerateObject().Select(e => e.Name));
+    }
+
+    [Fact]
+    public async Task Update_without_include_in_total_is_validation_problem_and_does_not_change_it()
+    {
+        var id = await CreateAndGetId(_client, "Ahorros");
+
+        var problem = await ProblemAssert.Is(
+            await _client.PutAsJsonAsync($"{Url}/{id}", new { name = "Viaje", kind = "cash" }),
+            HttpStatusCode.BadRequest, "validation_error");
+
+        Assert.Equal(["includeInTotal"], problem.GetProperty("errors").EnumerateObject().Select(e => e.Name));
+        Assert.Contains("Ahorros", Names(await List(_client)));
     }
 
     [Fact]
@@ -269,7 +284,7 @@ public sealed class AccountsApiTests(PostgresFixture postgres) : IAsyncLifetime
     [InlineData("no-es-un-id")]
     public async Task Unknown_account_is_not_found_problem(string id)
     {
-        var body = new { name = "Cuenta", kind = "cash" };
+        var body = new { name = "Cuenta", kind = "cash", includeInTotal = true };
 
         await ProblemAssert.Is(await _client.GetAsync($"{Url}/{id}"), HttpStatusCode.NotFound, "not_found");
         await ProblemAssert.Is(await _client.PutAsJsonAsync($"{Url}/{id}", body), HttpStatusCode.NotFound, "not_found");

@@ -29,6 +29,7 @@ public sealed class AccountsController(
             request.Name,
             AccountKindCodes.FromCode(request.Kind),
             request.InitialBalanceCents!.Value,
+            request.IncludeInTotal,
             cancellationToken);
 
         return account is null
@@ -48,7 +49,11 @@ public sealed class AccountsController(
         Guid accountId, UpdateAccountRequest request, CancellationToken cancellationToken)
     {
         var result = await updateAccount.ExecuteAsync(
-            accountId, request.Name, AccountKindCodes.FromCode(request.Kind), cancellationToken);
+            accountId,
+            request.Name,
+            AccountKindCodes.FromCode(request.Kind),
+            request.IncludeInTotal!.Value,
+            cancellationToken);
 
         return result.Status switch
         {

@@ -29,6 +29,9 @@ public sealed class Account : ITenantOwned
     /// <summary>Puede ser negativo: indica una deuda.</summary>
     public long InitialBalanceCents { get; init; }
 
+    /// <summary>Si su saldo cuenta en el saldo total. Lo decide la persona.</summary>
+    public bool IncludeInTotal { get; set; } = true;
+
     public DateTimeOffset CreatedAt { get; init; }
 
     /// <summary>Cuándo se archivó, o nulo si está activa.</summary>

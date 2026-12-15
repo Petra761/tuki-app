@@ -11,4 +11,6 @@ public sealed class CreateAccountRequest : AccountRequest
     [Range(-Account.MaxAmountCents, Account.MaxAmountCents,
         ErrorMessage = "El saldo inicial supera el máximo de Bs 99.999.999,99.")]
     public long? InitialBalanceCents { get; init; }
+
+    public bool IncludeInTotal { get; init; } = true;
 }
