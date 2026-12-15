@@ -30,6 +30,7 @@ Divide un commit cuando pasa de unos 10 archivos o 300 líneas, o mezcla temas.
 - Título en Conventional Commits y clave `TK-N` en la descripción.
 - En la descripción: `Closes TK-N` solo si el ticket queda resuelto del todo; si avanza en parte, `Refs TK-N`.
 - Solo el Scrum Master aprueba y fusiona. El CI debe estar en verde.
+- GitHub lo exige en `develop` y `master` con dos reglas, guardadas en `.github/rulesets/`: una pide PR y CI en verde, sin excepciones; la otra pide la aprobación del Scrum Master, que es el único que puede saltársela para fusionar sus propios PR.
 
 ## Archivos que no se suben
 
