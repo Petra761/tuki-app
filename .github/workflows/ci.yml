@@ -24,6 +24,7 @@ jobs:
     timeout-minutes: 5
     outputs:
       backend: ${{ steps.diff.outputs.backend }}
+      app: ${{ steps.diff.outputs.app }}
     steps:
       # Las acciones van fijadas por commit: una etiqueta se puede mover a otro código.
       # El repositorio usa objetos SHA-256, que checkout soporta en esta versión.
@@ -45,6 +46,7 @@ jobs:
           }
           {
             echo "backend=$(changed backend)"
+            echo "app=$(changed android gradle gradlew '*.gradle.kts' gradle.properties)"
           } | tee -a "$GITHUB_OUTPUT"
 
   backend:
@@ -88,3 +90,31 @@ jobs:
       - name: Correr los tests
         if: github.base_ref != 'master'
         run: dotnet test Tuki.slnx --no-build --configuration Release
+
+  app:
+    name: App
+    needs: changes
+    if: needs.changes.outputs.app == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Descargar el código
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # El SDK de Android ya viene en el equipo de GitHub.
+      - name: Instalar Java
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: 17
+          cache: gradle
+
+      - name: Revisar formato, lint y build
+        run: ./gradlew verificarApp -x :app:testDebugUnitTest
+
+      # En un PR a master no se repiten, porque ya pasaron en los PR a develop.
+      - name: Correr los tests
+        if: github.base_ref != 'master'
+        run: ./gradlew :app:testDebugUnitTest
