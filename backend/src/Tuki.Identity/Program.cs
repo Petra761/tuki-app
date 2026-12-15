@@ -1,16 +1,42 @@
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc.ModelBinding.Metadata;
+using Tuki.Identity.Application;
+using Tuki.Identity.Infrastructure;
 using Tuki.ServiceDefaults;
 
 var builder = WebApplication.CreateBuilder(args);
+builder.AddDotEnv();
 
 builder.Services.AddTukiProblemDetails();
-builder.Services.AddControllers();
+builder.AddTukiJwtAuthentication();
+// Todo pide sesión, salvo lo marcado con [AllowAnonymous] o AllowAnonymous().
+builder.Services.AddAuthorizationBuilder()
+    .SetFallbackPolicy(new AuthorizationPolicyBuilder().RequireAuthenticatedUser().Build());
+// Los errores de validación nombran los campos como el JSON: "email", no "Email".
+builder.Services.AddControllers(options =>
+    options.ModelMetadataDetailsProviders.Add(new SystemTextJsonValidationMetadataProvider()));
+builder.Services.AddHttpContextAccessor();
+builder.Services.AddSingleton(TimeProvider.System);
+
+builder.Services.AddDbContext<IdentityContext>(options =>
+    IdentityDatabase.Configure(options, builder.Configuration.GetConnectionString("Identity")));
+
+// Infrastructure: implementaciones de las interfaces de Application.
+builder.Services.AddScoped<ITenantContext, HttpTenantContext>();
+builder.Services.AddScoped<IUserRepository, UserRepository>();
+builder.Services.AddSingleton<IPasswordHasher, PasswordHasher>();
+builder.Services.AddScoped<DemoDataSeeder>();
 
 var app = builder.Build();
 
+await IdentityDatabase.PrepareAsync(app.Services, app.Configuration.GetValue("DemoData:Enabled", false));
+
 app.UseTukiProblemDetails();
+app.UseAuthentication();
+app.UseAuthorization();
 
 // Interno: el Gateway no lo expone. Sirve para comprobar que el servicio arrancó.
-app.MapGet("/health", () => Results.Ok(new { status = "ok", service = "identity" }));
+app.MapGet("/health", () => Results.Ok(new { status = "ok", service = "identity" })).AllowAnonymous();
 
 app.MapControllers();
 

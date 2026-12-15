@@ -6,6 +6,12 @@
     Tuki.Tests/Architecture. Ver docs/arquitectura/arquitectura.md.
   -->
   <ItemGroup>
+    <PackageReference Include="EFCore.NamingConventions" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" PrivateAssets="all" />
+    <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\Tuki.ServiceDefaults\Tuki.ServiceDefaults.csproj" />
   </ItemGroup>
 
