@@ -1,6 +1,7 @@
 package bo.tuki.app.core.network
 
 import bo.tuki.app.BuildConfig
+import java.util.concurrent.TimeUnit
 import kotlinx.serialization.json.Json
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
@@ -8,7 +9,6 @@ import okhttp3.logging.HttpLoggingInterceptor
 import org.koin.dsl.module
 import retrofit2.Retrofit
 import retrofit2.converter.kotlinx.serialization.asConverterFactory
-import java.util.concurrent.TimeUnit
 
 // Cliente HTTP compartido para hablar con el Gateway. Cada módulo pide su interfaz
 // de Retrofit con get<Retrofit>().create(MiApi::class.java).

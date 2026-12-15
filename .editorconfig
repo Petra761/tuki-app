@@ -8,8 +8,17 @@ trim_trailing_whitespace = true
 indent_style = space
 indent_size = 4
 
-[*.{md,yml,yaml,json,kts}]
+[*.{md,yml,yaml,json}]
 indent_size = 2
+
+# Formato de Kotlin, que aplica ktlint: el mismo que da Android Studio.
+[*.{kt,kts}]
+ktlint_code_style = android_studio
+# Coma después del último elemento: agregar otro cambia una sola línea.
+ij_kotlin_allow_trailing_comma = true
+ij_kotlin_allow_trailing_comma_on_call_site = true
+# Las funciones de Compose que dibujan algo se nombran como un tipo: TukiBottomBar.
+ktlint_function_naming_ignore_when_annotated_with = Composable
 
 [*.md]
 trim_trailing_whitespace = false

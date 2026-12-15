@@ -40,10 +40,7 @@ import androidx.compose.ui.unit.dp
 // burbuja y se funde con el borde al final del scroll. Por ahora queda pegada abajo,
 // que es su estado "fundido". Medidas tomadas del prototipo.
 @Composable
-fun TukiBottomBar(
-    modifier: Modifier = Modifier,
-    content: @Composable RowScope.() -> Unit,
-) {
+fun TukiBottomBar(modifier: Modifier = Modifier, content: @Composable RowScope.() -> Unit) {
     Column(
         modifier = modifier
             .fillMaxWidth()
