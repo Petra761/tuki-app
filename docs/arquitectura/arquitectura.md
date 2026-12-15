@@ -75,7 +75,7 @@ Dentro de un mismo proyecto, el compilador no impide que una capa use otra. Lo i
 
 Cada tabla de negocio lleva `tenant_id`. El tenant sale del token y se obtiene por `ITenantContext`; EF Core aplica un filtro global. Cada servicio valida el JWT por sí mismo, sin confiar solo en el Gateway. Un test automático crea dos tenants y comprueba que ninguno ve los datos del otro.
 
-**Datos semilla.** Finance crea las cuentas semilla de un tenant la primera vez que ese tenant lo usa, y lo anota en `finance.tenant_seeds` para no repetirlas. Así Identity no tiene que avisarle a Finance cuando nace un tenant, y los dos servicios siguen sin depender uno del otro. Todo caso de uso de Finance empieza por `ITenantSeeder`.
+**Datos semilla.** Finance crea las cuentas semilla de un tenant la primera vez que ese tenant lo usa, y lo anota en `finance.tenant_seeds` para no repetirlas. Así Identity no tiene que avisarle a Finance cuando nace un tenant, y los dos servicios siguen sin depender uno del otro. En Finance, todo caso de uso que lista o crea datos empieza por `ITenantSeeder`.
 
 ## Dinero
 
