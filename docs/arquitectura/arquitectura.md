@@ -23,7 +23,51 @@ flowchart LR
 
 ## Capas del backend
 
-En Identity y Finance: `Api` depende de `Application`; `Infrastructure` implementa las interfaces de `Application`; `Domain` no depende de nada. `Domain` no referencia EF Core ni ASP.NET. Los controladores solo llaman a un caso de uso.
+Cada servicio es **un solo proyecto de C#**. Identity y Finance siguen las capas `Domain`, `Application`, `Infrastructure` y `Api`, pero como **capas lógicas**: la capa de cada clase la decide su **espacio de nombres**, no su carpeta ni un proyecto aparte. Las carpetas ordenan por tipo de archivo.
+
+```text
+backend/
+├── Tuki.slnx
+├── src/
+│   ├── Tuki.Gateway/            YARP: entrada única en el puerto 8080
+│   ├── Tuki.Identity/
+│   │   ├── Controllers/
+│   │   ├── Dtos/
+│   │   ├── Models/
+│   │   ├── Services/
+│   │   ├── Interfaces/
+│   │   ├── Data/
+│   │   └── Program.cs           arranque: registra las piezas de todas las capas
+│   ├── Tuki.Finance/            igual que Tuki.Identity
+│   └── Tuki.ServiceDefaults/    piezas web comunes, como los errores con code
+└── tests/
+    └── Tuki.Tests/              un solo proyecto de tests para todo el backend
+```
+
+Dónde va cada cosa y qué espacio de nombres lleva (en Finance, igual con `Tuki.Finance`):
+
+| Carpeta | Qué guarda | Espacio de nombres (capa) |
+| ------- | ---------- | ------------------------- |
+| `Models/` | Entidades y reglas del negocio | `Tuki.Identity.Domain` |
+| `Services/` | Casos de uso, una clase por caso | `Tuki.Identity.Application` |
+| `Interfaces/` | Lo que los casos de uso necesitan de afuera, como un repositorio | `Tuki.Identity.Application` |
+| `Data/` | `DbContext`, repositorios y migraciones de EF Core | `Tuki.Identity.Infrastructure` |
+| `Controllers/` | Controladores | `Tuki.Identity.Api` |
+| `Dtos/` | Cuerpos de las peticiones y respuestas | `Tuki.Identity.Api` |
+
+La tabla es la guía para no dudar, pero lo que manda es el espacio de nombres: un archivo de cualquier carpeta pertenece a la capa que declara. El IDE propone por defecto el nombre de la carpeta (`Tuki.Identity.Controllers`); hay que cambiarlo por el de la capa.
+
+Reglas entre capas:
+
+- `Api` depende de `Application`; `Infrastructure` implementa las interfaces de `Application`; `Domain` no depende de nada.
+- `Domain` no referencia EF Core ni ASP.NET.
+- Los controladores solo llaman a un caso de uso.
+- `Program.cs` es el único lugar que conoce todas las capas, porque registra las implementaciones.
+- `Tuki.ServiceDefaults` existe solo para no copiar el mismo código en el Gateway, Identity y Finance. `Domain` nunca lo usa.
+
+Dentro de un mismo proyecto, el compilador no impide que una capa use otra. Lo impiden los tests de `backend/tests/Tuki.Tests/Architecture`: fallan si una capa depende de otra que no le corresponde, o si una clase queda fuera de los cuatro espacios de nombres de capa.
+
+> **Decisión del 14-12-2026 (TK-25):** las capas son lógicas, separadas por espacio de nombres. Se descartó tener un proyecto por capa (cuatro por servicio), para mantener menos proyectos, y también usar una carpeta por capa, porque al equipo le sirve más ordenar por tipo de archivo (`Controllers`, `Models`, `Data`...). Las reglas entre capas no cambian; las vigila un test en vez del compilador.
 
 ## Multitenencia
 

@@ -1,0 +1,11 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Tuki.Finance/Tuki.Finance.csproj" />
+    <Project Path="src/Tuki.Gateway/Tuki.Gateway.csproj" />
+    <Project Path="src/Tuki.Identity/Tuki.Identity.csproj" />
+    <Project Path="src/Tuki.ServiceDefaults/Tuki.ServiceDefaults.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Tuki.Tests/Tuki.Tests.csproj" />
+  </Folder>
+</Solution>

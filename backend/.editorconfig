@@ -1,0 +1,7 @@
+# Se suma al .editorconfig de la raíz del repositorio.
+
+[*.cs]
+# La capa de cada clase la decide su espacio de nombres, no su carpeta: no avisar cuando
+# no coinciden. Ver docs/arquitectura/arquitectura.md#capas-del-backend.
+dotnet_style_namespace_match_folder = false
+resharper_check_namespace_highlighting = none
