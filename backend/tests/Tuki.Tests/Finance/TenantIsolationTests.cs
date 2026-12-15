@@ -115,6 +115,51 @@ public sealed class TenantIsolationTests(PostgresFixture postgres) : IAsyncLifet
     }
 
     [Fact]
+    public async Task Movements_do_not_cross_tenants()
+    {
+        const string url = "/api/v1/movements";
+        var date = DateOnly.FromDateTime(DateTime.UtcNow.AddHours(-4));
+        var account = await CreatedId(_clientB, Url, new { name = "Solo de B", kind = "cash", initialBalanceCents = 0 });
+        var category = await CreatedId(
+            _clientB, "/api/v1/categories", new { name = "Solo de B", type = "expense", icon = "paw" });
+        var movement = new
+        {
+            type = "expense",
+            amountCents = 100,
+            date,
+            note = "Nota de B",
+            accountId = account,
+            categoryId = category,
+        };
+        await CreatedId(_clientB, url, movement);
+
+        var problem = await ProblemAssert.Is(
+            await _clientA.PostAsJsonAsync(url, movement), HttpStatusCode.BadRequest, "validation_error");
+        Assert.Equal(
+            ["accountId", "categoryId"],
+            problem.GetProperty("errors").EnumerateObject().Select(e => e.Name).Order());
+
+        Assert.DoesNotContain("Nota de B", await _clientA.GetStringAsync(url));
+        Assert.DoesNotContain("Nota de B", await _clientA.GetStringAsync($"{url}?accountId={account}"));
+        var ofB = await _clientB.GetFromJsonAsync<JsonElement>(url);
+        Assert.Single(ofB.GetProperty("items").EnumerateArray());
+
+        // La lista también cruza con cuentas y categorías, que ya filtran: sin esto no se
+        // notaría que falta el filtro propio de los movimientos.
+        await using var dbOfA = _factory.CreateContextFor(_tenantA);
+        await using var dbOfB = _factory.CreateContextFor(_tenantB);
+        Assert.Equal(0, await dbOfA.Movements.CountAsync());
+        Assert.Equal(1, await dbOfB.Movements.CountAsync());
+    }
+
+    private static async Task<Guid> CreatedId(HttpClient client, string url, object body)
+    {
+        var response = await client.PostAsJsonAsync(url, body);
+        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+        return (await response.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("id").GetGuid();
+    }
+
+    [Fact]
     public async Task Searching_by_id_does_not_cross_tenants()
     {
         await Names(_clientB);

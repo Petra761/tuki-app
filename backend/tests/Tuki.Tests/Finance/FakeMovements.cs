@@ -1,0 +1,22 @@
+extern alias finance;
+
+using finance::Tuki.Finance.Application;
+using finance::Tuki.Finance.Domain;
+
+namespace Tuki.Tests.Finance;
+
+/// <summary>Movimientos en memoria para los tests de casos de uso.</summary>
+internal sealed class FakeMovements : IMovementRepository
+{
+    public List<Movement> Items { get; } = [];
+
+    public Task AddAsync(Movement movement, CancellationToken cancellationToken)
+    {
+        Items.Add(movement);
+        return Task.CompletedTask;
+    }
+
+    /// <summary>El orden y los filtros son de la consulta: se prueban con PostgreSQL.</summary>
+    public Task<IReadOnlyList<MovementDetails>> ListAsync(MovementFilter filter, CancellationToken cancellationToken) =>
+        throw new NotSupportedException();
+}
