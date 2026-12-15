@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Rol Fondo del tema claro (DESIGN.md). El resto de colores vive en Compose. -->
+    <color name="window_background">#F6F7F3</color>
+</resources>

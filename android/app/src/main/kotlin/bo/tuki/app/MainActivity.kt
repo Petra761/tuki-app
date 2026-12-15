@@ -13,15 +13,16 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import bo.tuki.app.core.designsystem.TukiTheme
 
-// Punto de entrada de la app. Por ahora solo muestra el nombre; el tema y la
+// Punto de entrada de la app. Por ahora solo muestra el nombre; la tipografía y la
 // navegación se agregan en los siguientes pasos de TK-24.
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
-            MaterialTheme {
+            TukiTheme {
                 StartScreen()
             }
         }
@@ -30,11 +31,16 @@ class MainActivity : ComponentActivity() {
 
 @Composable
 private fun StartScreen() {
-    Surface(modifier = Modifier.fillMaxSize()) {
+    Surface(
+        modifier = Modifier.fillMaxSize(),
+        color = TukiTheme.colors.background,
+        contentColor = TukiTheme.colors.text,
+    ) {
         Box(contentAlignment = Alignment.Center) {
             Text(
                 text = stringResource(R.string.app_name),
                 style = MaterialTheme.typography.headlineMedium,
+                color = TukiTheme.colors.income,
             )
         }
     }
