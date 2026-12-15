@@ -117,14 +117,20 @@ curl localhost:8080/api/v1/accounts/<id> -H "Authorization: Bearer <accessToken>
 ```
 
 ```bash
-curl -X PUT localhost:8080/api/v1/accounts/<id> -H "Authorization: Bearer <accessToken>" -H "Content-Type: application/json" -d '{"name":"Viaje","kind":"card"}'
+curl -X PUT localhost:8080/api/v1/accounts/<id> -H "Authorization: Bearer <accessToken>" -H "Content-Type: application/json" -d '{"name":"Viaje","kind":"card","includeInTotal":false}'
 ```
 
 ```bash
 curl -X POST localhost:8080/api/v1/accounts/<id>/archive -H "Authorization: Bearer <accessToken>"
 ```
 
-Editar cambia el nombre y el tipo, nunca el saldo inicial. Archivar responde `204` sin cuerpo: la cuenta deja de salir en la lista, pero se conserva. Una cuenta que no existe o es de otro tenant responde `404` con `code: not_found`.
+Editar cambia el nombre, el tipo y si la cuenta suma al saldo total (`includeInTotal`), nunca el saldo inicial. Archivar responde `204` sin cuerpo: la cuenta deja de salir en la lista, pero se conserva. Una cuenta que no existe o es de otro tenant responde `404` con `code: not_found`.
+
+El saldo total suma las cuentas activas con `includeInTotal` en `true`, que es el valor por defecto al crear:
+
+```bash
+curl localhost:8080/api/v1/summary/balance -H "Authorization: Bearer <accessToken>"
+```
 
 ## Probar las categorías
 
