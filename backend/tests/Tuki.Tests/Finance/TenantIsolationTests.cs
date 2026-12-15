@@ -93,6 +93,7 @@ public sealed class TenantIsolationTests(PostgresFixture postgres) : IAsyncLifet
 
         await ProblemAssert.Is(await _clientA.GetAsync($"{Url}/{id}"), HttpStatusCode.NotFound, "not_found");
         await ProblemAssert.Is(await _clientA.PutAsJsonAsync($"{Url}/{id}", changes), HttpStatusCode.NotFound, "not_found");
+        await ProblemAssert.Is(await _clientA.PostAsync($"{Url}/{id}/archive", null), HttpStatusCode.NotFound, "not_found");
 
         Assert.Contains("Solo de B", await Names(_clientB));
     }

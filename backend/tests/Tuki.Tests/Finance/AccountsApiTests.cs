@@ -1,12 +1,8 @@
-extern alias finance;
-
 using System.Net;
 using System.Net.Http.Json;
 using System.Text;
 using System.Text.Json;
 using Tuki.Tests.Support;
-using Account = finance::Tuki.Finance.Domain.Account;
-using AccountKind = finance::Tuki.Finance.Domain.AccountKind;
 
 namespace Tuki.Tests.Finance;
 
@@ -43,6 +39,9 @@ public sealed class AccountsApiTests(PostgresFixture postgres) : IAsyncLifetime
 
     private static Task<HttpResponseMessage> Update(HttpClient client, Guid id, string name, string kind) =>
         client.PutAsJsonAsync($"{Url}/{id}", new { name, kind });
+
+    private static Task<HttpResponseMessage> Archive(HttpClient client, Guid id) =>
+        client.PostAsync($"{Url}/{id}/archive", null);
 
     private static async Task<List<JsonElement>> List(HttpClient client)
     {
@@ -233,24 +232,36 @@ public sealed class AccountsApiTests(PostgresFixture postgres) : IAsyncLifetime
     }
 
     [Fact]
-    public async Task Archived_account_is_not_listed_and_frees_its_name()
+    public async Task Archived_account_is_not_listed_but_is_kept_and_frees_its_name()
     {
-        await using (var db = _factory.CreateContextFor(_tenantId))
-        {
-            db.Accounts.Add(new Account
-            {
-                Id = Guid.NewGuid(),
-                TenantId = _tenantId,
-                Name = "Ahorros",
-                Kind = AccountKind.Cash,
-                CreatedAt = DateTimeOffset.UtcNow,
-                ArchivedAt = DateTimeOffset.UtcNow,
-            });
-            await db.SaveChangesAsync();
-        }
+        var id = await CreateAndGetId(_client, "Ahorros");
+
+        Assert.Equal(HttpStatusCode.NoContent, (await Archive(_client, id)).StatusCode);
 
         Assert.DoesNotContain("Ahorros", Names(await List(_client)));
+        var archived = await _client.GetFromJsonAsync<JsonElement>($"{Url}/{id}");
+        Assert.True(archived.GetProperty("archived").GetBoolean());
         Assert.Equal(HttpStatusCode.Created, (await Create(_client, "Ahorros")).StatusCode);
+    }
+
+    [Fact]
+    public async Task Archiving_twice_is_not_an_error()
+    {
+        var id = await CreateAndGetId(_client, "Ahorros");
+
+        Assert.Equal(HttpStatusCode.NoContent, (await Archive(_client, id)).StatusCode);
+        Assert.Equal(HttpStatusCode.NoContent, (await Archive(_client, id)).StatusCode);
+    }
+
+    [Fact]
+    public async Task Archived_seed_accounts_do_not_come_back()
+    {
+        foreach (var account in await List(_client))
+        {
+            await Archive(_client, account.GetProperty("id").GetGuid());
+        }
+
+        Assert.Empty(await List(_client));
     }
 
     [Theory]
@@ -262,6 +273,7 @@ public sealed class AccountsApiTests(PostgresFixture postgres) : IAsyncLifetime
 
         await ProblemAssert.Is(await _client.GetAsync($"{Url}/{id}"), HttpStatusCode.NotFound, "not_found");
         await ProblemAssert.Is(await _client.PutAsJsonAsync($"{Url}/{id}", body), HttpStatusCode.NotFound, "not_found");
+        await ProblemAssert.Is(await _client.PostAsync($"{Url}/{id}/archive", null), HttpStatusCode.NotFound, "not_found");
     }
 
     [Fact]

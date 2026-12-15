@@ -32,5 +32,8 @@ public sealed class Account : ITenantOwned
     public DateTimeOffset CreatedAt { get; init; }
 
     /// <summary>Cuándo se archivó, o nulo si está activa.</summary>
-    public DateTimeOffset? ArchivedAt { get; init; }
+    public DateTimeOffset? ArchivedAt { get; private set; }
+
+    /// <summary>Si ya estaba archivada, conserva la fecha de la primera vez.</summary>
+    public void Archive(DateTimeOffset now) => ArchivedAt ??= now;
 }

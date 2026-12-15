@@ -26,6 +26,7 @@ builder.Services.AddScoped<ListAccountsUseCase>();
 builder.Services.AddScoped<CreateAccountUseCase>();
 builder.Services.AddScoped<GetAccountUseCase>();
 builder.Services.AddScoped<UpdateAccountUseCase>();
+builder.Services.AddScoped<ArchiveAccountUseCase>();
 
 // Infrastructure: implementaciones de las interfaces de Application.
 builder.Services.AddScoped<ITenantContext, HttpTenantContext>();

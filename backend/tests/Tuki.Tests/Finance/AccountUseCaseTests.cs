@@ -17,6 +17,7 @@ public sealed class AccountUseCaseTests
     private ListAccountsUseCase ListAccounts => new(_seeder, _accounts);
     private GetAccountUseCase GetAccount => new(_accounts);
     private UpdateAccountUseCase UpdateAccount => new(_accounts);
+    private ArchiveAccountUseCase ArchiveAccount => new(_accounts, new FixedTime());
 
     [Fact]
     public async Task Create_saves_the_account_in_the_tenant_of_the_session()
@@ -93,6 +94,19 @@ public sealed class AccountUseCaseTests
 
         Assert.Equal(new UpdateAccountResult(UpdateAccountStatus.NotFound), missing);
         Assert.Equal(new UpdateAccountResult(UpdateAccountStatus.DuplicateName), repeated);
+    }
+
+    [Fact]
+    public async Task Archive_keeps_the_date_of_the_first_time()
+    {
+        var created = await CreateAccount.ExecuteAsync("Ahorros", AccountKind.Cash, 0, default);
+
+        Assert.True(await ArchiveAccount.ExecuteAsync(created!.Id, default));
+        Assert.Equal(Now, _accounts.Items[0].ArchivedAt);
+
+        _accounts.Items[0].Archive(Now.AddDays(1));
+        Assert.Equal(Now, _accounts.Items[0].ArchivedAt);
+        Assert.False(await ArchiveAccount.ExecuteAsync(Guid.NewGuid(), default));
     }
 
     [Theory]

@@ -11,7 +11,8 @@ public sealed class AccountsController(
     ListAccountsUseCase listAccounts,
     CreateAccountUseCase createAccount,
     GetAccountUseCase getAccount,
-    UpdateAccountUseCase updateAccount) : ControllerBase
+    UpdateAccountUseCase updateAccount,
+    ArchiveAccountUseCase archiveAccount) : ControllerBase
 {
     [HttpGet]
     public async Task<IActionResult> List(CancellationToken cancellationToken)
@@ -56,6 +57,10 @@ public sealed class AccountsController(
             _ => Ok(AccountResponse.From(result.Account!)),
         };
     }
+
+    [HttpPost("{accountId:guid}/archive")]
+    public async Task<IActionResult> Archive(Guid accountId, CancellationToken cancellationToken) =>
+        await archiveAccount.ExecuteAsync(accountId, cancellationToken) ? NoContent() : AccountNotFound();
 
     private ObjectResult AccountNotFound() =>
         this.ProblemWithCode(StatusCodes.Status404NotFound, ErrorCodes.NotFound, "No existe esa cuenta.");
