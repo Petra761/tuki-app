@@ -12,13 +12,14 @@ public sealed class AccountUseCaseTests
     private readonly FakeSession _session = new();
     private readonly FakeSeeder _seeder = new();
     private readonly FakeAccounts _accounts = new();
+    private readonly FakeMovements _movements = new();
 
     private CreateAccountUseCase CreateAccount => new(_session, _seeder, _accounts, new FixedTime());
-    private ListAccountsUseCase ListAccounts => new(_seeder, _accounts);
-    private GetAccountUseCase GetAccount => new(_accounts);
-    private UpdateAccountUseCase UpdateAccount => new(_accounts);
+    private ListAccountsUseCase ListAccounts => new(_seeder, _accounts, _movements);
+    private GetAccountUseCase GetAccount => new(_accounts, _movements);
+    private UpdateAccountUseCase UpdateAccount => new(_accounts, _movements);
     private ArchiveAccountUseCase ArchiveAccount => new(_accounts, new FixedTime());
-    private GetTotalBalanceUseCase GetTotalBalance => new(_seeder, _accounts);
+    private GetTotalBalanceUseCase GetTotalBalance => new(ListAccounts);
 
     [Fact]
     public async Task Create_saves_the_account_in_the_tenant_of_the_session()

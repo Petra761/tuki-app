@@ -2,7 +2,10 @@ using Tuki.Finance.Domain;
 
 namespace Tuki.Finance.Application;
 
-/// <summary>Registrar un gasto (TK-76) o un ingreso (TK-77).</summary>
+/// <summary>
+/// Registrar un gasto (TK-76) o un ingreso (TK-77). El saldo de la cuenta no se guarda: se
+/// calcula con sus movimientos, así que cambia solo (TK-79).
+/// </summary>
 public sealed class CreateMovementUseCase(
     ITenantContext session,
     IAccountRepository accounts,

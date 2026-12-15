@@ -5,7 +5,7 @@ using Tuki.Tests.Support;
 
 namespace Tuki.Tests.Finance;
 
-/// <summary>Registrar y ver movimientos (TK-76 a TK-78). Cada test usa un tenant nuevo.</summary>
+/// <summary>Registrar y ver movimientos (TK-76 a TK-79). Cada test usa un tenant nuevo.</summary>
 [Collection(PostgresCollection.Name)]
 public sealed class MovementsApiTests(PostgresFixture postgres) : IAsyncLifetime
 {
@@ -67,6 +67,17 @@ public sealed class MovementsApiTests(PostgresFixture postgres) : IAsyncLifetime
         return body.GetProperty("items").EnumerateArray().Select(m => m.GetProperty("note").GetString()).ToList();
     }
 
+    private async Task<long> BalanceOf(Guid accountId) =>
+        (await _client.GetFromJsonAsync<JsonElement>($"{Accounts}/{accountId}")).GetProperty("balanceCents").GetInt64();
+
+    private async Task<int> MonthCountOf(Guid categoryId)
+    {
+        var body = await _client.GetFromJsonAsync<JsonElement>(Categories);
+        return body.GetProperty("items").EnumerateArray()
+            .Single(c => c.GetProperty("id").GetGuid() == categoryId)
+            .GetProperty("monthMovementCount").GetInt32();
+    }
+
     private static string Day(DateOnly date) => date.ToString("yyyy-MM-dd");
 
     [Fact]
@@ -98,6 +109,53 @@ public sealed class MovementsApiTests(PostgresFixture postgres) : IAsyncLifetime
         await Register("expense", 100, note: "   ");
 
         Assert.Equal([null], await Notes());
+    }
+
+    [Fact]
+    public async Task Balances_follow_the_movements()
+    {
+        await Register("expense", 30_000);
+        Assert.Equal(70_000, await BalanceOf(_account));
+
+        await Register("income", 5_000);
+        Assert.Equal(75_000, await BalanceOf(_account));
+
+        // Reembolso de un gasto y devolución de un ingreso: invierten el efecto.
+        await Register("expense", -1_000);
+        Assert.Equal(76_000, await BalanceOf(_account));
+        await Register("income", -2_000);
+        Assert.Equal(74_000, await BalanceOf(_account));
+
+        var total = await _client.GetFromJsonAsync<JsonElement>("/api/v1/summary/balance");
+        Assert.Equal(74_000, total.GetProperty("totalBalanceCents").GetInt64());
+        var list = await _client.GetFromJsonAsync<JsonElement>(Accounts);
+        Assert.Equal(
+            [74_000L, 0L, 0L, 0L],
+            list.GetProperty("items").EnumerateArray()
+                .Select(a => a.GetProperty("balanceCents").GetInt64()).OrderDescending());
+    }
+
+    [Fact]
+    public async Task Editing_an_account_returns_its_current_balance()
+    {
+        await Register("expense", 30_000);
+
+        var response = await _client.PutAsJsonAsync(
+            $"{Accounts}/{_account}", new { name = "Viaje", kind = "card", includeInTotal = true });
+
+        var account = await response.Content.ReadFromJsonAsync<JsonElement>();
+        Assert.Equal(70_000, account.GetProperty("balanceCents").GetInt64());
+        Assert.Equal(100_000, account.GetProperty("initialBalanceCents").GetInt64());
+    }
+
+    [Fact]
+    public async Task A_person_account_accepts_movements()
+    {
+        var juan = await CreateAccount("Juan", 0, "person");
+
+        await Register("expense", 5_000, accountId: juan);
+
+        Assert.Equal(-5_000, await BalanceOf(juan));
     }
 
     [Theory]
@@ -192,9 +250,39 @@ public sealed class MovementsApiTests(PostgresFixture postgres) : IAsyncLifetime
 
         Assert.Empty(await Notes());
         Assert.Equal(["archivado"], await Notes($"?accountId={_account}"));
+        Assert.Equal(0, await MonthCountOf(_expense));
         var problem = await ProblemAssert.Is(
             await Post("expense", 100), HttpStatusCode.BadRequest, "validation_error");
         Assert.True(problem.GetProperty("errors").TryGetProperty("accountId", out _));
+    }
+
+    [Fact]
+    public async Task Categories_count_only_the_movements_of_this_month()
+    {
+        await Register("expense", 100);
+        await Register("expense", 100, new DateOnly(Today.Year, Today.Month, 1).AddDays(-1));
+
+        Assert.Equal(1, await MonthCountOf(_expense));
+        Assert.Equal(0, await MonthCountOf(_income));
+
+        var updated = await _client.PutAsJsonAsync($"{Categories}/{_expense}", new { name = "Gatos", icon = "cat" });
+        var body = await updated.Content.ReadFromJsonAsync<JsonElement>();
+        Assert.Equal(1, body.GetProperty("monthMovementCount").GetInt32());
+    }
+
+    [Fact]
+    public async Task A_category_with_movements_is_not_deleted_even_if_its_account_is_archived()
+    {
+        await Register("expense", 100);
+        await Register("expense", 200);
+        await _client.PostAsync($"{Accounts}/{_account}/archive", null);
+
+        var problem = await ProblemAssert.Is(
+            await _client.DeleteAsync($"{Categories}/{_expense}"), HttpStatusCode.Conflict, "category_in_use");
+
+        Assert.Equal(2, problem.GetProperty("movementCount").GetInt32());
+        Assert.Equal(0, await MonthCountOf(_expense));
+        Assert.Equal(HttpStatusCode.NoContent, (await _client.DeleteAsync($"{Categories}/{_income}")).StatusCode);
     }
 
     [Fact]
