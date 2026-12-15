@@ -49,4 +49,3 @@ Consideraciones:
 ## Pendientes
 
 - Etiquetas de la barra: abreviarlas o no.
-- Íconos definitivos (ver el [índice de wireframes](./README.md#pendientes-generales)).

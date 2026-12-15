@@ -20,7 +20,7 @@ Autor: Herberth
 
 Reglas visuales de la app Android: marca, color, tipografía, dinero en pantalla, componentes y movimiento. Las reglas del [AGENTS.md de la app](./AGENTS.md) mandan que colores, tipografías y componentes sigan este documento.
 
-> **Estado: borrador.** Los valores salen del prototipo de pantallas hecho en TK-37; los wireframes describen cada pantalla y no se repiten aquí. Nada de esto se probó todavía en la app. Lo que sigue sin verificar o sin decidir está en [Decisiones pendientes](#decisiones-pendientes).
+> **Estado: borrador.** Los valores salen del prototipo de pantallas hecho en TK-37; los wireframes describen cada pantalla y no se repiten aquí. La app ya usa la marca, los colores, la tipografía, las formas, la barra inferior, el botón `+` y la hoja inferior; el resto todavía no se probó en ella. Lo que sigue sin verificar o sin decidir está en [Decisiones pendientes](#decisiones-pendientes).
 
 ## Principios
 
@@ -46,11 +46,19 @@ Reglas:
 - El lima contra blanco tiene un contraste de 1,3 a 1. Sobre fondo claro el logo a color del prototipo (bienvenida y carga) se lee poco en sus partes lima; donde deba leerse bien se usa la versión negra.
 - No se recolorea ni se deforma el logo.
 
+### Ícono de la app
+
+Es un ícono adaptable: el logo a color sobre el fondo `#0B1D0F`, igual en tema claro y oscuro.
+
+- El logo mide 50 dp de ancho. La [guía oficial de íconos adaptables](https://developer.android.com/develop/ui/compose/system/icon_design_adaptive) pide entre 48 y 66 dp, dentro de una capa de 108 dp.
+- Para los íconos temáticos (Android 13 o más) se usa la silueta del mismo logo, en un solo color.
+- Está en `res/mipmap-anydpi/ic_launcher.xml` y `res/drawable/ic_launcher_foreground.xml`. Si cambia el SVG, hay que volver a generar el segundo.
+
 Los SVG se trazaron a partir de un PNG de 1536 por 1024, con degradados reconstruidos de colores medidos en cuatro puntos. Son una aproximación fiel pero no el original: si hay un archivo vectorial de origen, debe reemplazarlos.
 
 ## Color
 
-Los colores se usan por su **rol**, no por su valor. En el código no hay colores escritos a mano en las pantallas.
+Los colores se usan por su **rol**, no por su valor. En el código no hay colores escritos a mano en las pantallas: los roles están en `TukiColors.kt`, en el mismo orden que la tabla, y se usan por nombre, como `TukiTheme.colors.income`. Un valor se cambia primero aquí y después en ese archivo.
 
 ### Roles
 
@@ -154,12 +162,12 @@ Lo verificado en el archivo oficial `Rubik[wght].ttf` (repositorio `google/fonts
 
 - Va dentro de la app, en `res/font`, no se descarga. La [documentación de Android sobre fuentes](https://developer.android.com/develop/ui/compose/text/fonts) dice que las fuentes variables no funcionan como fuentes descargables, y así la app tampoco depende de la red.
 - Las fuentes variables exigen Android 8 (API 26) o más. Coincide con el `minSdk` 26 de la app.
-- Las cifras tabulares se activan en el estilo de texto con `fontFeatureSettings = "tnum"`. Esa opción no aparece en la página de fuentes de Android, así que hay que comprobarla en un dispositivo.
-- La licencia de Rubik no está verificada. Antes de empaquetar el archivo hay que leer su `OFL.txt` y guardarlo junto a la fuente.
+- Las cifras tabulares se activan en el estilo de texto con `fontFeatureSettings = "tnum"`. Comprobado en un celular: `Bs 1.111,11` y `Bs 8.888,88` miden 712 y 713 px de ancho.
+- La licencia de Rubik es la SIL Open Font License 1.1. Permite incluir la fuente en la app si el aviso de autoría y la licencia van con cada copia; por eso están en `assets/licenses/rubik-OFL.txt`.
 
 ### Escala
 
-Valores del prototipo.
+Valores del prototipo. En el código están en `TukiTypography.kt`, que indica qué estilo de Material corresponde a cada uso.
 
 | Uso | Tamaño | Peso |
 | --- | ------ | ---- |
@@ -194,7 +202,7 @@ El dinero se guarda y se transmite como entero en centavos. La conversión a bol
 | Botón principal (52 de alto) | píldora |
 | Barra inferior | 30 |
 | Chips y botones de cuenta o fecha | píldora |
-| Mosaico de ícono y fila de movimiento | 14 o 15 |
+| Mosaico de ícono y fila de movimiento | 14 |
 | Botón de volver, cerrar o agregar | círculo |
 
 - El ícono de una categoría va en un cuadrado redondeado. El círculo queda para avatares y personas.
@@ -226,7 +234,13 @@ Aquí se define cómo se usa cada pieza. La disposición de cada pantalla va en 
 | Barra de progreso | "Gastado del ingreso" usa el color de gasto chico. |
 | Avatar | Fondo lima y letra oscura. |
 
-Los íconos del prototipo son de Tabler y solo ilustran. El conjunto definitivo está pendiente.
+### Íconos
+
+La app usa [Tabler Icons](https://tabler.io/icons), los mismos del prototipo, en su versión de línea con grosor 2 y puntas redondeadas.
+
+- Cada ícono se convierte a un vector de Android en `res/drawable`, con el nombre `ic_` y guiones bajos. Solo se agregan los que se usan.
+- Tienen licencia MIT, guardada en `assets/licenses/tabler-icons-LICENSE.txt`.
+- No se mezclan con íconos de otro conjunto.
 
 ## Carga, error y vacío
 
@@ -255,7 +269,7 @@ Según la [guía oficial de animaciones](https://developer.android.com/develop/u
 | Animación continua | `InfiniteTransition` |
 | Una pieza que viaja entre pantallas | `sharedElement` y `sharedBounds`, descritas en [elementos compartidos](https://developer.android.com/develop/ui/compose/animation/shared-elements) |
 
-- Entre pantallas, `NavDisplay` de Navigation 3 acepta `transitionSpec`, `popTransitionSpec` y `predictivePopTransitionSpec`, y se pueden cambiar por destino. Está en la skill `navigation-3`.
+- Entre pantallas, la app usa Navigation Compose. `NavHost` acepta `enterTransition`, `exitTransition`, `popEnterTransition` y `popExitTransition`, y se pueden cambiar por destino. Por ahora quedan las que trae por defecto.
 - Para íconos vectoriales animados, Android ofrece `AnimatedImageVector` y `rememberAnimatedVectorPainter`, que piden `minSdk` 21 o más, según la [guía rápida](https://developer.android.com/develop/ui/compose/quick-guides/content/display-animated-image.md.txt). Cómo se crean esos archivos animados está pendiente.
 - Lo que cambia rápido (opacidad, escala, rotación) se lee dentro de `Modifier.graphicsLayer { }` para no recomponer en cada cuadro. Está en la skill `jetpack-compose-performance`.
 
@@ -292,10 +306,9 @@ Compose respeta desde la versión 1.2 la opción del sistema "Escala de duració
 
 1. **Más del 100 % del ingreso:** qué color usa la barra "gastado del ingreso" y cuándo aparece un aviso.
 2. **Escala del gasto:** si "grande" y "chico" se definen por un monto fijo (provisional: Bs 150) o por el porcentaje sobre el total del mes.
-3. **Conjunto de íconos:** hay que elegirlo y fijar su grosor. Material Symbols es candidato; falta confirmar su licencia en la fuente oficial.
-4. **Logo:** tamaño mínimo, zona libre, un original vectorial y el ícono adaptable de Android. Falta revisar las normas de marca del botón de Google.
-5. **Compose:** cómo se expresan los roles de color en el código. Propuesta: roles con nombre propio en el paquete `core`, sin colores escritos a mano en las pantallas.
-6. **Área táctil:** el prototipo tiene piezas de 36 a 44 (chips y flechas). En la app deben responder en 48 dp.
-7. **Pantallas bajas y fuente agrandada:** registrar un movimiento no cabe entero en unos 570 dp de alto; sin probar con letra grande.
-8. **Gestos:** deslizar para cambiar de mes, sin diseño.
-9. **Pruebas en dispositivo:** cifras tabulares de Rubik, "Quitar animaciones", y cómo se ve el peso 400 en tamaños chicos.
+3. **Logo:** tamaño mínimo, zona libre y un original vectorial. Los SVG de `docs/assets/marca/` todavía no están en `develop`: llegan con TK-36. Falta revisar las normas de marca del botón de Google.
+4. **Área táctil:** el prototipo tiene piezas de 36 a 44 (chips y flechas). En la app deben responder en 48 dp.
+5. **Pantallas bajas y fuente agrandada:** registrar un movimiento no cabe entero en unos 570 dp de alto; sin probar con letra grande.
+6. **Gestos:** deslizar para cambiar de mes, sin diseño.
+7. **Animaciones en la app:** la barra como burbuja, el giro del botón `+` y las transiciones entre pantallas. Se hacen en una pasada posterior.
+8. **Pruebas en dispositivo:** "Quitar animaciones" y cómo se ve el peso 400 en tamaños chicos.
