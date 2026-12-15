@@ -639,8 +639,8 @@ components:
       type: string
       enum: [cash, card, digital_wallet, person]
       description: |
-        Categoría de la cuenta según el wireframe de Cuentas: efectivo, tarjeta,
-        billetera digital o persona. TK-69 todavía propone efectivo, banco y ahorro.
+        Tipo de cuenta, según el wireframe de Cuentas: efectivo, tarjeta, billetera
+        digital o persona.
 
     Problem:
       type: object

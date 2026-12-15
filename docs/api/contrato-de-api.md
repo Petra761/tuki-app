@@ -11,6 +11,7 @@ Borrador del contrato entre la app Android y el backend, en [openapi.yaml](./ope
 - [Reglas generales](#reglas-generales)
 - [Errores](#errores)
 - [Endpoints por historia](#endpoints-por-historia)
+- [Decisiones confirmadas](#decisiones-confirmadas)
 - [Decisiones propuestas por confirmar](#decisiones-propuestas-por-confirmar)
 - [Orden sugerido para el backend](#orden-sugerido-para-el-backend)
 
@@ -79,20 +80,32 @@ Los tres últimos pueden salir en cualquier endpoint, así que `openapi.yaml` no
 
 `GET /summary/month` también alimenta el pastel del inicio (`byCategory`) y el resumen de Movimientos, con el filtro por cuenta y la comparación con el mes anterior.
 
+## Decisiones confirmadas
+
+**Tipos de cuenta (15-12-2026).** Son los del [wireframe de Cuentas](../producto/wireframes/cuentas.md). La app envía y recibe el código en `kind`, y muestra su propio texto:
+
+| `kind` | Tipo |
+| ------ | ---- |
+| `cash` | Efectivo |
+| `card` | Tarjeta |
+| `digital_wallet` | Billetera digital |
+| `person` | Persona |
+
+Reemplazan a los que propone TK-69 (efectivo, banco y ahorro). Un código distinto responde `400` con `validation_error`.
+
 ## Decisiones propuestas por confirmar
 
 El contrato toma una postura en cada punto para poder avanzar. Si alguna no se acepta, se cambia aquí primero.
 
-1. **Tipos de cuenta:** usa los del wireframe (`cash`, `card`, `digital_wallet` y `person`), no los de TK-69 (efectivo, banco y ahorro). Hay que actualizar TK-68 y TK-69.
-2. **Movimientos por día o por mes:** TK-78 pide un día a la vez y el wireframe trabaja por mes. `GET /movements` acepta cualquier rango, así que sirve para los dos; falta alinear la historia.
-3. **Saldo guardado o calculado (TK-79):** el contrato no lo fija. La respuesta siempre trae `balanceCents` ya calculado.
-4. **Token sin renovación:** un solo JWT, con `expiresIn` en la respuesta. Propuesta: 7 días. Al vencer, la app vuelve a iniciar sesión. No hay token de renovación ni cierre de sesión en el servidor.
-5. **Registro con nombre:** `POST /auth/register` pide nombre, como el wireframe de acceso, aunque TK-65 solo pide correo y contraseña.
-6. **Ícono de categoría:** cada categoría guarda un `icon` del conjunto de Tabler. Es un agregado del diseño que TK-73 no pide.
-7. **Conteo en categorías:** `monthMovementCount` cuenta los movimientos del mes en curso, como pide el wireframe de Categorías.
-8. **Movimientos de cuentas archivadas:** no aparecen en las listas ni en los resúmenes, salvo que se pida esa cuenta con `accountId`. TK-83 lo pide para el inicio; para el resto es propuesta.
-9. **Cuentas de personas:** se crean y se listan, pero el contrato no define qué significa registrar un movimiento en ellas. Sigue pendiente en el wireframe de Movimiento nuevo.
-10. **Fuera del contrato:** GitHub (TK-66, sin sprint), recuperar contraseña, traslados entre cuentas y movimientos recurrentes.
+1. **Movimientos por día o por mes:** TK-78 pide un día a la vez y el wireframe trabaja por mes. `GET /movements` acepta cualquier rango, así que sirve para los dos; falta alinear la historia.
+2. **Saldo guardado o calculado (TK-79):** el contrato no lo fija. La respuesta siempre trae `balanceCents` ya calculado.
+3. **Token sin renovación:** un solo JWT, con `expiresIn` en la respuesta. Propuesta: 7 días. Al vencer, la app vuelve a iniciar sesión. No hay token de renovación ni cierre de sesión en el servidor.
+4. **Registro con nombre:** `POST /auth/register` pide nombre, como el wireframe de acceso, aunque TK-65 solo pide correo y contraseña.
+5. **Ícono de categoría:** cada categoría guarda un `icon` del conjunto de Tabler. Es un agregado del diseño que TK-73 no pide.
+6. **Conteo en categorías:** `monthMovementCount` cuenta los movimientos del mes en curso, como pide el wireframe de Categorías.
+7. **Movimientos de cuentas archivadas:** no aparecen en las listas ni en los resúmenes, salvo que se pida esa cuenta con `accountId`. TK-83 lo pide para el inicio; para el resto es propuesta.
+8. **Cuentas de personas:** se crean y se listan, pero el contrato no define qué significa registrar un movimiento en ellas. Sigue pendiente en el wireframe de Movimiento nuevo.
+9. **Fuera del contrato:** GitHub (TK-66, sin sprint), recuperar contraseña, traslados entre cuentas y movimientos recurrentes.
 
 ## Orden sugerido para el backend
 
