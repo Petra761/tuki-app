@@ -5,3 +5,9 @@
 # no coinciden. Ver docs/arquitectura/arquitectura.md#capas-del-backend.
 dotnet_style_namespace_match_folder = false
 resharper_check_namespace_highlighting = none
+
+# Ancho de línea que usa CSharpier, que da el formato del backend.
+max_line_length = 120
+
+[*.{csproj,props,slnx}]
+indent_size = 2

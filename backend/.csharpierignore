@@ -1,0 +1,2 @@
+# Las genera dotnet-ef: así no hay que formatearlas después de crear cada una.
+Migrations/
