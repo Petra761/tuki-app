@@ -10,7 +10,7 @@ Wireframe de la pantalla Inicio de la app Android: balance, ingresos y gastos, g
 
 1. **Cabecera.** Saludo ("Hola, Herberth"), título Inicio y avatar con la inicial (fondo lima, letra oscura).
 2. **Tarjeta de balance.** Es la única tarjeta de la pantalla; el resto va directo sobre el fondo.
-   - Balance total de todas las cuentas, en grande y sin signo.
+   - Balance total de las cuentas que la persona incluye, en grande y sin signo.
    - Ganancia del mes, en el color de ganancia.
    - Ingresos y gastos totales, lado a lado y separados por una línea fina, dentro de la misma tarjeta.
 3. **Selector Gastos | Ingresos.** Control de ancho completo con una pieza que se desliza. Cada opción lleva una flecha: roja hacia abajo para gastos, verde hacia arriba para ingresos.
@@ -32,7 +32,7 @@ Wireframe de la pantalla Inicio de la app Android: balance, ingresos y gastos, g
 
 | Elemento | Origen |
 | -------- | ------ |
-| Balance total | Suma de los saldos de todas las cuentas |
+| Balance total | Suma de los saldos de las cuentas activas incluidas en el total |
 | Ingresos y gastos | Totales del mes actual, entre todas las cuentas |
 | Pastel | Movimientos del mes por categoría, según el selector |
 | Gastado del ingreso | Gastos del mes entre ingresos del mes |

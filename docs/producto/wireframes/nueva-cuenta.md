@@ -45,7 +45,6 @@ Es una recomendación sin probar en la app: usar `imePadding()` para que el tecl
 
 ## Pendientes
 
-- Confirmar si dos cuentas pueden tener el mismo nombre.
-- Decidir el máximo real del saldo con el backend.
+- Dos cuentas activas no pueden tener el mismo nombre: falta diseñar el mensaje cuando se repite.
 - Editar una cuenta: sin diseñar. TK-70 permite cambiar nombre y tipo, no el saldo inicial.
-- TK-69 propone los tipos efectivo, banco y ahorro, distintos de estas categorías. Hay que alinear el ticket.
+- Incluir la cuenta en el balance total: falta diseñar el control, al crear y al editar. Por defecto está incluida.

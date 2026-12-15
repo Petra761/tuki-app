@@ -91,7 +91,14 @@ Los tres últimos pueden salir en cualquier endpoint, así que `openapi.yaml` no
 | `digital_wallet` | Billetera digital |
 | `person` | Persona |
 
-Reemplazan a los que propone TK-69 (efectivo, banco y ahorro). Un código distinto responde `400` con `validation_error`.
+Un código distinto responde `400` con `validation_error`.
+
+**Cuentas fuera del saldo total (15-12-2026).** Cada cuenta lleva `includeInTotal`, que la persona cambia cuando quiere, por ejemplo para que alguien que le debe no aparezca en su saldo:
+
+- Con `false`, la cuenta no suma ni resta en `GET /summary/balance`. Se sigue listando con su propio saldo.
+- Vale para cualquier tipo de cuenta. Al crear es opcional y por defecto es `true`; al editar es obligatorio, para que un olvido no lo cambie.
+
+**Cuentas de personas (15-12-2026).** Aceptan movimientos como cualquier otra cuenta: un gasto baja su saldo y un ingreso lo sube.
 
 ## Decisiones propuestas por confirmar
 
@@ -104,7 +111,7 @@ El contrato toma una postura en cada punto para poder avanzar. Si alguna no se a
 5. **Ícono de categoría:** cada categoría guarda un `icon` del conjunto de Tabler. Es un agregado del diseño que TK-73 no pide.
 6. **Conteo en categorías:** `monthMovementCount` cuenta los movimientos del mes en curso, como pide el wireframe de Categorías.
 7. **Movimientos de cuentas archivadas:** no aparecen en las listas ni en los resúmenes, salvo que se pida esa cuenta con `accountId`. TK-83 lo pide para el inicio; para el resto es propuesta.
-8. **Cuentas de personas:** se crean y se listan, pero el contrato no define qué significa registrar un movimiento en ellas. Sigue pendiente en el wireframe de Movimiento nuevo.
+8. **Resumen del mes:** `includeInTotal` solo cambia el saldo total. Los ingresos y gastos del mes cuentan los movimientos de todas las cuentas activas, también los de personas y los de cuentas fuera del saldo total.
 9. **Fuera del contrato:** GitHub (TK-66, sin sprint), recuperar contraseña, traslados entre cuentas y movimientos recurrentes.
 
 ## Orden sugerido para el backend

@@ -215,8 +215,8 @@ paths:
           $ref: "#/components/responses/NotFound"
     put:
       tags: [Cuentas]
-      summary: Editar el nombre y el tipo de una cuenta (TK-70)
-      description: El saldo inicial no se modifica.
+      summary: Editar una cuenta (TK-70)
+      description: Cambia el nombre, el tipo y si cuenta en el saldo total. El saldo inicial no se modifica.
       operationId: updateAccount
       requestBody:
         required: true
@@ -506,7 +506,9 @@ paths:
     get:
       tags: [Resumen]
       summary: Ver el saldo total (TK-82)
-      description: Suma de los saldos de las cuentas activas, incluidas las negativas.
+      description: |
+        Suma de los saldos de las cuentas activas con `includeInTotal`, incluidas las
+        negativas. Las archivadas y las que la persona dejó fuera no cuentan.
       operationId: getTotalBalance
       responses:
         "200":
@@ -736,7 +738,7 @@ components:
 
     Account:
       type: object
-      required: [id, name, kind, initialBalanceCents, balanceCents, archived, createdAt]
+      required: [id, name, kind, initialBalanceCents, balanceCents, includeInTotal, archived, createdAt]
       properties:
         id:
           type: string
@@ -752,6 +754,9 @@ components:
           allOf:
             - $ref: "#/components/schemas/Cents"
           description: Saldo actual. Negativo es deuda; en una persona, positivo es "Te debe".
+        includeInTotal:
+          type: boolean
+          description: Si su saldo cuenta en el saldo total. La persona lo cambia al editar la cuenta.
         archived:
           type: boolean
         createdAt:
@@ -775,10 +780,14 @@ components:
           minimum: -9999999999
           maximum: 9999999999
           description: Puede ser positivo, cero o negativo. Máximo Bs 99.999.999,99.
+        includeInTotal:
+          type: boolean
+          default: true
+          description: Si su saldo cuenta en el saldo total.
 
     UpdateAccountRequest:
       type: object
-      required: [name, kind]
+      required: [name, kind, includeInTotal]
       properties:
         name:
           type: string
@@ -786,6 +795,9 @@ components:
           maxLength: 50
         kind:
           $ref: "#/components/schemas/AccountKind"
+        includeInTotal:
+          type: boolean
+          description: Si su saldo cuenta en el saldo total.
 
     Category:
       type: object

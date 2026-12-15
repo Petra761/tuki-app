@@ -35,7 +35,7 @@ Son recomendaciones sin probar en la app:
 
 ## Pendientes
 
-- **Cuentas de personas:** no se pueden elegir. Falta decidir qué significa registrar en ellas, porque un préstamo no es un gasto.
+- **Cuentas de personas:** se pueden elegir como cualquier otra cuenta. La maqueta todavía no las muestra.
 - **Categorías:** las de la maqueta son de ejemplo. TK-76 pide las de la persona.
 - **Traslados entre cuentas:** sin historia ni diseño.
 - Estados de guardando y de error de conexión: sin diseñar.
