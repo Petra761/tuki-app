@@ -20,6 +20,7 @@ fun TukiTheme(
         MaterialTheme(
             colorScheme = colors.toMaterialColorScheme(darkTheme),
             typography = TukiTypography,
+            shapes = TukiMaterialShapes,
             content = content,
         )
     }
