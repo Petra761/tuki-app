@@ -99,6 +99,22 @@ public sealed class TenantIsolationTests(PostgresFixture postgres) : IAsyncLifet
     }
 
     [Fact]
+    public async Task A_category_of_another_tenant_is_not_visible_nor_can_be_changed()
+    {
+        const string url = "/api/v1/categories";
+        var created = await _clientB.PostAsJsonAsync(url, new { name = "Solo de B", type = "expense", icon = "paw" });
+        var id = (await created.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("id").GetGuid();
+
+        await ProblemAssert.Is(
+            await _clientA.PutAsJsonAsync($"{url}/{id}", new { name = "Cambiada por A", icon = "paw" }),
+            HttpStatusCode.NotFound, "not_found");
+        await ProblemAssert.Is(await _clientA.DeleteAsync($"{url}/{id}"), HttpStatusCode.NotFound, "not_found");
+
+        Assert.DoesNotContain("Solo de B", await _clientA.GetStringAsync(url));
+        Assert.Contains("Solo de B", await _clientB.GetStringAsync(url));
+    }
+
+    [Fact]
     public async Task Searching_by_id_does_not_cross_tenants()
     {
         await Names(_clientB);
