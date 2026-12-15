@@ -11,10 +11,7 @@ import androidx.compose.runtime.ReadOnlyComposable
 
 // Tema de la app: claro u oscuro según el sistema, con los mismos roles en ambos.
 @Composable
-fun TukiTheme(
-    darkTheme: Boolean = isSystemInDarkTheme(),
-    content: @Composable () -> Unit,
-) {
+fun TukiTheme(darkTheme: Boolean = isSystemInDarkTheme(), content: @Composable () -> Unit) {
     val colors = if (darkTheme) DarkTukiColors else LightTukiColors
     CompositionLocalProvider(LocalTukiColors provides colors) {
         MaterialTheme(

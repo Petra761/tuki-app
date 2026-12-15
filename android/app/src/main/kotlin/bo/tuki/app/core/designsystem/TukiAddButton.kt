@@ -14,11 +14,7 @@ import bo.tuki.app.R
 // Botón flotante `+` (DESIGN.md, "Componentes"): lima con ícono oscuro y sin sombra.
 // El borde lo separa del fondo claro, donde el lima casi no contrasta.
 @Composable
-fun TukiAddButton(
-    onClick: () -> Unit,
-    contentDescription: String,
-    modifier: Modifier = Modifier,
-) {
+fun TukiAddButton(onClick: () -> Unit, contentDescription: String, modifier: Modifier = Modifier) {
     val colors = TukiTheme.colors
     FloatingActionButton(
         onClick = onClick,
