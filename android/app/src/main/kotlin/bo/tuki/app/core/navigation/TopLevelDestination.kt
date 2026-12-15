@@ -14,9 +14,23 @@ enum class TopLevelDestination(
     @param:StringRes val label: Int,
     @param:StringRes val title: Int,
     @param:DrawableRes val icon: Int,
+    // Si muestra el botón `+` para registrar un movimiento.
+    val showsAddButton: Boolean = false,
 ) {
-    HOME(HomeRoute, R.string.nav_home, R.string.title_home, R.drawable.ic_home),
-    MOVEMENTS(MovementsRoute, R.string.nav_movements, R.string.title_movements, R.drawable.ic_list),
+    HOME(
+        HomeRoute,
+        R.string.nav_home,
+        R.string.title_home,
+        R.drawable.ic_home,
+        showsAddButton = true,
+    ),
+    MOVEMENTS(
+        MovementsRoute,
+        R.string.nav_movements,
+        R.string.title_movements,
+        R.drawable.ic_list,
+        showsAddButton = true,
+    ),
     ACCOUNTS(AccountsRoute, R.string.nav_accounts, R.string.title_accounts, R.drawable.ic_wallet),
     MORE(MoreRoute, R.string.nav_more, R.string.title_more, R.drawable.ic_dots),
 }

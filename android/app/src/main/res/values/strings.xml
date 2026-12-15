@@ -15,6 +15,15 @@
     <string name="title_accounts">Cuentas</string>
     <string name="title_more">Más</string>
 
+    <!-- Botón + y hoja para elegir qué registrar. -->
+    <string name="action_register_movement">Registrar movimiento</string>
+    <string name="register_movement_title">Registrar</string>
+    <string name="movement_expense">Gasto</string>
+    <string name="movement_income">Ingreso</string>
+    <string name="title_new_expense">Nuevo gasto</string>
+    <string name="title_new_income">Nuevo ingreso</string>
+
     <!-- Acciones comunes. -->
+    <string name="action_cancel">Cancelar</string>
     <string name="action_close">Cerrar</string>
 </resources>
