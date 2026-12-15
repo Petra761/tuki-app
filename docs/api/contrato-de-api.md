@@ -45,6 +45,11 @@ Todas las respuestas de error usan ProblemDetails (RFC 9457) con un campo `code`
 | 409 | `duplicate_name` | Cuenta o categoría con un nombre ya usado |
 | 409 | `email_taken` | El correo ya está registrado |
 | 409 | `category_in_use` | La categoría tiene movimientos; trae `movementCount` |
+| 502, 503 o 504 | `service_unavailable` | El Gateway responde, pero Identity o Finance no; se puede reintentar |
+| Otros 5xx | `internal_error` | Error inesperado del backend |
+| Otros 4xx | `request_error` | Petición que el backend no acepta y que no tiene un código propio |
+
+Los tres últimos pueden salir en cualquier endpoint, así que `openapi.yaml` no los repite en cada uno. Si la app recibe un `code` que no conoce, muestra un mensaje de error genérico.
 
 ## Endpoints por historia
 
