@@ -14,4 +14,7 @@
     <string name="title_movements">Movimientos</string>
     <string name="title_accounts">Cuentas</string>
     <string name="title_more">Más</string>
+
+    <!-- Acciones comunes. -->
+    <string name="action_close">Cerrar</string>
 </resources>
