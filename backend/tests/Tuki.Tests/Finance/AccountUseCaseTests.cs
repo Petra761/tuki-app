@@ -15,6 +15,9 @@ public sealed class AccountUseCaseTests
 
     private CreateAccountUseCase CreateAccount => new(_session, _seeder, _accounts, new FixedTime());
     private ListAccountsUseCase ListAccounts => new(_seeder, _accounts);
+    private GetAccountUseCase GetAccount => new(_accounts);
+    private UpdateAccountUseCase UpdateAccount => new(_accounts);
+    private ArchiveAccountUseCase ArchiveAccount => new(_accounts, new FixedTime());
 
     [Fact]
     public async Task Create_saves_the_account_in_the_tenant_of_the_session()
@@ -60,6 +63,52 @@ public sealed class AccountUseCaseTests
         Assert.True(_seeder.WasCalled);
     }
 
+    [Fact]
+    public async Task Get_returns_the_account_or_nothing()
+    {
+        var created = await CreateAccount.ExecuteAsync("Ahorros", AccountKind.Cash, 100, default);
+
+        Assert.Equal(created, await GetAccount.ExecuteAsync(created!.Id, default));
+        Assert.Null(await GetAccount.ExecuteAsync(Guid.NewGuid(), default));
+    }
+
+    [Fact]
+    public async Task Update_changes_only_name_and_kind()
+    {
+        var created = await CreateAccount.ExecuteAsync("Ahorros", AccountKind.Cash, 100, default);
+
+        var result = await UpdateAccount.ExecuteAsync(created!.Id, " Viaje ", AccountKind.Card, default);
+
+        Assert.Equal(UpdateAccountStatus.Updated, result.Status);
+        Assert.Equal(created with { Name = "Viaje", Kind = AccountKind.Card }, result.Account);
+    }
+
+    [Fact]
+    public async Task Update_tells_apart_a_missing_account_from_a_repeated_name()
+    {
+        await CreateAccount.ExecuteAsync("Ahorros", AccountKind.Cash, 0, default);
+        var other = await CreateAccount.ExecuteAsync("Viaje", AccountKind.Cash, 0, default);
+
+        var missing = await UpdateAccount.ExecuteAsync(Guid.NewGuid(), "Otra", AccountKind.Cash, default);
+        var repeated = await UpdateAccount.ExecuteAsync(other!.Id, "ahorros", AccountKind.Cash, default);
+
+        Assert.Equal(new UpdateAccountResult(UpdateAccountStatus.NotFound), missing);
+        Assert.Equal(new UpdateAccountResult(UpdateAccountStatus.DuplicateName), repeated);
+    }
+
+    [Fact]
+    public async Task Archive_keeps_the_date_of_the_first_time()
+    {
+        var created = await CreateAccount.ExecuteAsync("Ahorros", AccountKind.Cash, 0, default);
+
+        Assert.True(await ArchiveAccount.ExecuteAsync(created!.Id, default));
+        Assert.Equal(Now, _accounts.Items[0].ArchivedAt);
+
+        _accounts.Items[0].Archive(Now.AddDays(1));
+        Assert.Equal(Now, _accounts.Items[0].ArchivedAt);
+        Assert.False(await ArchiveAccount.ExecuteAsync(Guid.NewGuid(), default));
+    }
+
     [Theory]
     [InlineData(AccountKind.Cash, "cash")]
     [InlineData(AccountKind.Card, "card")]
@@ -94,6 +143,12 @@ public sealed class AccountUseCaseTests
 
         public Task<IReadOnlyList<Account>> ListActiveAsync(CancellationToken cancellationToken) =>
             Task.FromResult<IReadOnlyList<Account>>(Items);
+
+        public Task<Account?> FindAsync(Guid id, CancellationToken cancellationToken) =>
+            Task.FromResult(Items.SingleOrDefault(a => a.Id == id));
+
+        public Task<bool> TryUpdateAsync(Account account, CancellationToken cancellationToken) =>
+            Task.FromResult(!Items.Any(a => a.Id != account.Id && a.NormalizedName == account.NormalizedName));
 
         public Task<bool> TryAddAsync(Account account, CancellationToken cancellationToken)
         {

@@ -109,6 +109,22 @@ curl -X POST localhost:8080/api/v1/accounts -H "Authorization: Bearer <accessTok
 
 Si ya hay una cuenta activa con ese nombre, sin distinguir mayúsculas, responde `409` con `code: duplicate_name`.
 
+Con el `id` de una cuenta, en lugar de `<id>`, se puede ver, editar y archivar:
+
+```bash
+curl localhost:8080/api/v1/accounts/<id> -H "Authorization: Bearer <accessToken>"
+```
+
+```bash
+curl -X PUT localhost:8080/api/v1/accounts/<id> -H "Authorization: Bearer <accessToken>" -H "Content-Type: application/json" -d '{"name":"Viaje","kind":"card"}'
+```
+
+```bash
+curl -X POST localhost:8080/api/v1/accounts/<id>/archive -H "Authorization: Bearer <accessToken>"
+```
+
+Editar cambia el nombre y el tipo, nunca el saldo inicial. Archivar responde `204` sin cuerpo: la cuenta deja de salir en la lista, pero se conserva. Una cuenta que no existe o es de otro tenant responde `404` con `code: not_found`.
+
 ## Configuración
 
 Los secretos van en `backend/.env`, que leen `docker compose` y los servicios .NET en desarrollo. [.env.example](./.env.example) lista todas las variables con valores de ejemplo. Cada valor también se puede pasar como variable de entorno, que gana sobre el `.env`; en .NET se usa `__` en lugar de `:`.

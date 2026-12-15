@@ -14,7 +14,7 @@ public sealed class Account : ITenantOwned
     public required string Name
     {
         get;
-        init
+        set
         {
             field = value.Trim();
             NormalizedName = field.ToUpperInvariant();
@@ -24,7 +24,7 @@ public sealed class Account : ITenantOwned
     /// <summary>Nombre para comparar: "Efectivo" y "efectivo" cuentan como el mismo.</summary>
     public string NormalizedName { get; private set; } = "";
 
-    public AccountKind Kind { get; init; }
+    public AccountKind Kind { get; set; }
 
     /// <summary>Puede ser negativo: indica una deuda.</summary>
     public long InitialBalanceCents { get; init; }
@@ -32,5 +32,8 @@ public sealed class Account : ITenantOwned
     public DateTimeOffset CreatedAt { get; init; }
 
     /// <summary>Cuándo se archivó, o nulo si está activa.</summary>
-    public DateTimeOffset? ArchivedAt { get; init; }
+    public DateTimeOffset? ArchivedAt { get; private set; }
+
+    /// <summary>Si ya estaba archivada, conserva la fecha de la primera vez.</summary>
+    public void Archive(DateTimeOffset now) => ArchivedAt ??= now;
 }

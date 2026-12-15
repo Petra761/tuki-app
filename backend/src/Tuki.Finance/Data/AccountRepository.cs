@@ -13,9 +13,20 @@ public sealed class AccountRepository(FinanceContext db) : IAccountRepository
             .Where(account => account.ArchivedAt == null)
             .ToListAsync(cancellationToken);
 
-    public async Task<bool> TryAddAsync(Account account, CancellationToken cancellationToken)
+    public Task<Account?> FindAsync(Guid id, CancellationToken cancellationToken) =>
+        db.Accounts.SingleOrDefaultAsync(account => account.Id == id, cancellationToken);
+
+    public Task<bool> TryAddAsync(Account account, CancellationToken cancellationToken)
     {
         db.Accounts.Add(account);
+        return TrySaveAsync(account, cancellationToken);
+    }
+
+    public Task<bool> TryUpdateAsync(Account account, CancellationToken cancellationToken) =>
+        TrySaveAsync(account, cancellationToken);
+
+    private async Task<bool> TrySaveAsync(Account account, CancellationToken cancellationToken)
+    {
         try
         {
             await db.SaveChangesAsync(cancellationToken);
