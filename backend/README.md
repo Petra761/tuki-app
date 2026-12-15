@@ -13,6 +13,7 @@ Cómo correr el backend de Tuki en local, con qué usuarios probarlo y qué se p
 - [Usuarios de demostración](#usuarios-de-demostración)
 - [Probar el inicio de sesión](#probar-el-inicio-de-sesión)
 - [Probar las cuentas](#probar-las-cuentas)
+- [Probar las categorías](#probar-las-categorías)
 - [Configuración](#configuración)
 - [Tests](#tests)
 - [Migraciones](#migraciones)
@@ -124,6 +125,37 @@ curl -X POST localhost:8080/api/v1/accounts/<id>/archive -H "Authorization: Bear
 ```
 
 Editar cambia el nombre y el tipo, nunca el saldo inicial. Archivar responde `204` sin cuerpo: la cuenta deja de salir en la lista, pero se conserva. Una cuenta que no existe o es de otro tenant responde `404` con `code: not_found`.
+
+## Probar las categorías
+
+Cada tenant empieza con 12 categorías. `type` filtra por gasto (`expense`) o ingreso (`income`); sin él, vienen todas:
+
+```bash
+curl "localhost:8080/api/v1/categories?type=income" -H "Authorization: Bearer <accessToken>"
+```
+
+| Tipo | Categorías semilla |
+| ---- | ------------------ |
+| Gasto | Comida, Transporte, Servicios, Ocio, Casa, Salud, Compras y Otros |
+| Ingreso | Sueldo, Recreo, Regalos y Otros |
+
+Para crear una, `icon` es el nombre de un ícono de Tabler:
+
+```bash
+curl -X POST localhost:8080/api/v1/categories -H "Authorization: Bearer <accessToken>" -H "Content-Type: application/json" -d '{"name":"Freelance","type":"income","icon":"briefcase"}'
+```
+
+Con el `id` de una categoría se edita y se elimina. Editar cambia el nombre y el ícono, nunca el tipo:
+
+```bash
+curl -X PUT localhost:8080/api/v1/categories/<id> -H "Authorization: Bearer <accessToken>" -H "Content-Type: application/json" -d '{"name":"Trabajos","icon":"device-laptop"}'
+```
+
+```bash
+curl -X DELETE localhost:8080/api/v1/categories/<id> -H "Authorization: Bearer <accessToken>"
+```
+
+Un nombre repetido dentro del mismo tipo responde `409` con `code: duplicate_name`. Mientras no existan los movimientos, `monthMovementCount` es siempre `0` y ninguna categoría responde `category_in_use`.
 
 ## Configuración
 
