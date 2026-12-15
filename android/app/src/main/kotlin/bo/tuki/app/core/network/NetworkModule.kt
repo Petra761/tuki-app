@@ -29,9 +29,9 @@ val networkModule = module {
                 if (BuildConfig.DEBUG) {
                     addInterceptor(
                         HttpLoggingInterceptor().apply {
-                            level = HttpLoggingInterceptor.Level.BODY
-                            // El token de sesión nunca se escribe en el registro.
-                            redactHeader("Authorization")
+                            // Solo método, ruta, código y duración. El cuerpo no se registra:
+                            // en el inicio de sesión lleva la contraseña y el token.
+                            level = HttpLoggingInterceptor.Level.BASIC
                         },
                     )
                 }
