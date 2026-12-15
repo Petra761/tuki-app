@@ -75,6 +75,55 @@ namespace Tuki.Finance.Infrastructure.Migrations
                     b.ToTable("accounts", "finance");
                 });
 
+            modelBuilder.Entity("Tuki.Finance.Domain.Category", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("Icon")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("icon");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)")
+                        .HasColumnName("name");
+
+                    b.Property<string>("NormalizedName")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)")
+                        .HasColumnName("normalized_name");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<string>("Type")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("type");
+
+                    b.HasKey("Id")
+                        .HasName("pk_categories");
+
+                    b.HasIndex("TenantId", "Type", "NormalizedName")
+                        .IsUnique()
+                        .HasDatabaseName("ux_categories_tenant_id_type_normalized_name");
+
+                    b.ToTable("categories", "finance");
+                });
+
             modelBuilder.Entity("Tuki.Finance.Domain.TenantSeed", b =>
                 {
                     b.Property<Guid>("TenantId")
@@ -84,6 +133,10 @@ namespace Tuki.Finance.Infrastructure.Migrations
                     b.Property<DateTimeOffset>("SeededAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("seeded_at");
+
+                    b.Property<int>("Version")
+                        .HasColumnType("integer")
+                        .HasColumnName("version");
 
                     b.HasKey("TenantId")
                         .HasName("pk_tenant_seeds");
