@@ -15,7 +15,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import bo.tuki.app.core.designsystem.TukiTheme
 
-// Punto de entrada de la app. Por ahora solo muestra el nombre; la tipografía y la
+// Punto de entrada de la app. Por ahora solo muestra el nombre; la escala de texto y la
 // navegación se agregan en los siguientes pasos de TK-24.
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {

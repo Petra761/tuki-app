@@ -19,6 +19,7 @@ fun TukiTheme(
     CompositionLocalProvider(LocalTukiColors provides colors) {
         MaterialTheme(
             colorScheme = colors.toMaterialColorScheme(darkTheme),
+            typography = TukiTypography,
             content = content,
         )
     }
