@@ -84,6 +84,20 @@ public sealed class TenantIsolationTests(PostgresFixture postgres) : IAsyncLifet
     }
 
     [Fact]
+    public async Task An_account_of_another_tenant_is_not_found_and_does_not_change()
+    {
+        var created = await _clientB.PostAsJsonAsync(
+            Url, new { name = "Solo de B", kind = "cash", initialBalanceCents = 200 });
+        var id = (await created.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("id").GetGuid();
+        var changes = new { name = "Cambiada por A", kind = "card" };
+
+        await ProblemAssert.Is(await _clientA.GetAsync($"{Url}/{id}"), HttpStatusCode.NotFound, "not_found");
+        await ProblemAssert.Is(await _clientA.PutAsJsonAsync($"{Url}/{id}", changes), HttpStatusCode.NotFound, "not_found");
+
+        Assert.Contains("Solo de B", await Names(_clientB));
+    }
+
+    [Fact]
     public async Task Searching_by_id_does_not_cross_tenants()
     {
         await Names(_clientB);

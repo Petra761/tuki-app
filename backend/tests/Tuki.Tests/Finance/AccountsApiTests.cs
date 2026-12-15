@@ -33,6 +33,17 @@ public sealed class AccountsApiTests(PostgresFixture postgres) : IAsyncLifetime
         HttpClient client, string? name, string? kind = "cash", long? initialBalanceCents = 0) =>
         client.PostAsJsonAsync(Url, new { name, kind, initialBalanceCents });
 
+    private static async Task<Guid> CreateAndGetId(
+        HttpClient client, string name, string kind = "cash", long initialBalanceCents = 0)
+    {
+        var response = await Create(client, name, kind, initialBalanceCents);
+        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+        return (await response.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("id").GetGuid();
+    }
+
+    private static Task<HttpResponseMessage> Update(HttpClient client, Guid id, string name, string kind) =>
+        client.PutAsJsonAsync($"{Url}/{id}", new { name, kind });
+
     private static async Task<List<JsonElement>> List(HttpClient client)
     {
         var response = await client.GetAsync(Url);
@@ -156,6 +167,72 @@ public sealed class AccountsApiTests(PostgresFixture postgres) : IAsyncLifetime
     }
 
     [Fact]
+    public async Task Get_returns_the_account()
+    {
+        var id = await CreateAndGetId(_client, "Ahorros", "card", -2_500);
+
+        var response = await _client.GetAsync($"{Url}/{id}");
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var account = await response.Content.ReadFromJsonAsync<JsonElement>();
+        Assert.Equal(id, account.GetProperty("id").GetGuid());
+        Assert.Equal("Ahorros", account.GetProperty("name").GetString());
+        Assert.Equal("card", account.GetProperty("kind").GetString());
+        Assert.Equal(-2_500, account.GetProperty("balanceCents").GetInt64());
+    }
+
+    [Fact]
+    public async Task Update_changes_name_and_kind_but_not_the_initial_balance()
+    {
+        var id = await CreateAndGetId(_client, "Ahorros", "cash", 1_000);
+
+        var response = await _client.PutAsJsonAsync(
+            $"{Url}/{id}", new { name = "  Viaje ", kind = "digital_wallet", initialBalanceCents = 999 });
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var updated = await response.Content.ReadFromJsonAsync<JsonElement>();
+        var listed = Assert.Single(await List(_client), a => a.GetProperty("id").GetGuid() == id);
+        Assert.All([updated, listed], account =>
+        {
+            Assert.Equal("Viaje", account.GetProperty("name").GetString());
+            Assert.Equal("digital_wallet", account.GetProperty("kind").GetString());
+            Assert.Equal(1_000, account.GetProperty("initialBalanceCents").GetInt64());
+        });
+    }
+
+    [Fact]
+    public async Task Update_can_keep_its_name_or_change_only_its_case()
+    {
+        var id = await CreateAndGetId(_client, "Ahorros");
+
+        Assert.Equal(HttpStatusCode.OK, (await Update(_client, id, "Ahorros", "card")).StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await Update(_client, id, "AHORROS", "card")).StatusCode);
+        Assert.Contains("AHORROS", Names(await List(_client)));
+    }
+
+    [Fact]
+    public async Task Update_with_the_name_of_another_account_is_duplicate_name_problem()
+    {
+        var id = await CreateAndGetId(_client, "Ahorros");
+
+        await ProblemAssert.Is(await Update(_client, id, "efectivo", "cash"), HttpStatusCode.Conflict, "duplicate_name");
+        Assert.Contains("Ahorros", Names(await List(_client)));
+    }
+
+    [Theory]
+    [InlineData(" ", "cash", "name")]
+    [InlineData("Cuenta", "savings", "kind")]
+    public async Task Update_validates_like_create(string name, string kind, string field)
+    {
+        var id = await CreateAndGetId(_client, "Ahorros");
+
+        var problem = await ProblemAssert.Is(
+            await Update(_client, id, name, kind), HttpStatusCode.BadRequest, "validation_error");
+
+        Assert.Equal([field], problem.GetProperty("errors").EnumerateObject().Select(e => e.Name));
+    }
+
+    [Fact]
     public async Task Archived_account_is_not_listed_and_frees_its_name()
     {
         await using (var db = _factory.CreateContextFor(_tenantId))
@@ -174,6 +251,17 @@ public sealed class AccountsApiTests(PostgresFixture postgres) : IAsyncLifetime
 
         Assert.DoesNotContain("Ahorros", Names(await List(_client)));
         Assert.Equal(HttpStatusCode.Created, (await Create(_client, "Ahorros")).StatusCode);
+    }
+
+    [Theory]
+    [InlineData("0190a0a0-0000-7000-8000-000000000000")]
+    [InlineData("no-es-un-id")]
+    public async Task Unknown_account_is_not_found_problem(string id)
+    {
+        var body = new { name = "Cuenta", kind = "cash" };
+
+        await ProblemAssert.Is(await _client.GetAsync($"{Url}/{id}"), HttpStatusCode.NotFound, "not_found");
+        await ProblemAssert.Is(await _client.PutAsJsonAsync($"{Url}/{id}", body), HttpStatusCode.NotFound, "not_found");
     }
 
     [Fact]

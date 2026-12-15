@@ -7,8 +7,11 @@ namespace Tuki.Finance.Api;
 
 [ApiController]
 [Route("api/v1/accounts")]
-public sealed class AccountsController(ListAccountsUseCase listAccounts, CreateAccountUseCase createAccount)
-    : ControllerBase
+public sealed class AccountsController(
+    ListAccountsUseCase listAccounts,
+    CreateAccountUseCase createAccount,
+    GetAccountUseCase getAccount,
+    UpdateAccountUseCase updateAccount) : ControllerBase
 {
     [HttpGet]
     public async Task<IActionResult> List(CancellationToken cancellationToken)
@@ -28,8 +31,36 @@ public sealed class AccountsController(ListAccountsUseCase listAccounts, CreateA
             cancellationToken);
 
         return account is null
-            ? this.ProblemWithCode(StatusCodes.Status409Conflict, ErrorCodes.DuplicateName,
-                "Ya tienes una cuenta activa con ese nombre.")
+            ? DuplicateName()
             : StatusCode(StatusCodes.Status201Created, AccountResponse.From(account));
     }
+
+    [HttpGet("{accountId:guid}")]
+    public async Task<IActionResult> Get(Guid accountId, CancellationToken cancellationToken)
+    {
+        var account = await getAccount.ExecuteAsync(accountId, cancellationToken);
+        return account is null ? AccountNotFound() : Ok(AccountResponse.From(account));
+    }
+
+    [HttpPut("{accountId:guid}")]
+    public async Task<IActionResult> Update(
+        Guid accountId, UpdateAccountRequest request, CancellationToken cancellationToken)
+    {
+        var result = await updateAccount.ExecuteAsync(
+            accountId, request.Name, AccountKindCodes.FromCode(request.Kind), cancellationToken);
+
+        return result.Status switch
+        {
+            UpdateAccountStatus.NotFound => AccountNotFound(),
+            UpdateAccountStatus.DuplicateName => DuplicateName(),
+            _ => Ok(AccountResponse.From(result.Account!)),
+        };
+    }
+
+    private ObjectResult AccountNotFound() =>
+        this.ProblemWithCode(StatusCodes.Status404NotFound, ErrorCodes.NotFound, "No existe esa cuenta.");
+
+    private ObjectResult DuplicateName() =>
+        this.ProblemWithCode(StatusCodes.Status409Conflict, ErrorCodes.DuplicateName,
+            "Ya tienes una cuenta activa con ese nombre.");
 }
