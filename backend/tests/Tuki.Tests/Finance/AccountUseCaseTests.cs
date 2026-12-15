@@ -79,8 +79,8 @@ public sealed class AccountUseCaseTests
 
         var result = await UpdateAccount.ExecuteAsync(created!.Id, " Viaje ", AccountKind.Card, default);
 
-        Assert.Equal(UpdateAccountStatus.Updated, result.Status);
-        Assert.Equal(created with { Name = "Viaje", Kind = AccountKind.Card }, result.Account);
+        Assert.Equal(UpdateStatus.Updated, result.Status);
+        Assert.Equal(created with { Name = "Viaje", Kind = AccountKind.Card }, result.Value);
     }
 
     [Fact]
@@ -92,8 +92,8 @@ public sealed class AccountUseCaseTests
         var missing = await UpdateAccount.ExecuteAsync(Guid.NewGuid(), "Otra", AccountKind.Cash, default);
         var repeated = await UpdateAccount.ExecuteAsync(other!.Id, "ahorros", AccountKind.Cash, default);
 
-        Assert.Equal(new UpdateAccountResult(UpdateAccountStatus.NotFound), missing);
-        Assert.Equal(new UpdateAccountResult(UpdateAccountStatus.DuplicateName), repeated);
+        Assert.Equal(new UpdateResult<AccountDetails>(UpdateStatus.NotFound), missing);
+        Assert.Equal(new UpdateResult<AccountDetails>(UpdateStatus.DuplicateName), repeated);
     }
 
     [Fact]

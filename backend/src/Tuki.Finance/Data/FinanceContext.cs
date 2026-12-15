@@ -9,8 +9,10 @@ public sealed class FinanceContext(DbContextOptions<FinanceContext> options, ITe
 {
     public const string Schema = "finance";
     public const string UniqueActiveNameIndex = "ux_accounts_tenant_id_normalized_name_active";
+    public const string UniqueCategoryNameIndex = "ux_categories_tenant_id_type_normalized_name";
 
     public DbSet<Account> Accounts => Set<Account>();
+    public DbSet<Category> Categories => Set<Category>();
     public DbSet<TenantSeed> TenantSeeds => Set<TenantSeed>();
 
     /// <summary>EF Core lo lee en cada consulta, así que cada petición filtra por su propio tenant.</summary>
@@ -36,6 +38,23 @@ public sealed class FinanceContext(DbContextOptions<FinanceContext> options, ITe
                 .HasDatabaseName(UniqueActiveNameIndex);
 
             account.HasQueryFilter(a => a.TenantId == CurrentTenantId);
+        });
+
+        modelBuilder.Entity<Category>(category =>
+        {
+            category.Property(c => c.Name).HasMaxLength(Category.NameMaxLength);
+            category.Property(c => c.NormalizedName).HasMaxLength(Category.NameMaxLength);
+            category.Property(c => c.Icon).HasMaxLength(Category.IconMaxLength);
+            category.Property(c => c.Type)
+                .HasConversion(type => type.ToCode(), code => MovementTypeCodes.FromCode(code))
+                .HasMaxLength(20);
+
+            // "Otros" puede estar en gastos y en ingresos, pero no dos veces en el mismo tipo.
+            category.HasIndex(c => new { c.TenantId, c.Type, c.NormalizedName })
+                .IsUnique()
+                .HasDatabaseName(UniqueCategoryNameIndex);
+
+            category.HasQueryFilter(c => c.TenantId == CurrentTenantId);
         });
 
         modelBuilder.Entity<TenantSeed>(seed =>
