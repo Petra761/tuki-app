@@ -38,6 +38,6 @@ Las decisiones tomadas durante estas pantallas ya están en el [DESIGN.md](../..
 
 ## Pendientes generales
 
-- **Íconos:** hay que elegir el conjunto. La recomendación es Material Symbols, pero faltan por confirmar en fuentes oficiales su licencia y si `material-icons-extended` está en desuso. Las maquetas usaron Tabler solo para ilustrar.
+- **Íconos:** resuelto. La app usa Tabler, como las maquetas. Ver [Íconos](../../../android/DESIGN.md#íconos).
 - **Deslizar para cambiar de mes y otros gestos:** sin diseño.
 - **Estados vacío, cargando y error:** el patrón está en [Carga y error](./estados.md); falta revisar cada pantalla con él.

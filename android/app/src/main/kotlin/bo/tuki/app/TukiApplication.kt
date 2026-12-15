@@ -1,0 +1,18 @@
+package bo.tuki.app
+
+import android.app.Application
+import bo.tuki.app.core.network.networkModule
+import org.koin.android.ext.koin.androidContext
+import org.koin.core.context.startKoin
+
+// Arranca la inyección de dependencias (Koin) al abrir la app. Cada módulo de
+// feature agrega aquí su lista de dependencias.
+class TukiApplication : Application() {
+    override fun onCreate() {
+        super.onCreate()
+        startKoin {
+            androidContext(this@TukiApplication)
+            modules(networkModule)
+        }
+    }
+}
