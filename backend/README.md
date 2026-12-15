@@ -1,0 +1,132 @@
+# Backend
+
+Fecha de redacción: 14-12-2026
+
+Autor: Herberth
+
+Cómo correr el backend de Tuki en local, con qué usuarios probarlo y qué se puede configurar. La arquitectura y las reglas entre capas están en [Arquitectura](../docs/arquitectura/arquitectura.md) y en [las reglas del backend](./AGENTS.md).
+
+## Contenido
+
+- [Requisitos](#requisitos)
+- [Arrancar en local](#arrancar-en-local)
+- [Usuarios de demostración](#usuarios-de-demostración)
+- [Probar el inicio de sesión](#probar-el-inicio-de-sesión)
+- [Configuración](#configuración)
+- [Tests](#tests)
+- [Migraciones](#migraciones)
+
+## Requisitos
+
+- SDK de .NET 10.
+- Docker, para PostgreSQL y para los tests de integración.
+
+## Arrancar en local
+
+Todos los comandos se corren desde la carpeta `backend/`.
+
+1. Crear el archivo de secretos locales a partir del ejemplo y completar sus valores. Los valores reales del equipo se piden por un canal seguro; el `.env` nunca se sube al repositorio:
+
+   ```bash
+   cp .env.example .env
+   ```
+
+2. Levantar PostgreSQL. Escucha en el puerto `5433`, para no chocar con un PostgreSQL instalado en el equipo:
+
+   ```bash
+   docker compose up -d --wait
+   ```
+
+3. Arrancar cada servicio en su propia terminal:
+
+   ```bash
+   dotnet run --project src/Tuki.Gateway
+   ```
+
+   ```bash
+   dotnet run --project src/Tuki.Identity
+   ```
+
+   ```bash
+   dotnet run --project src/Tuki.Finance
+   ```
+
+4. Comprobar que responde:
+
+   ```bash
+   curl localhost:8080/api/v1/health
+   ```
+
+| Servicio | Puerto | Qué atiende |
+| -------- | ------ | ----------- |
+| Gateway | 8080 | Entrada única de la app: `/api/v1/...` |
+| Identity | 5101 | `/api/v1/auth`, `/api/v1/me` |
+| Finance | 5102 | `/api/v1/accounts`, `/categories`, `/movements`, `/summary` |
+
+La app solo habla con el Gateway. Con el celular por USB, `adb reverse tcp:8080 tcp:8080` lleva el `localhost:8080` del celular a la PC.
+
+Identity aplica sus migraciones al arrancar y, en desarrollo, carga los usuarios de demostración. Para detener PostgreSQL sin borrar sus datos, usar `docker compose stop`; para borrarlos, `docker compose down -v`.
+
+## Usuarios de demostración
+
+Dos tenants con un usuario cada uno, para probar el inicio de sesión y que ningún tenant ve los datos del otro. La contraseña de los dos es `Demo1234`.
+
+| Correo | Nombre | Tenant |
+| ------ | ------ | ------ |
+| `ana@tuki.test` | Ana Rojas | Hogar Rojas |
+| `bruno@tuki.test` | Bruno Vargas | Hogar Vargas |
+
+Son datos de prueba: se cargan solo si `DemoData__Enabled` es `true`, que es el valor de desarrollo.
+
+## Probar el inicio de sesión
+
+```bash
+curl -X POST localhost:8080/api/v1/auth/login -H "Content-Type: application/json" -d '{"email":"ana@tuki.test","password":"Demo1234"}'
+```
+
+La respuesta trae `accessToken`. Con él se pide el perfil:
+
+```bash
+curl localhost:8080/api/v1/me -H "Authorization: Bearer <accessToken>"
+```
+
+Sin token, el Gateway responde `401` con `code: unauthorized`. Con una contraseña incorrecta, Identity responde `401` con `code: invalid_credentials`.
+
+## Configuración
+
+Los secretos van en `backend/.env`, que leen `docker compose` y los servicios .NET en desarrollo. [.env.example](./.env.example) lista todas las variables con valores de ejemplo. Cada valor también se puede pasar como variable de entorno, que gana sobre el `.env`; en .NET se usa `__` en lugar de `:`.
+
+| Variable | Servicio | Para qué |
+| -------- | -------- | -------- |
+| `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD` | docker compose | Base, usuario y contraseña del PostgreSQL local. |
+| `Jwt__SigningKey` | Todos | Clave con la que Identity firma el JWT y los demás lo validan. Mínimo 32 bytes y la misma en los tres. |
+| `Jwt__LifetimeDays` | Identity | Días de validez del token. Por defecto, 7. |
+| `Gateway__RequireSession` | Gateway | Exige sesión en las rutas que no son `/health` ni `/auth`. Por defecto, `true`. |
+| `ConnectionStrings__Identity` | Identity | Conexión a PostgreSQL. |
+| `DemoData__Enabled` | Identity | Carga los usuarios de demostración. |
+
+Sin clave JWT, el servicio no arranca y avisa que falta el `.env`. La clave de ejemplo empieza por `solo-desarrollo`: fuera de desarrollo el servicio no arranca con una clave así, y en producción el `.env` no se lee, así que los valores van como variables de entorno del servicio. El Gateway tampoco arranca fuera de desarrollo con `Gateway__RequireSession=false`.
+
+## Tests
+
+```bash
+dotnet test
+```
+
+Los tests de Identity levantan un PostgreSQL real con Testcontainers, así que Docker tiene que estar en marcha. No usan la base de `docker compose` ni el `.env`: traen su propia configuración.
+
+## Migraciones
+
+Cada servicio guarda sus tablas en su propio esquema de PostgreSQL (`identity`, más adelante `finance`). La herramienta `dotnet-ef` está fijada en `dotnet-tools.json`; la primera vez hay que restaurarla:
+
+```bash
+dotnet tool restore
+```
+
+Para crear una migración de Identity después de cambiar sus entidades:
+
+```bash
+dotnet ef migrations add NombreDelCambio --project src/Tuki.Identity --output-dir Data/Migrations --namespace Tuki.Identity.Infrastructure.Migrations
+```
+
+El espacio de nombres `Tuki.Identity.Infrastructure.Migrations` mantiene las migraciones en la capa `Infrastructure`.

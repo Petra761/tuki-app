@@ -37,6 +37,7 @@ backend/
 │   │   ├── Services/
 │   │   ├── Interfaces/
 │   │   ├── Data/
+│   │   ├── Security/
 │   │   └── Program.cs           arranque: registra las piezas de todas las capas
 │   ├── Tuki.Finance/            igual que Tuki.Identity
 │   └── Tuki.ServiceDefaults/    piezas web comunes, como los errores con code
@@ -52,6 +53,7 @@ Dónde va cada cosa y qué espacio de nombres lleva (en Finance, igual con `Tuki
 | `Services/` | Casos de uso, una clase por caso | `Tuki.Identity.Application` |
 | `Interfaces/` | Lo que los casos de uso necesitan de afuera, como un repositorio | `Tuki.Identity.Application` |
 | `Data/` | `DbContext`, repositorios y migraciones de EF Core | `Tuki.Identity.Infrastructure` |
+| `Security/` | Hash de contraseñas, emisión del JWT y lectura de la sesión | `Tuki.Identity.Infrastructure` |
 | `Controllers/` | Controladores | `Tuki.Identity.Api` |
 | `Dtos/` | Cuerpos de las peticiones y respuestas | `Tuki.Identity.Api` |
 
@@ -84,7 +86,7 @@ Cada tabla de negocio lleva `tenant_id`. El tenant sale del token y se obtiene p
 
 ## Sesión obligatoria
 
-Un interruptor por variable de entorno exige sesión en el Gateway. En local puede apagarse. En producción, el servicio se niega a arrancar si está apagado.
+Un interruptor por variable de entorno exige sesión en el Gateway: `Gateway__RequireSession`, encendido por defecto. En local puede apagarse. Fuera de desarrollo, el servicio se niega a arrancar si está apagado. Las rutas `/health` y `/auth` nunca piden sesión.
 
 ## App Android
 
@@ -92,4 +94,4 @@ Compose, un solo módulo Gradle, paquetes por función (`feature/<nombre>/{domai
 
 ## Despliegue
 
-Render Free con tres servicios web y una base PostgreSQL. La app se distribuye como APK en GitHub Releases.
+Render Free con tres servicios web y una base PostgreSQL. Identity y Finance comparten esa base, cada uno en su propio esquema (`identity` y `finance`). La app se distribuye como APK en GitHub Releases.
