@@ -245,6 +245,7 @@ public sealed class MovementsApiTests(PostgresFixture postgres) : IAsyncLifetime
     [InlineData("?limit=0", "limit")]
     [InlineData("?limit=501", "limit")]
     [InlineData("?from=ayer", "from")]
+    [InlineData("?accountId=otra", "accountId")]
     [InlineData("?from=2026-12-02&to=2026-12-01", "to")]
     public async Task Invalid_filters_are_validation_problems(string query, string field)
     {
@@ -252,7 +253,7 @@ public sealed class MovementsApiTests(PostgresFixture postgres) : IAsyncLifetime
             await _client.GetAsync(Url + query), HttpStatusCode.BadRequest, "validation_error");
 
         var name = Assert.Single(problem.GetProperty("errors").EnumerateObject()).Name;
-        Assert.Equal(field, name, ignoreCase: true);
+        Assert.Equal(field, name);
     }
 
     [Fact]
