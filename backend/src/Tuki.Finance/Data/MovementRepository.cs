@@ -78,4 +78,17 @@ public sealed class MovementRepository(FinanceContext db) : IMovementRepository
             group movement by movement.CategoryId into category
             select new { CategoryId = category.Key, Count = category.Count() })
             .ToDictionaryAsync(row => row.CategoryId, row => row.Count, cancellationToken);
+
+    public async Task<IReadOnlyList<CategoryTotal>> GetTotalsByCategoryAsync(
+        DateOnly firstDay, DateOnly lastDay, Guid? accountId, CancellationToken cancellationToken) =>
+        await (
+            from movement in db.Movements
+            join account in db.Accounts on movement.AccountId equals account.Id
+            join category in db.Categories on movement.CategoryId equals category.Id
+            where accountId == null ? account.ArchivedAt == null : account.Id == accountId
+            where movement.Date >= firstDay && movement.Date <= lastDay
+            group movement by new { category.Id, category.Name, category.Icon, category.Type } into rows
+            select new CategoryTotal(
+                rows.Key.Id, rows.Key.Name, rows.Key.Icon, rows.Key.Type, rows.Sum(movement => movement.AmountCents)))
+            .ToListAsync(cancellationToken);
 }

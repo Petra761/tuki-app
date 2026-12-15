@@ -32,6 +32,7 @@ builder.Services.AddScoped<CreateCategoryUseCase>();
 builder.Services.AddScoped<UpdateCategoryUseCase>();
 builder.Services.AddScoped<DeleteCategoryUseCase>();
 builder.Services.AddScoped<GetTotalBalanceUseCase>();
+builder.Services.AddScoped<GetMonthSummaryUseCase>();
 builder.Services.AddScoped<ListMovementsUseCase>();
 builder.Services.AddScoped<MovementRules>();
 builder.Services.AddScoped<CreateMovementUseCase>();

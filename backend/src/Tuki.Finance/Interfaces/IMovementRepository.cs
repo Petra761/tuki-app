@@ -35,6 +35,13 @@ public interface IMovementRepository
     /// tienen no aparecen.
     /// </summary>
     Task<IReadOnlyDictionary<Guid, int>> CountByCategorySinceAsync(DateOnly firstDay, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Suma de cada categoría entre dos días, incluidos. Sin cuenta, no entran los de cuentas
+    /// archivadas. Las categorías sin movimientos no aparecen.
+    /// </summary>
+    Task<IReadOnlyList<CategoryTotal>> GetTotalsByCategoryAsync(
+        DateOnly firstDay, DateOnly lastDay, Guid? accountId, CancellationToken cancellationToken);
 }
 
 /// <param name="From">Primer día incluido.</param>
