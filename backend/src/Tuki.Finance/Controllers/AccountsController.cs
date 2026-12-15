@@ -52,9 +52,9 @@ public sealed class AccountsController(
 
         return result.Status switch
         {
-            UpdateAccountStatus.NotFound => AccountNotFound(),
-            UpdateAccountStatus.DuplicateName => DuplicateName(),
-            _ => Ok(AccountResponse.From(result.Account!)),
+            UpdateStatus.NotFound => AccountNotFound(),
+            UpdateStatus.DuplicateName => DuplicateName(),
+            _ => Ok(AccountResponse.From(result.Value!)),
         };
     }
 
