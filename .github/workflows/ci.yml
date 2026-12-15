@@ -1,0 +1,62 @@
+# Comprueba cada cambio. Sin filtro de rutas: también corre con cambios solo de
+# documentación, para que la cabeza de cada PR siempre tenga resultado.
+# La app se agrega como otro job cuando exista su tarea verificar (TK-16).
+name: CI
+
+on:
+  pull_request:
+    branches: [develop]
+  push:
+    branches: [develop, master]
+
+# Solo lee el código: no publica nada ni usa secretos.
+permissions:
+  contents: read
+
+# Un push nuevo a un PR cancela la corrida anterior. En develop y master corren todas.
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: true
+
+jobs:
+  backend:
+    name: Backend
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: backend
+    env:
+      DOTNET_NOLOGO: true
+      DOTNET_CLI_TELEMETRY_OPTOUT: true
+    steps:
+      # Las acciones van fijadas por commit: una etiqueta se puede mover a otro código.
+      # El repositorio usa objetos SHA-256, que checkout soporta en esta versión.
+      - name: Descargar el código
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Instalar .NET
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: backend/global.json
+
+      - name: Restaurar paquetes
+        run: dotnet restore Tuki.slnx
+
+      - name: Restaurar herramientas
+        run: dotnet tool restore
+
+      - name: Revisar el formato
+        run: dotnet csharpier check .
+
+      # Los avisos del compilador son errores (Directory.Build.props), así que hace de lint.
+      - name: Compilar
+        run: dotnet build Tuki.slnx --no-restore --configuration Release
+
+      # Levantan PostgreSQL con Testcontainers: el equipo de GitHub ya trae Docker.
+      # En master no se repiten, porque el código llega probado desde develop.
+      - name: Correr los tests
+        if: github.ref != 'refs/heads/master'
+        run: dotnet test Tuki.slnx --no-build --configuration Release
