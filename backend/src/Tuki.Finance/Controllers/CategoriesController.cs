@@ -53,11 +53,33 @@ public sealed class CategoriesController(
     }
 
     [HttpDelete("{categoryId:guid}")]
-    public async Task<IActionResult> Delete(Guid categoryId, CancellationToken cancellationToken) =>
-        await deleteCategory.ExecuteAsync(categoryId, cancellationToken) ? NoContent() : CategoryNotFound();
+    public async Task<IActionResult> Delete(Guid categoryId, CancellationToken cancellationToken)
+    {
+        var result = await deleteCategory.ExecuteAsync(categoryId, cancellationToken);
+
+        return result.Status switch
+        {
+            DeleteCategoryStatus.NotFound => CategoryNotFound(),
+            DeleteCategoryStatus.InUse => CategoryInUse(result.MovementCount),
+            _ => NoContent(),
+        };
+    }
 
     private ObjectResult CategoryNotFound() =>
         this.ProblemWithCode(StatusCodes.Status404NotFound, ErrorCodes.NotFound, "No existe esa categoría.");
+
+    /// <summary>Lleva movementCount para que la app diga cuántos movimientos tiene.</summary>
+    private ObjectResult CategoryInUse(int movementCount)
+    {
+        var result = this.ProblemWithCode(StatusCodes.Status409Conflict, ErrorCodes.CategoryInUse,
+            "La categoría tiene movimientos.");
+        if (result.Value is ProblemDetails problem)
+        {
+            problem.Extensions["movementCount"] = movementCount;
+        }
+
+        return result;
+    }
 
     private ObjectResult DuplicateName() =>
         this.ProblemWithCode(StatusCodes.Status409Conflict, ErrorCodes.DuplicateName,

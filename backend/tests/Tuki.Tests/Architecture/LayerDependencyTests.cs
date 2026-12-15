@@ -73,7 +73,7 @@ public sealed class LayerDependencyTests
     /// </summary>
     private static bool IsGenerated(Type type) =>
         (type.Namespace is null && type.Name == "Program")
-        || type.Name.Contains('<')
+        || type.FullName!.Contains('<') // También los anidados dentro de uno generado.
         || type.IsDefined(typeof(CompilerGeneratedAttribute), inherit: false)
         || type.Namespace?.StartsWith("Microsoft.", StringComparison.Ordinal) == true
         || type.Namespace?.StartsWith("System.", StringComparison.Ordinal) == true;

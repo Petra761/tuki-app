@@ -5,7 +5,7 @@ namespace Tuki.Finance.Application;
 /// <summary>
 /// Cambiar el nombre, el tipo y si la cuenta suma al saldo total (TK-70). El saldo inicial no se toca.
 /// </summary>
-public sealed class UpdateAccountUseCase(IAccountRepository accounts)
+public sealed class UpdateAccountUseCase(IAccountRepository accounts, IMovementRepository movements)
 {
     public async Task<UpdateResult<AccountDetails>> ExecuteAsync(
         Guid id, string name, AccountKind kind, bool includeInTotal, CancellationToken cancellationToken)
@@ -20,8 +20,12 @@ public sealed class UpdateAccountUseCase(IAccountRepository accounts)
         account.Kind = kind;
         account.IncludeInTotal = includeInTotal;
 
-        return await accounts.TryUpdateAsync(account, cancellationToken)
-            ? new UpdateResult<AccountDetails>(UpdateStatus.Updated, AccountDetails.From(account))
-            : new UpdateResult<AccountDetails>(UpdateStatus.DuplicateName);
+        if (!await accounts.TryUpdateAsync(account, cancellationToken))
+        {
+            return new UpdateResult<AccountDetails>(UpdateStatus.DuplicateName);
+        }
+
+        var netCents = await movements.GetNetCentsAsync(id, cancellationToken);
+        return new UpdateResult<AccountDetails>(UpdateStatus.Updated, AccountDetails.From(account, netCents));
     }
 }

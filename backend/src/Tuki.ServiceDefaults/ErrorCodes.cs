@@ -13,6 +13,7 @@ public static class ErrorCodes
     public const string NotFound = "not_found";
     public const string InvalidCredentials = "invalid_credentials";
     public const string DuplicateName = "duplicate_name";
+    public const string CategoryInUse = "category_in_use";
 
     // Respaldo para errores que el contrato todavía no nombra.
     public const string RequestError = "request_error";

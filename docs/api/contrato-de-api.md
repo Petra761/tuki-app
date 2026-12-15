@@ -105,7 +105,7 @@ Un código distinto responde `400` con `validation_error`.
 El contrato toma una postura en cada punto para poder avanzar. Si alguna no se acepta, se cambia aquí primero.
 
 1. **Movimientos por día o por mes:** TK-78 pide un día a la vez y el wireframe trabaja por mes. `GET /movements` acepta cualquier rango, así que sirve para los dos; falta alinear la historia.
-2. **Saldo guardado o calculado (TK-79):** el contrato no lo fija. La respuesta siempre trae `balanceCents` ya calculado.
+2. **Saldo guardado o calculado (TK-79):** el backend no lo guarda: lo calcula con el saldo inicial y los movimientos, así no queda desfasado al editar o eliminar uno. A la app no le cambia nada, `balanceCents` siempre llega calculado.
 3. **Token sin renovación:** un solo JWT, con `expiresIn` en la respuesta. Propuesta: 7 días. Al vencer, la app vuelve a iniciar sesión. No hay token de renovación ni cierre de sesión en el servidor.
 4. **Registro con nombre:** `POST /auth/register` pide nombre, como el wireframe de acceso, aunque TK-65 solo pide correo y contraseña.
 5. **Ícono de categoría:** cada categoría guarda un `icon` del conjunto de Tabler. Es un agregado del diseño que TK-73 no pide.

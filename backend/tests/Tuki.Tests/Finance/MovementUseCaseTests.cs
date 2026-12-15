@@ -1,0 +1,136 @@
+extern alias finance;
+
+using finance::Tuki.Finance.Application;
+using finance::Tuki.Finance.Domain;
+
+namespace Tuki.Tests.Finance;
+
+public sealed class MovementUseCaseTests
+{
+    // 02:00 del 16 en UTC, pero todavía 22:00 del 15 en Bolivia.
+    private static readonly DateTimeOffset Now = new(2026, 12, 16, 2, 0, 0, TimeSpan.Zero);
+    private static readonly DateOnly Today = new(2026, 12, 15);
+
+    private readonly FakeSession _session = new();
+    private readonly FakeMovements _movements = new();
+    private readonly Account _account = new() { Id = Guid.NewGuid(), Name = "Efectivo" };
+
+    private readonly Category _category = new()
+    {
+        Id = Guid.NewGuid(),
+        Name = "Comida",
+        Type = MovementType.Expense,
+        Icon = "bowl",
+    };
+
+    private CreateMovementUseCase CreateMovement => new(
+        _session, new OneAccount(_account), new OneCategory(_category), _movements, new FixedTime());
+
+    private NewMovement Valid => new(MovementType.Expense, 2_550, Today, "Almuerzo", _account.Id, _category.Id);
+
+    [Fact]
+    public async Task Create_saves_the_movement_in_the_tenant_of_the_session()
+    {
+        var result = await CreateMovement.ExecuteAsync(Valid, default);
+
+        var saved = Assert.Single(_movements.Items);
+        Assert.Equal(_session.TenantId, saved.TenantId);
+        Assert.Empty(result.Errors);
+        Assert.Equal(
+            new MovementDetails(
+                saved.Id, MovementType.Expense, 2_550, Today, "Almuerzo",
+                _account.Id, "Efectivo", _category.Id, "Comida", "bowl", Now),
+            result.Movement);
+    }
+
+    [Fact]
+    public async Task Tomorrow_in_Bolivia_is_future_even_if_it_is_already_today_in_utc()
+    {
+        var result = await CreateMovement.ExecuteAsync(Valid with { Date = Today.AddDays(1) }, default);
+
+        Assert.Equal([MovementError.FutureDate], result.Errors);
+        Assert.Null(result.Movement);
+        Assert.Empty(_movements.Items);
+    }
+
+    [Fact]
+    public async Task An_archived_account_is_not_available()
+    {
+        _account.Archive(Now);
+
+        Assert.Equal(
+            [MovementError.AccountNotAvailable], (await CreateMovement.ExecuteAsync(Valid, default)).Errors);
+    }
+
+    [Fact]
+    public async Task A_category_of_the_other_type_is_not_available()
+    {
+        var result = await CreateMovement.ExecuteAsync(Valid with { Type = MovementType.Income }, default);
+
+        Assert.Equal([MovementError.CategoryNotAvailable], result.Errors);
+    }
+
+    [Fact]
+    public async Task All_the_errors_come_together()
+    {
+        var result = await CreateMovement.ExecuteAsync(
+            Valid with { Date = Today.AddDays(1), AccountId = Guid.NewGuid(), CategoryId = Guid.NewGuid() }, default);
+
+        Assert.Equal(
+            [MovementError.FutureDate, MovementError.AccountNotAvailable, MovementError.CategoryNotAvailable],
+            result.Errors);
+    }
+
+    [Fact]
+    public void The_month_is_that_of_Bolivia()
+    {
+        var stillNovember = new DateTimeOffset(2026, 12, 1, 3, 59, 0, TimeSpan.Zero);
+
+        Assert.Equal(new DateOnly(2026, 11, 1), BoliviaCalendar.FirstDayOfMonth(stillNovember));
+        Assert.Equal(new DateOnly(2026, 12, 1), BoliviaCalendar.FirstDayOfMonth(stillNovember.AddMinutes(1)));
+    }
+
+    private sealed class FakeSession : ITenantContext
+    {
+        public Guid TenantId { get; } = Guid.NewGuid();
+        public Guid UserId { get; } = Guid.NewGuid();
+    }
+
+    private sealed class OneAccount(Account account) : IAccountRepository
+    {
+        public Task<Account?> FindAsync(Guid id, CancellationToken cancellationToken) =>
+            Task.FromResult(id == account.Id ? account : null);
+
+        public Task<IReadOnlyList<Account>> ListActiveAsync(CancellationToken cancellationToken) =>
+            throw new NotSupportedException();
+
+        public Task<bool> TryAddAsync(Account added, CancellationToken cancellationToken) =>
+            throw new NotSupportedException();
+
+        public Task<bool> TryUpdateAsync(Account updated, CancellationToken cancellationToken) =>
+            throw new NotSupportedException();
+    }
+
+    private sealed class OneCategory(Category category) : ICategoryRepository
+    {
+        public Task<Category?> FindAsync(Guid id, CancellationToken cancellationToken) =>
+            Task.FromResult(id == category.Id ? category : null);
+
+        public Task<IReadOnlyList<Category>> ListAsync(MovementType? type, CancellationToken cancellationToken) =>
+            throw new NotSupportedException();
+
+        public Task<bool> TryAddAsync(Category added, CancellationToken cancellationToken) =>
+            throw new NotSupportedException();
+
+        public Task<bool> TryUpdateAsync(Category updated, CancellationToken cancellationToken) =>
+            throw new NotSupportedException();
+
+        public Task<bool> DeleteAsync(Guid id, CancellationToken cancellationToken) =>
+            throw new NotSupportedException();
+    }
+
+    private sealed class FixedTime : TimeProvider
+    {
+        public override DateTimeOffset GetUtcNow() => Now;
+    }
+}

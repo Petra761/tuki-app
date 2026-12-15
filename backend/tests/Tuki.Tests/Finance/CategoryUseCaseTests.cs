@@ -12,11 +12,12 @@ public sealed class CategoryUseCaseTests
     private readonly FakeSession _session = new();
     private readonly FakeSeeder _seeder = new();
     private readonly FakeCategories _categories = new();
+    private readonly FakeMovements _movements = new();
 
-    private ListCategoriesUseCase ListCategories => new(_seeder, _categories);
+    private ListCategoriesUseCase ListCategories => new(_seeder, _categories, _movements, new FixedTime());
     private CreateCategoryUseCase CreateCategory => new(_session, _seeder, _categories, new FixedTime());
-    private UpdateCategoryUseCase UpdateCategory => new(_categories);
-    private DeleteCategoryUseCase DeleteCategory => new(_categories);
+    private UpdateCategoryUseCase UpdateCategory => new(_categories, _movements, new FixedTime());
+    private DeleteCategoryUseCase DeleteCategory => new(_categories, _movements);
 
     private async Task<CategoryDetails> Created(string name, MovementType type = MovementType.Expense) =>
         (await CreateCategory.ExecuteAsync(name, type, "paw", default))!;
@@ -86,8 +87,20 @@ public sealed class CategoryUseCaseTests
     {
         var created = await Created("Mascotas");
 
-        Assert.True(await DeleteCategory.ExecuteAsync(created.Id, default));
-        Assert.False(await DeleteCategory.ExecuteAsync(created.Id, default));
+        Assert.Equal(DeleteCategoryStatus.Deleted, (await DeleteCategory.ExecuteAsync(created.Id, default)).Status);
+        Assert.Equal(DeleteCategoryStatus.NotFound, (await DeleteCategory.ExecuteAsync(created.Id, default)).Status);
+    }
+
+    [Fact]
+    public async Task Delete_keeps_a_category_with_movements_and_says_how_many()
+    {
+        var created = await Created("Mascotas");
+        _movements.Items.Add(new Movement { CategoryId = created.Id, AmountCents = 100 });
+
+        var result = await DeleteCategory.ExecuteAsync(created.Id, default);
+
+        Assert.Equal(new DeleteCategoryResult(DeleteCategoryStatus.InUse, 1), result);
+        Assert.Single(_categories.Items);
     }
 
     [Theory]

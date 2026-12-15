@@ -32,11 +32,14 @@ builder.Services.AddScoped<CreateCategoryUseCase>();
 builder.Services.AddScoped<UpdateCategoryUseCase>();
 builder.Services.AddScoped<DeleteCategoryUseCase>();
 builder.Services.AddScoped<GetTotalBalanceUseCase>();
+builder.Services.AddScoped<ListMovementsUseCase>();
+builder.Services.AddScoped<CreateMovementUseCase>();
 
 // Infrastructure: implementaciones de las interfaces de Application.
 builder.Services.AddScoped<ITenantContext, HttpTenantContext>();
 builder.Services.AddScoped<IAccountRepository, AccountRepository>();
 builder.Services.AddScoped<ICategoryRepository, CategoryRepository>();
+builder.Services.AddScoped<IMovementRepository, MovementRepository>();
 builder.Services.AddScoped<ITenantSeeder, TenantSeeder>();
 
 var app = builder.Build();

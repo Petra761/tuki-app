@@ -24,6 +24,8 @@ public sealed class CreateCategoryUseCase(
             CreatedAt = now,
         };
 
-        return await categories.TryAddAsync(category, cancellationToken) ? CategoryDetails.From(category) : null;
+        return await categories.TryAddAsync(category, cancellationToken)
+            ? CategoryDetails.From(category, monthMovementCount: 0)
+            : null;
     }
 }

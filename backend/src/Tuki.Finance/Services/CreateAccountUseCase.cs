@@ -29,6 +29,6 @@ public sealed class CreateAccountUseCase(
             CreatedAt = now,
         };
 
-        return await accounts.TryAddAsync(account, cancellationToken) ? AccountDetails.From(account) : null;
+        return await accounts.TryAddAsync(account, cancellationToken) ? AccountDetails.From(account, movementsNetCents: 0) : null;
     }
 }

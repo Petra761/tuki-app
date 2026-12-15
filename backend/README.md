@@ -14,6 +14,7 @@ Cómo correr el backend de Tuki en local, con qué usuarios probarlo y qué se p
 - [Probar el inicio de sesión](#probar-el-inicio-de-sesión)
 - [Probar las cuentas](#probar-las-cuentas)
 - [Probar las categorías](#probar-las-categorías)
+- [Probar los movimientos](#probar-los-movimientos)
 - [Configuración](#configuración)
 - [Tests](#tests)
 - [Migraciones](#migraciones)
@@ -161,7 +162,25 @@ curl -X PUT localhost:8080/api/v1/categories/<id> -H "Authorization: Bearer <acc
 curl -X DELETE localhost:8080/api/v1/categories/<id> -H "Authorization: Bearer <accessToken>"
 ```
 
-Un nombre repetido dentro del mismo tipo responde `409` con `code: duplicate_name`. Mientras no existan los movimientos, `monthMovementCount` es siempre `0` y ninguna categoría responde `category_in_use`.
+Un nombre repetido dentro del mismo tipo responde `409` con `code: duplicate_name`. `monthMovementCount` dice cuántos movimientos tiene en el mes en curso. Una categoría con movimientos, de cualquier fecha, no se elimina: responde `409` con `code: category_in_use` y cuántos tiene en `movementCount`.
+
+## Probar los movimientos
+
+Un movimiento necesita el `id` de una cuenta activa y el de una categoría de su mismo tipo. El monto va en centavos y la fecha es un día, sin hora:
+
+```bash
+curl -X POST localhost:8080/api/v1/movements -H "Authorization: Bearer <accessToken>" -H "Content-Type: application/json" -d '{"type":"expense","amountCents":2550,"date":"2026-12-15","note":"Almuerzo","accountId":"<id de la cuenta>","categoryId":"<id de la categoría>"}'
+```
+
+Un gasto baja el saldo de la cuenta y un ingreso lo sube. Con un monto negativo el efecto se invierte: sirve para un reembolso o una devolución. El monto no puede ser `0` ni la fecha futura, contando los días con la hora de Bolivia.
+
+La lista va del más reciente al más antiguo. Todos los filtros son opcionales y se combinan: `from`, `to`, `accountId`, `type` y `limit`:
+
+```bash
+curl "localhost:8080/api/v1/movements?from=2026-12-01&to=2026-12-31&type=expense" -H "Authorization: Bearer <accessToken>"
+```
+
+Los movimientos de una cuenta archivada solo vienen si se pide esa cuenta con `accountId`.
 
 ## Configuración
 

@@ -128,6 +128,63 @@ namespace Tuki.Finance.Infrastructure.Migrations
                     b.ToTable("categories", "finance");
                 });
 
+            modelBuilder.Entity("Tuki.Finance.Domain.Movement", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid>("AccountId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("account_id");
+
+                    b.Property<long>("AmountCents")
+                        .HasColumnType("bigint")
+                        .HasColumnName("amount_cents");
+
+                    b.Property<Guid>("CategoryId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("category_id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<DateOnly>("Date")
+                        .HasColumnType("date")
+                        .HasColumnName("date");
+
+                    b.Property<string>("Note")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("note");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<string>("Type")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("type");
+
+                    b.HasKey("Id")
+                        .HasName("pk_movements");
+
+                    b.HasIndex("AccountId")
+                        .HasDatabaseName("ix_movements_account_id");
+
+                    b.HasIndex("CategoryId")
+                        .HasDatabaseName("ix_movements_category_id");
+
+                    b.HasIndex("TenantId", "Date", "CreatedAt")
+                        .HasDatabaseName("ix_movements_tenant_id_date_created_at");
+
+                    b.ToTable("movements", "finance");
+                });
+
             modelBuilder.Entity("Tuki.Finance.Domain.TenantSeed", b =>
                 {
                     b.Property<Guid>("TenantId")
@@ -146,6 +203,23 @@ namespace Tuki.Finance.Infrastructure.Migrations
                         .HasName("pk_tenant_seeds");
 
                     b.ToTable("tenant_seeds", "finance");
+                });
+
+            modelBuilder.Entity("Tuki.Finance.Domain.Movement", b =>
+                {
+                    b.HasOne("Tuki.Finance.Domain.Account", null)
+                        .WithMany()
+                        .HasForeignKey("AccountId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_movements_accounts_account_id");
+
+                    b.HasOne("Tuki.Finance.Domain.Category", null)
+                        .WithMany()
+                        .HasForeignKey("CategoryId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_movements_categories_category_id");
                 });
 #pragma warning restore 612, 618
         }
