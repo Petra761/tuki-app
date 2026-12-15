@@ -7,12 +7,14 @@ public sealed class GatewayFixture : IAsyncLifetime
     private StubService? _finance;
 
     public GatewayFactory Factory { get; private set; } = null!;
+    public string IdentityAddress => _identity!.Address;
+    public string FinanceAddress => _finance!.Address;
 
     public async Task InitializeAsync()
     {
         _identity = await StubService.StartAsync("identity");
         _finance = await StubService.StartAsync("finance");
-        Factory = new GatewayFactory(_identity.Address, _finance.Address);
+        Factory = new GatewayFactory(IdentityAddress, FinanceAddress);
     }
 
     public async Task DisposeAsync()
