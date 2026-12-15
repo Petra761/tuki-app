@@ -1,6 +1,6 @@
 import com.diffplug.spotless.LineEnding
 
-// Las tareas verificar y sincronizarAgentes se agregan en sus propios tickets.
+// La tarea sincronizarAgentes se agrega en su propio ticket.
 plugins {
     alias(libs.plugins.android.application) apply false
     alias(libs.plugins.kotlin.compose) apply false
@@ -21,4 +21,16 @@ spotless {
         target("*.gradle.kts", "android/app/*.gradle.kts")
         ktlint(libs.versions.ktlint.get())
     }
+}
+
+tasks.register("verificar") {
+    group = "verification"
+    description =
+        "Revisa formato, lint, build y tests. Es lo que hay que correr antes de subir una rama."
+    dependsOn(
+        "spotlessCheck",
+        ":app:lintDebug",
+        ":app:assembleDebug",
+        ":app:testDebugUnitTest",
+    )
 }
