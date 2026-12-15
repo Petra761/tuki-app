@@ -21,10 +21,15 @@ builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddDbContext<IdentityContext>(options =>
     IdentityDatabase.Configure(options, builder.Configuration.GetConnectionString("Identity")));
 
+// Application: casos de uso.
+builder.Services.AddScoped<LoginUseCase>();
+builder.Services.AddScoped<GetProfileUseCase>();
+
 // Infrastructure: implementaciones de las interfaces de Application.
 builder.Services.AddScoped<ITenantContext, HttpTenantContext>();
 builder.Services.AddScoped<IUserRepository, UserRepository>();
 builder.Services.AddSingleton<IPasswordHasher, PasswordHasher>();
+builder.Services.AddSingleton<ITokenIssuer, JwtTokenIssuer>();
 builder.Services.AddScoped<DemoDataSeeder>();
 
 var app = builder.Build();
