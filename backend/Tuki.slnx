@@ -5,4 +5,7 @@
     <Project Path="src/Tuki.Identity/Tuki.Identity.csproj" />
     <Project Path="src/Tuki.ServiceDefaults/Tuki.ServiceDefaults.csproj" />
   </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Tuki.Tests/Tuki.Tests.csproj" />
+  </Folder>
 </Solution>
