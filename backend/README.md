@@ -236,29 +236,21 @@ Los tests de Identity y Finance levantan un PostgreSQL real con Testcontainers, 
 
 ## Antes de subir un cambio
 
-El CI ([ci.yml](../.github/workflows/ci.yml)) revisa el formato, el build y los tests en cada PR a `develop`. Para encontrar los fallos antes, desde la carpeta `backend/`. La primera vez, restaurar las herramientas fijadas en `dotnet-tools.json`:
+El CI ([ci.yml](../.github/workflows/ci.yml)) revisa el formato, el build y los tests en cada PR a `develop` que cambie el backend. Para encontrar los fallos antes, desde la raíz del repositorio y con Docker en marcha:
 
 ```bash
-dotnet tool restore
+./gradlew verificarBackend
 ```
 
-Antes de cada subida, dar formato, compilar y correr los tests:
+Corre los mismos comandos que el CI. Si falla el formato, se corrige desde la carpeta `backend/`. La primera vez, antes hay que restaurar las herramientas con `dotnet tool restore`:
 
 ```bash
 dotnet csharpier format .
 ```
 
-```bash
-dotnet build
-```
-
-```bash
-dotnet test
-```
-
 El formato lo da [CSharpier](https://csharpier.com), no `dotnet format`: los dos no coinciden en todo. El CI solo lo revisa, con `dotnet csharpier check .`. Las migraciones quedan fuera, porque las genera `dotnet-ef`. Los avisos del compilador cuentan como errores.
 
-El CI también corre en cada push a `develop` y a `master`. En `master` no repite los tests, porque el código llega ya probado desde `develop`.
+En un PR a `master` el CI no repite los tests, porque ya pasaron en los PR a `develop`.
 
 ## Migraciones
 
