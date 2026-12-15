@@ -20,12 +20,13 @@ Corre la verificación completa (formato, lint, build y tests) desde la raíz de
 ./gradlew verificar
 ```
 
-En Windows: `gradlew verificar`. Este comando se crea con un ticket del sprint 1; hasta entonces no existe.
+En Windows: `gradlew verificar`. Este comando se crea con un ticket del sprint 1; hasta entonces no existe. Mientras tanto, si tu cambio toca el backend, corre lo mismo que revisa el CI: [Antes de subir un cambio](./backend/README.md#antes-de-subir-un-cambio).
 
 ## Pull requests
 
 - Un PR por ticket, hacia `develop`, con la clave del ticket en el título y en la descripción.
 - Títulos y commits en Conventional Commits: `feat(accounts): agrega saldo inicial`.
+- El CI corre solo en cada PR y tiene que quedar en verde. Por ahora revisa el backend; la app se suma cuando exista `verificar`.
 - PR pequeño: si pasa de unas 400 líneas, divide el trabajo.
 - Solo el Scrum Master aprueba y fusiona. Nadie hace push a `develop` ni a `master`.
 

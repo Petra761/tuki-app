@@ -18,6 +18,7 @@ Cómo correr el backend de Tuki en local, con qué usuarios probarlo y qué se p
 - [Probar el resumen del mes](#probar-el-resumen-del-mes)
 - [Configuración](#configuración)
 - [Tests](#tests)
+- [Antes de subir un cambio](#antes-de-subir-un-cambio)
 - [Migraciones](#migraciones)
 
 ## Requisitos
@@ -232,6 +233,32 @@ dotnet test
 ```
 
 Los tests de Identity y Finance levantan un PostgreSQL real con Testcontainers, así que Docker tiene que estar en marcha. No usan la base de `docker compose` ni el `.env`: traen su propia configuración.
+
+## Antes de subir un cambio
+
+El CI ([ci.yml](../.github/workflows/ci.yml)) revisa el formato, el build y los tests en cada PR a `develop`. Para encontrar los fallos antes, desde la carpeta `backend/`. La primera vez, restaurar las herramientas fijadas en `dotnet-tools.json`:
+
+```bash
+dotnet tool restore
+```
+
+Antes de cada subida, dar formato, compilar y correr los tests:
+
+```bash
+dotnet csharpier format .
+```
+
+```bash
+dotnet build
+```
+
+```bash
+dotnet test
+```
+
+El formato lo da [CSharpier](https://csharpier.com), no `dotnet format`: los dos no coinciden en todo. El CI solo lo revisa, con `dotnet csharpier check .`. Las migraciones quedan fuera, porque las genera `dotnet-ef`. Los avisos del compilador cuentan como errores.
+
+El CI también corre en cada push a `develop` y a `master`. En `master` no repite los tests, porque el código llega ya probado desde `develop`.
 
 ## Migraciones
 
