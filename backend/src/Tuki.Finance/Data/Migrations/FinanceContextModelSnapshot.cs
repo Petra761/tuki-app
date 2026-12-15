@@ -38,6 +38,10 @@ namespace Tuki.Finance.Infrastructure.Migrations
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("created_at");
 
+                    b.Property<bool>("IncludeInTotal")
+                        .HasColumnType("boolean")
+                        .HasColumnName("include_in_total");
+
                     b.Property<long>("InitialBalanceCents")
                         .HasColumnType("bigint")
                         .HasColumnName("initial_balance_cents");

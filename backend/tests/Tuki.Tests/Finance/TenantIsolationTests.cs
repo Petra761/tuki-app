@@ -89,7 +89,7 @@ public sealed class TenantIsolationTests(PostgresFixture postgres) : IAsyncLifet
         var created = await _clientB.PostAsJsonAsync(
             Url, new { name = "Solo de B", kind = "cash", initialBalanceCents = 200 });
         var id = (await created.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("id").GetGuid();
-        var changes = new { name = "Cambiada por A", kind = "card" };
+        var changes = new { name = "Cambiada por A", kind = "card", includeInTotal = true };
 
         await ProblemAssert.Is(await _clientA.GetAsync($"{Url}/{id}"), HttpStatusCode.NotFound, "not_found");
         await ProblemAssert.Is(await _clientA.PutAsJsonAsync($"{Url}/{id}", changes), HttpStatusCode.NotFound, "not_found");

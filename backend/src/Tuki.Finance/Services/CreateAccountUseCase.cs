@@ -8,7 +8,11 @@ public sealed class CreateAccountUseCase(
 {
     /// <returns>La cuenta creada, o nulo si ya hay otra cuenta activa con ese nombre.</returns>
     public async Task<AccountDetails?> ExecuteAsync(
-        string name, AccountKind kind, long initialBalanceCents, CancellationToken cancellationToken)
+        string name,
+        AccountKind kind,
+        long initialBalanceCents,
+        bool includeInTotal,
+        CancellationToken cancellationToken)
     {
         // Antes que nada las semilla: si no, esta cuenta podría quitarle el nombre a una de ellas.
         await seeder.EnsureSeededAsync(cancellationToken);
@@ -21,6 +25,7 @@ public sealed class CreateAccountUseCase(
             Name = name,
             Kind = kind,
             InitialBalanceCents = initialBalanceCents,
+            IncludeInTotal = includeInTotal,
             CreatedAt = now,
         };
 
