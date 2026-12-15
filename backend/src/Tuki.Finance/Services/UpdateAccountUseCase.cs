@@ -8,7 +8,12 @@ namespace Tuki.Finance.Application;
 public sealed class UpdateAccountUseCase(IAccountRepository accounts, IMovementRepository movements)
 {
     public async Task<UpdateResult<AccountDetails>> ExecuteAsync(
-        Guid id, string name, AccountKind kind, bool includeInTotal, CancellationToken cancellationToken)
+        Guid id,
+        string name,
+        AccountKind kind,
+        bool includeInTotal,
+        CancellationToken cancellationToken
+    )
     {
         var account = await accounts.FindAsync(id, cancellationToken);
         if (account is null)

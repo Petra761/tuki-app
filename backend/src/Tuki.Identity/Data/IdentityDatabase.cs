@@ -9,7 +9,8 @@ public static class IdentityDatabase
     public static void Configure(DbContextOptionsBuilder options, string? connectionString) =>
         options
             .UseNpgsql(connectionString, npgsql =>
-                npgsql.MigrationsHistoryTable("__ef_migrations_history", IdentityContext.Schema))
+                npgsql.MigrationsHistoryTable("__ef_migrations_history", IdentityContext.Schema)
+            )
             .UseSnakeCaseNamingConvention();
 
     /// <summary>Aplica las migraciones pendientes y, si se pide, carga los datos de demostración.</summary>

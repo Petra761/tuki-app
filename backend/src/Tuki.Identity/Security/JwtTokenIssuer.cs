@@ -29,16 +29,18 @@ public sealed class JwtTokenIssuer(IOptions<JwtOptions> options, TimeProvider ti
             claims[TukiClaims.Name] = user.Name;
         }
 
-        var token = _handler.CreateToken(new SecurityTokenDescriptor
-        {
-            Issuer = jwt.Issuer,
-            Audience = jwt.Audience,
-            Claims = claims,
-            IssuedAt = now,
-            NotBefore = now,
-            Expires = now + lifetime,
-            SigningCredentials = new SigningCredentials(jwt.CreateSigningKey(), SecurityAlgorithms.HmacSha256),
-        });
+        var token = _handler.CreateToken(
+            new SecurityTokenDescriptor
+            {
+                Issuer = jwt.Issuer,
+                Audience = jwt.Audience,
+                Claims = claims,
+                IssuedAt = now,
+                NotBefore = now,
+                Expires = now + lifetime,
+                SigningCredentials = new SigningCredentials(jwt.CreateSigningKey(), SecurityAlgorithms.HmacSha256),
+            }
+        );
 
         return new IssuedToken(token, (int)lifetime.TotalSeconds);
     }

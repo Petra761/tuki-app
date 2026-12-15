@@ -37,20 +37,40 @@ public sealed class MonthSummaryApiTests(PostgresFixture postgres) : IAsyncLifet
     public async Task DisposeAsync() => await _factory.DisposeAsync();
 
     private Task<Guid> CreateAccount(string name, bool includeInTotal = true) =>
-        Post("/api/v1/accounts", new { name, kind = "cash", initialBalanceCents = 999, includeInTotal });
+        Post(
+            "/api/v1/accounts",
+            new
+            {
+                name,
+                kind = "cash",
+                initialBalanceCents = 999,
+                includeInTotal,
+            }
+        );
 
     private Task<Guid> CreateCategory(string name, string type) =>
-        Post("/api/v1/categories", new { name, type, icon = "paw" });
+        Post(
+            "/api/v1/categories",
+            new
+            {
+                name,
+                type,
+                icon = "paw",
+            }
+        );
 
     private Task<Guid> Register(Guid categoryId, long amountCents, DateOnly? date = null, Guid? accountId = null) =>
-        Post("/api/v1/movements", new
-        {
-            type = categoryId == _sales ? "income" : "expense",
-            amountCents,
-            date = date ?? MidFebruary,
-            accountId = accountId ?? _account,
-            categoryId,
-        });
+        Post(
+            "/api/v1/movements",
+            new
+            {
+                type = categoryId == _sales ? "income" : "expense",
+                amountCents,
+                date = date ?? MidFebruary,
+                accountId = accountId ?? _account,
+                categoryId,
+            }
+        );
 
     private async Task<Guid> Post(string url, object body)
     {
@@ -69,14 +89,20 @@ public sealed class MonthSummaryApiTests(PostgresFixture postgres) : IAsyncLifet
     /// <summary>Ingresos, gastos y diferencia; después, ingresos y gastos del mes anterior.</summary>
     private static List<long> Totals(JsonElement summary) =>
         new[] { "incomeCents", "expenseCents", "netCents", "previousIncomeCents", "previousExpenseCents" }
-            .Select(name => summary.GetProperty(name).GetInt64()).ToList();
+            .Select(name => summary.GetProperty(name).GetInt64())
+            .ToList();
 
     private static List<(string?, string?, long)> Categories(JsonElement summary) =>
-        summary.GetProperty("byCategory").EnumerateArray()
-            .Select(c => (
-                c.GetProperty("type").GetString(),
-                c.GetProperty("name").GetString(),
-                c.GetProperty("totalCents").GetInt64()))
+        summary
+            .GetProperty("byCategory")
+            .EnumerateArray()
+            .Select(c =>
+                (
+                    c.GetProperty("type").GetString(),
+                    c.GetProperty("name").GetString(),
+                    c.GetProperty("totalCents").GetInt64()
+                )
+            )
             .ToList();
 
     [Fact]
@@ -102,7 +128,8 @@ public sealed class MonthSummaryApiTests(PostgresFixture postgres) : IAsyncLifet
         Assert.Equal([5_000, 8_500, -3_500, 0, 0], Totals(summary));
         Assert.Equal(
             [("expense", "Mascotas", 5_500), ("expense", "Almuerzos", 3_000), ("income", "Ventas", 5_000)],
-            Categories(summary));
+            Categories(summary)
+        );
         var pets = summary.GetProperty("byCategory")[0];
         Assert.Equal(_pets, pets.GetProperty("categoryId").GetGuid());
         Assert.Equal("paw", pets.GetProperty("icon").GetString());
@@ -172,7 +199,10 @@ public sealed class MonthSummaryApiTests(PostgresFixture postgres) : IAsyncLifet
     public async Task An_invalid_month_is_validation_problem(string query)
     {
         var problem = await ProblemAssert.Is(
-            await _client.GetAsync(Url + query), HttpStatusCode.BadRequest, "validation_error");
+            await _client.GetAsync(Url + query),
+            HttpStatusCode.BadRequest,
+            "validation_error"
+        );
 
         var field = Assert.Single(problem.GetProperty("errors").EnumerateObject()).Name;
         Assert.Equal("month", field);
@@ -200,6 +230,9 @@ public sealed class MonthSummaryApiTests(PostgresFixture postgres) : IAsyncLifet
     public async Task Without_token_is_unauthorized_problem()
     {
         await ProblemAssert.Is(
-            await _factory.CreateClient().GetAsync(February), HttpStatusCode.Unauthorized, "unauthorized");
+            await _factory.CreateClient().GetAsync(February),
+            HttpStatusCode.Unauthorized,
+            "unauthorized"
+        );
     }
 }

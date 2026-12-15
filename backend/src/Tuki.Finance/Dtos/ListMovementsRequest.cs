@@ -22,8 +22,12 @@ public sealed class ListMovementsRequest : IValidatableObject
     public Guid? AccountId { get; init; }
 
     [FromQuery(Name = "type")]
-    [AllowedValues(null, MovementTypeCodes.Expense, MovementTypeCodes.Income,
-        ErrorMessage = "El tipo debe ser expense o income.")]
+    [AllowedValues(
+        null,
+        MovementTypeCodes.Expense,
+        MovementTypeCodes.Income,
+        ErrorMessage = "El tipo debe ser expense o income."
+    )]
     public string? Type { get; init; }
 
     [FromQuery(Name = "limit")]

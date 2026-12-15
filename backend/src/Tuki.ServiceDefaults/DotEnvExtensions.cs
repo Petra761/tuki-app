@@ -54,7 +54,10 @@ public static class DotEnvExtensions
                 return candidate;
             }
 
-            if (Directory.Exists(Path.Combine(directory.FullName, ".git")) || File.Exists(Path.Combine(directory.FullName, ".git")))
+            if (
+                Directory.Exists(Path.Combine(directory.FullName, ".git"))
+                || File.Exists(Path.Combine(directory.FullName, ".git"))
+            )
             {
                 return null;
             }

@@ -11,17 +11,20 @@ public sealed record AccountDetails(
     long BalanceCents,
     bool IncludeInTotal,
     bool Archived,
-    DateTimeOffset CreatedAt)
+    DateTimeOffset CreatedAt
+)
 {
     /// <param name="account">La cuenta.</param>
     /// <param name="movementsNetCents">Sus ingresos menos sus gastos (TK-79).</param>
-    public static AccountDetails From(Account account, long movementsNetCents) => new(
-        account.Id,
-        account.Name,
-        account.Kind,
-        account.InitialBalanceCents,
-        BalanceCents: account.InitialBalanceCents + movementsNetCents,
-        account.IncludeInTotal,
-        Archived: account.ArchivedAt is not null,
-        account.CreatedAt);
+    public static AccountDetails From(Account account, long movementsNetCents) =>
+        new(
+            account.Id,
+            account.Name,
+            account.Kind,
+            account.InitialBalanceCents,
+            BalanceCents: account.InitialBalanceCents + movementsNetCents,
+            account.IncludeInTotal,
+            Archived: account.ArchivedAt is not null,
+            account.CreatedAt
+        );
 }

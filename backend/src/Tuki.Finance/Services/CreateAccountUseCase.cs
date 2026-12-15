@@ -4,7 +4,11 @@ namespace Tuki.Finance.Application;
 
 /// <summary>Crear una cuenta en el tenant de la sesión (TK-69).</summary>
 public sealed class CreateAccountUseCase(
-    ITenantContext session, ITenantSeeder seeder, IAccountRepository accounts, TimeProvider time)
+    ITenantContext session,
+    ITenantSeeder seeder,
+    IAccountRepository accounts,
+    TimeProvider time
+)
 {
     /// <returns>La cuenta creada, o nulo si ya hay otra cuenta activa con ese nombre.</returns>
     public async Task<AccountDetails?> ExecuteAsync(
@@ -12,7 +16,8 @@ public sealed class CreateAccountUseCase(
         AccountKind kind,
         long initialBalanceCents,
         bool includeInTotal,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken
+    )
     {
         // Antes que nada las semilla: si no, esta cuenta podría quitarle el nombre a una de ellas.
         await seeder.EnsureSeededAsync(cancellationToken);
@@ -29,6 +34,8 @@ public sealed class CreateAccountUseCase(
             CreatedAt = now,
         };
 
-        return await accounts.TryAddAsync(account, cancellationToken) ? AccountDetails.From(account, movementsNetCents: 0) : null;
+        return await accounts.TryAddAsync(account, cancellationToken)
+            ? AccountDetails.From(account, movementsNetCents: 0)
+            : null;
     }
 }

@@ -156,8 +156,10 @@ public sealed class CategoryUseCaseTests
         public Task<bool> DeleteAsync(Guid id, CancellationToken cancellationToken) =>
             Task.FromResult(Items.RemoveAll(c => c.Id == id) == 1);
 
-        private bool IsRepeated(Category category) => Items.Any(c =>
-            c.Id != category.Id && c.Type == category.Type && c.NormalizedName == category.NormalizedName);
+        private bool IsRepeated(Category category) =>
+            Items.Any(c =>
+                c.Id != category.Id && c.Type == category.Type && c.NormalizedName == category.NormalizedName
+            );
     }
 
     private sealed class FixedTime : TimeProvider

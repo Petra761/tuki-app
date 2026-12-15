@@ -36,13 +36,15 @@ public sealed class JwtOptions
         if (Encoding.UTF8.GetByteCount(SigningKey) < 32)
         {
             throw new InvalidOperationException(
-                "Jwt:SigningKey falta o tiene menos de 32 bytes. En local, copia backend/.env.example como backend/.env.");
+                "Jwt:SigningKey falta o tiene menos de 32 bytes. En local, copia backend/.env.example como backend/.env."
+            );
         }
 
         if (!isDevelopment && SigningKey.StartsWith(DevelopmentKeyPrefix, StringComparison.Ordinal))
         {
             throw new InvalidOperationException(
-                "La clave de desarrollo no se puede usar fuera de desarrollo. Define Jwt__SigningKey.");
+                "La clave de desarrollo no se puede usar fuera de desarrollo. Define Jwt__SigningKey."
+            );
         }
 
         if (LifetimeDays <= 0)

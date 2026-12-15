@@ -115,8 +115,11 @@ public sealed class GatewayTests(GatewayFixture fixture) : IClassFixture<Gateway
     [Fact]
     public async Task Session_can_be_turned_off_in_development()
     {
-        await using var factory = new GatewayFactory(fixture.IdentityAddress, fixture.FinanceAddress,
-            new Dictionary<string, string> { ["Gateway:RequireSession"] = "false" });
+        await using var factory = new GatewayFactory(
+            fixture.IdentityAddress,
+            fixture.FinanceAddress,
+            new Dictionary<string, string> { ["Gateway:RequireSession"] = "false" }
+        );
 
         var reply = await factory.CreateClient().GetFromJsonAsync<StubReply>("/api/v1/accounts");
 
@@ -126,13 +129,16 @@ public sealed class GatewayTests(GatewayFixture fixture) : IClassFixture<Gateway
     [Fact]
     public void Refuses_to_start_outside_development_without_session()
     {
-        using var factory = new GatewayFactory(fixture.IdentityAddress, fixture.FinanceAddress,
+        using var factory = new GatewayFactory(
+            fixture.IdentityAddress,
+            fixture.FinanceAddress,
             new Dictionary<string, string>
             {
                 ["Gateway:RequireSession"] = "false",
                 ["Jwt:SigningKey"] = "clave-de-produccion-de-prueba-0123456789abcdef",
             },
-            environment: "Production");
+            environment: "Production"
+        );
 
         var error = Assert.ThrowsAny<Exception>(() => factory.CreateClient());
 
@@ -142,9 +148,12 @@ public sealed class GatewayTests(GatewayFixture fixture) : IClassFixture<Gateway
     [Fact]
     public void Refuses_to_start_outside_development_with_the_development_key()
     {
-        using var factory = new GatewayFactory(fixture.IdentityAddress, fixture.FinanceAddress,
+        using var factory = new GatewayFactory(
+            fixture.IdentityAddress,
+            fixture.FinanceAddress,
             new Dictionary<string, string> { ["Jwt:SigningKey"] = "solo-desarrollo-otra-clave-0123456789abcdef" },
-            environment: "Production");
+            environment: "Production"
+        );
 
         var error = Assert.ThrowsAny<Exception>(() => factory.CreateClient());
 

@@ -21,15 +21,16 @@ public static class ErrorCodes
     public const string ServiceUnavailable = "service_unavailable";
 
     /// <summary>Código por defecto para un estado HTTP, cuando nadie fijó uno más preciso.</summary>
-    public static string FromStatus(int status) => status switch
-    {
-        StatusCodes.Status400BadRequest => ValidationError,
-        StatusCodes.Status401Unauthorized => Unauthorized,
-        StatusCodes.Status404NotFound => NotFound,
-        StatusCodes.Status502BadGateway
+    public static string FromStatus(int status) =>
+        status switch
+        {
+            StatusCodes.Status400BadRequest => ValidationError,
+            StatusCodes.Status401Unauthorized => Unauthorized,
+            StatusCodes.Status404NotFound => NotFound,
+            StatusCodes.Status502BadGateway
             or StatusCodes.Status503ServiceUnavailable
             or StatusCodes.Status504GatewayTimeout => ServiceUnavailable,
-        >= 500 => InternalError,
-        _ => RequestError,
-    };
+            >= 500 => InternalError,
+            _ => RequestError,
+        };
 }

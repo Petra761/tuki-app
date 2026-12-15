@@ -12,17 +12,20 @@ public sealed record AccountResponse(
     long BalanceCents,
     bool IncludeInTotal,
     bool Archived,
-    DateTimeOffset CreatedAt)
+    DateTimeOffset CreatedAt
+)
 {
-    public static AccountResponse From(AccountDetails account) => new(
-        account.Id,
-        account.Name,
-        account.Kind.ToCode(),
-        account.InitialBalanceCents,
-        account.BalanceCents,
-        account.IncludeInTotal,
-        account.Archived,
-        account.CreatedAt);
+    public static AccountResponse From(AccountDetails account) =>
+        new(
+            account.Id,
+            account.Name,
+            account.Kind.ToCode(),
+            account.InitialBalanceCents,
+            account.BalanceCents,
+            account.IncludeInTotal,
+            account.Archived,
+            account.CreatedAt
+        );
 }
 
 /// <summary>Respuesta de GET /accounts.</summary>

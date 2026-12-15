@@ -16,13 +16,15 @@ public sealed class MovementRepository(FinanceContext db) : IMovementRepository
         db.Movements.SingleOrDefaultAsync(movement => movement.Id == id, cancellationToken);
 
     public Task<MovementDetails?> FindDetailsAsync(Guid id, CancellationToken cancellationToken) =>
-        (from movement in db.Movements
-         join account in db.Accounts on movement.AccountId equals account.Id
-         join category in db.Categories on movement.CategoryId equals category.Id
-         where movement.Id == id
-         select MovementDetails.From(movement, account, category))
-        .AsNoTracking()
-        .SingleOrDefaultAsync(cancellationToken);
+        (
+            from movement in db.Movements
+            join account in db.Accounts on movement.AccountId equals account.Id
+            join category in db.Categories on movement.CategoryId equals category.Id
+            where movement.Id == id
+            select MovementDetails.From(movement, account, category)
+        )
+            .AsNoTracking()
+            .SingleOrDefaultAsync(cancellationToken);
 
     /// <summary>El movimiento viene de FindAsync, así que EF Core ya sabe qué cambió.</summary>
     public Task UpdateAsync(Movement movement, CancellationToken cancellationToken) =>
@@ -32,7 +34,9 @@ public sealed class MovementRepository(FinanceContext db) : IMovementRepository
         await db.Movements.Where(movement => movement.Id == id).ExecuteDeleteAsync(cancellationToken) == 1;
 
     public async Task<IReadOnlyList<MovementDetails>> ListAsync(
-        MovementFilter filter, CancellationToken cancellationToken)
+        MovementFilter filter,
+        CancellationToken cancellationToken
+    )
     {
         var rows =
             from movement in db.Movements
@@ -49,20 +53,22 @@ public sealed class MovementRepository(FinanceContext db) : IMovementRepository
     }
 
     public Task<long> GetNetCentsAsync(Guid accountId, CancellationToken cancellationToken) =>
-        db.Movements
-            .Where(movement => movement.AccountId == accountId)
+        db
+            .Movements.Where(movement => movement.AccountId == accountId)
             .SumAsync(
                 movement => movement.Type == MovementType.Income ? movement.AmountCents : -movement.AmountCents,
-                cancellationToken);
+                cancellationToken
+            );
 
     public async Task<IReadOnlyDictionary<Guid, long>> GetNetCentsByAccountAsync(CancellationToken cancellationToken) =>
-        await db.Movements
-            .GroupBy(movement => movement.AccountId)
+        await db
+            .Movements.GroupBy(movement => movement.AccountId)
             .Select(group => new
             {
                 AccountId = group.Key,
                 NetCents = group.Sum(movement =>
-                    movement.Type == MovementType.Income ? movement.AmountCents : -movement.AmountCents),
+                    movement.Type == MovementType.Income ? movement.AmountCents : -movement.AmountCents
+                ),
             })
             .ToDictionaryAsync(row => row.AccountId, row => row.NetCents, cancellationToken);
 
@@ -70,25 +76,42 @@ public sealed class MovementRepository(FinanceContext db) : IMovementRepository
         db.Movements.CountAsync(movement => movement.CategoryId == categoryId, cancellationToken);
 
     public async Task<IReadOnlyDictionary<Guid, int>> CountByCategorySinceAsync(
-        DateOnly firstDay, CancellationToken cancellationToken) =>
+        DateOnly firstDay,
+        CancellationToken cancellationToken
+    ) =>
         await (
             from movement in db.Movements
             join account in db.Accounts on movement.AccountId equals account.Id
             where movement.Date >= firstDay && account.ArchivedAt == null
             group movement by movement.CategoryId into category
-            select new { CategoryId = category.Key, Count = category.Count() })
-            .ToDictionaryAsync(row => row.CategoryId, row => row.Count, cancellationToken);
+            select new { CategoryId = category.Key, Count = category.Count() }
+        ).ToDictionaryAsync(row => row.CategoryId, row => row.Count, cancellationToken);
 
     public async Task<IReadOnlyList<CategoryTotal>> GetTotalsByCategoryAsync(
-        DateOnly firstDay, DateOnly lastDay, Guid? accountId, CancellationToken cancellationToken) =>
+        DateOnly firstDay,
+        DateOnly lastDay,
+        Guid? accountId,
+        CancellationToken cancellationToken
+    ) =>
         await (
             from movement in db.Movements
             join account in db.Accounts on movement.AccountId equals account.Id
             join category in db.Categories on movement.CategoryId equals category.Id
             where accountId == null ? account.ArchivedAt == null : account.Id == accountId
             where movement.Date >= firstDay && movement.Date <= lastDay
-            group movement by new { category.Id, category.Name, category.Icon, category.Type } into rows
+            group movement by new
+            {
+                category.Id,
+                category.Name,
+                category.Icon,
+                category.Type,
+            } into rows
             select new CategoryTotal(
-                rows.Key.Id, rows.Key.Name, rows.Key.Icon, rows.Key.Type, rows.Sum(movement => movement.AmountCents)))
-            .ToListAsync(cancellationToken);
+                rows.Key.Id,
+                rows.Key.Name,
+                rows.Key.Icon,
+                rows.Key.Type,
+                rows.Sum(movement => movement.AmountCents)
+            )
+        ).ToListAsync(cancellationToken);
 }

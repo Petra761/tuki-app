@@ -16,8 +16,11 @@ public sealed class AuthController(LoginUseCase login) : ControllerBase
         var session = await login.ExecuteAsync(request.Email, request.Password, cancellationToken);
 
         return session is null
-            ? this.ProblemWithCode(StatusCodes.Status401Unauthorized, ErrorCodes.InvalidCredentials,
-                "Correo o contraseña incorrectos.")
+            ? this.ProblemWithCode(
+                StatusCodes.Status401Unauthorized,
+                ErrorCodes.InvalidCredentials,
+                "Correo o contraseña incorrectos."
+            )
             : Ok(SessionResponse.From(session));
     }
 }

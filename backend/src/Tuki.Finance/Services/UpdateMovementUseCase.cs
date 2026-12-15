@@ -7,8 +7,7 @@ namespace Tuki.Finance.Application;
 public sealed class UpdateMovementUseCase(MovementRules rules, IMovementRepository movements)
 {
     /// <returns>Nulo si el movimiento no existe o es de otro tenant.</returns>
-    public async Task<SaveMovementResult?> ExecuteAsync(
-        Guid id, MovementData data, CancellationToken cancellationToken)
+    public async Task<SaveMovementResult?> ExecuteAsync(Guid id, MovementData data, CancellationToken cancellationToken)
     {
         var movement = await movements.FindAsync(id, cancellationToken);
         if (movement is null)

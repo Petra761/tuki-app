@@ -9,12 +9,14 @@ var requireSession = builder.Configuration.GetValue("Gateway:RequireSession", tr
 if (!requireSession && !builder.Environment.IsDevelopment())
 {
     throw new InvalidOperationException(
-        "Gateway:RequireSession solo puede apagarse en desarrollo. Quita Gateway__RequireSession=false.");
+        "Gateway:RequireSession solo puede apagarse en desarrollo. Quita Gateway__RequireSession=false."
+    );
 }
 
 builder.Services.AddTukiProblemDetails();
 builder.AddTukiJwtAuthentication();
-builder.Services.AddAuthorizationBuilder()
+builder
+    .Services.AddAuthorizationBuilder()
     .AddPolicy(GatewayPolicies.Session, policy =>
     {
         if (requireSession)
@@ -26,8 +28,7 @@ builder.Services.AddAuthorizationBuilder()
             policy.RequireAssertion(_ => true);
         }
     });
-builder.Services.AddReverseProxy()
-    .LoadFromConfig(builder.Configuration.GetSection("ReverseProxy"));
+builder.Services.AddReverseProxy().LoadFromConfig(builder.Configuration.GetSection("ReverseProxy"));
 
 var app = builder.Build();
 

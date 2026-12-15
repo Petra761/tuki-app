@@ -20,8 +20,8 @@ public static class AuthenticationExtensions
         jwt.Validate(builder.Environment.IsDevelopment());
 
         builder.Services.Configure<JwtOptions>(section);
-        builder.Services
-            .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+        builder
+            .Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
             .AddJwtBearer(options =>
             {
                 // Conserva los nombres cortos (sub, tenant_id) en vez de los largos de .NET.

@@ -9,17 +9,22 @@ builder.AddDotEnv();
 
 builder.Services.AddTukiProblemDetails();
 builder.AddTukiJwtAuthentication();
+
 // Todo pide sesión, salvo lo marcado con [AllowAnonymous] o AllowAnonymous().
-builder.Services.AddAuthorizationBuilder()
+builder
+    .Services.AddAuthorizationBuilder()
     .SetFallbackPolicy(new AuthorizationPolicyBuilder().RequireAuthenticatedUser().Build());
+
 // Los errores de validación nombran los campos como el JSON: "email", no "Email".
 builder.Services.AddControllers(options =>
-    options.ModelMetadataDetailsProviders.Add(new SystemTextJsonValidationMetadataProvider()));
+    options.ModelMetadataDetailsProviders.Add(new SystemTextJsonValidationMetadataProvider())
+);
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddSingleton(TimeProvider.System);
 
 builder.Services.AddDbContext<FinanceContext>(options =>
-    FinanceDatabase.Configure(options, builder.Configuration.GetConnectionString("Finance")));
+    FinanceDatabase.Configure(options, builder.Configuration.GetConnectionString("Finance"))
+);
 
 // Application: casos de uso.
 builder.Services.AddScoped<ListAccountsUseCase>();

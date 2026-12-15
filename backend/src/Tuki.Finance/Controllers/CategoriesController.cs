@@ -12,15 +12,21 @@ public sealed class CategoriesController(
     ListCategoriesUseCase listCategories,
     CreateCategoryUseCase createCategory,
     UpdateCategoryUseCase updateCategory,
-    DeleteCategoryUseCase deleteCategory) : ControllerBase
+    DeleteCategoryUseCase deleteCategory
+) : ControllerBase
 {
     [HttpGet]
     public async Task<IActionResult> List(
         [FromQuery]
-        [AllowedValues(null, MovementTypeCodes.Expense, MovementTypeCodes.Income,
-            ErrorMessage = "El tipo debe ser expense o income.")]
-        string? type,
-        CancellationToken cancellationToken)
+        [AllowedValues(
+            null,
+            MovementTypeCodes.Expense,
+            MovementTypeCodes.Income,
+            ErrorMessage = "El tipo debe ser expense o income."
+        )]
+            string? type,
+        CancellationToken cancellationToken
+    )
     {
         MovementType? filter = type is null ? null : MovementTypeCodes.FromCode(type);
         var categories = await listCategories.ExecuteAsync(filter, cancellationToken);
@@ -31,7 +37,11 @@ public sealed class CategoriesController(
     public async Task<IActionResult> Create(CreateCategoryRequest request, CancellationToken cancellationToken)
     {
         var category = await createCategory.ExecuteAsync(
-            request.Name, MovementTypeCodes.FromCode(request.Type), request.Icon, cancellationToken);
+            request.Name,
+            MovementTypeCodes.FromCode(request.Type),
+            request.Icon,
+            cancellationToken
+        );
 
         return category is null
             ? DuplicateName()
@@ -40,7 +50,10 @@ public sealed class CategoriesController(
 
     [HttpPut("{categoryId:guid}")]
     public async Task<IActionResult> Update(
-        Guid categoryId, UpdateCategoryRequest request, CancellationToken cancellationToken)
+        Guid categoryId,
+        UpdateCategoryRequest request,
+        CancellationToken cancellationToken
+    )
     {
         var result = await updateCategory.ExecuteAsync(categoryId, request.Name, request.Icon, cancellationToken);
 
@@ -71,8 +84,11 @@ public sealed class CategoriesController(
     /// <summary>Lleva movementCount para que la app diga cuántos movimientos tiene.</summary>
     private ObjectResult CategoryInUse(int movementCount)
     {
-        var result = this.ProblemWithCode(StatusCodes.Status409Conflict, ErrorCodes.CategoryInUse,
-            "La categoría tiene movimientos.");
+        var result = this.ProblemWithCode(
+            StatusCodes.Status409Conflict,
+            ErrorCodes.CategoryInUse,
+            "La categoría tiene movimientos."
+        );
         if (result.Value is ProblemDetails problem)
         {
             problem.Extensions["movementCount"] = movementCount;
@@ -82,6 +98,9 @@ public sealed class CategoriesController(
     }
 
     private ObjectResult DuplicateName() =>
-        this.ProblemWithCode(StatusCodes.Status409Conflict, ErrorCodes.DuplicateName,
-            "Ya tienes una categoría de ese tipo con ese nombre.");
+        this.ProblemWithCode(
+            StatusCodes.Status409Conflict,
+            ErrorCodes.DuplicateName,
+            "Ya tienes una categoría de ese tipo con ese nombre."
+        );
 }

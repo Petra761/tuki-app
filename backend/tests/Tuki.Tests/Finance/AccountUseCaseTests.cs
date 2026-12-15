@@ -50,10 +50,14 @@ public sealed class AccountUseCaseTests
     [Fact]
     public async Task List_seeds_the_tenant_and_orders_by_kind_and_name()
     {
-        foreach (var (name, kind) in new[]
-                 {
-                     ("Papá", AccountKind.Person), ("Zeta", AccountKind.Cash), ("alfa", AccountKind.Cash),
-                 })
+        foreach (
+            var (name, kind) in new[]
+            {
+                ("Papá", AccountKind.Person),
+                ("Zeta", AccountKind.Cash),
+                ("alfa", AccountKind.Cash),
+            }
+        )
         {
             await CreateAccount.ExecuteAsync(name, kind, 0, true, default);
         }

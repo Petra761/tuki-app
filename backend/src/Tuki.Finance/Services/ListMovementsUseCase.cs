@@ -4,6 +4,7 @@ namespace Tuki.Finance.Application;
 public sealed class ListMovementsUseCase(IMovementRepository movements)
 {
     public Task<IReadOnlyList<MovementDetails>> ExecuteAsync(
-        MovementFilter filter, CancellationToken cancellationToken) =>
-        movements.ListAsync(filter, cancellationToken);
+        MovementFilter filter,
+        CancellationToken cancellationToken
+    ) => movements.ListAsync(filter, cancellationToken);
 }

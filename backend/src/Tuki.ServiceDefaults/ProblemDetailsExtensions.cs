@@ -10,11 +10,13 @@ public static class ProblemDetailsExtensions
     /// Si quien arma el error ya puso un <c>code</c>, se respeta.
     /// </summary>
     public static IServiceCollection AddTukiProblemDetails(this IServiceCollection services) =>
-        services.AddProblemDetails(options => options.CustomizeProblemDetails = context =>
-        {
-            var status = context.ProblemDetails.Status ?? context.HttpContext.Response.StatusCode;
-            context.ProblemDetails.Extensions.TryAdd("code", ErrorCodes.FromStatus(status));
-        });
+        services.AddProblemDetails(options =>
+            options.CustomizeProblemDetails = context =>
+            {
+                var status = context.ProblemDetails.Status ?? context.HttpContext.Response.StatusCode;
+                context.ProblemDetails.Extensions.TryAdd("code", ErrorCodes.FromStatus(status));
+            }
+        );
 
     /// <summary>
     /// Convierte en ProblemDetails las excepciones sin manejar y las respuestas de error sin
