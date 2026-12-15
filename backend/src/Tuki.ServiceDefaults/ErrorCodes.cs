@@ -11,6 +11,7 @@ public static class ErrorCodes
     public const string ValidationError = "validation_error";
     public const string Unauthorized = "unauthorized";
     public const string NotFound = "not_found";
+    public const string InvalidCredentials = "invalid_credentials";
 
     // Respaldo para errores que el contrato todavía no nombra.
     public const string RequestError = "request_error";

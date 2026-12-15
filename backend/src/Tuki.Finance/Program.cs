@@ -1,16 +1,33 @@
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc.ModelBinding.Metadata;
+using Tuki.Finance.Application;
+using Tuki.Finance.Infrastructure;
 using Tuki.ServiceDefaults;
 
 var builder = WebApplication.CreateBuilder(args);
+builder.AddDotEnv();
 
 builder.Services.AddTukiProblemDetails();
-builder.Services.AddControllers();
+builder.AddTukiJwtAuthentication();
+// Todo pide sesión, salvo lo marcado con [AllowAnonymous] o AllowAnonymous().
+builder.Services.AddAuthorizationBuilder()
+    .SetFallbackPolicy(new AuthorizationPolicyBuilder().RequireAuthenticatedUser().Build());
+// Los errores de validación nombran los campos como el JSON: "email", no "Email".
+builder.Services.AddControllers(options =>
+    options.ModelMetadataDetailsProviders.Add(new SystemTextJsonValidationMetadataProvider()));
+builder.Services.AddHttpContextAccessor();
+
+// Infrastructure: implementaciones de las interfaces de Application.
+builder.Services.AddScoped<ITenantContext, HttpTenantContext>();
 
 var app = builder.Build();
 
 app.UseTukiProblemDetails();
+app.UseAuthentication();
+app.UseAuthorization();
 
 // Interno: el Gateway no lo expone. Sirve para comprobar que el servicio arrancó.
-app.MapGet("/health", () => Results.Ok(new { status = "ok", service = "finance" }));
+app.MapGet("/health", () => Results.Ok(new { status = "ok", service = "finance" })).AllowAnonymous();
 
 app.MapControllers();
 
