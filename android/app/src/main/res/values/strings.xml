@@ -1,4 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Tuki</string>
+
+    <!-- Etiquetas de la barra inferior. "Movim." va abreviado por espacio, como en el
+         prototipo; el lector de pantalla dice el título completo. -->
+    <string name="nav_home">Inicio</string>
+    <string name="nav_movements">Movim.</string>
+    <string name="nav_accounts">Cuentas</string>
+    <string name="nav_more">Más</string>
+
+    <!-- Títulos de las pantallas principales. -->
+    <string name="title_home">Inicio</string>
+    <string name="title_movements">Movimientos</string>
+    <string name="title_accounts">Cuentas</string>
+    <string name="title_more">Más</string>
 </resources>
