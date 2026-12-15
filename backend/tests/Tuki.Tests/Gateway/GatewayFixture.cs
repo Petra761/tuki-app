@@ -20,7 +20,9 @@ public sealed class GatewayFixture : IAsyncLifetime
     public async Task DisposeAsync()
     {
         await Factory.DisposeAsync();
-        if (_identity is not null) await _identity.DisposeAsync();
-        if (_finance is not null) await _finance.DisposeAsync();
+        if (_identity is not null)
+            await _identity.DisposeAsync();
+        if (_finance is not null)
+            await _finance.DisposeAsync();
     }
 }

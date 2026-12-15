@@ -51,7 +51,12 @@ public sealed class LoginUseCaseTests
     [Fact]
     public async Task A_user_without_password_cannot_log_in_with_one()
     {
-        var googleOnly = new User { Id = Guid.NewGuid(), TenantId = Guid.NewGuid(), Email = "g@tuki.test" };
+        var googleOnly = new User
+        {
+            Id = Guid.NewGuid(),
+            TenantId = Guid.NewGuid(),
+            Email = "g@tuki.test",
+        };
         var login = new LoginUseCase(new FakeUsers(googleOnly), new FakeHasher(), new FakeTokens());
 
         Assert.Null(await login.ExecuteAsync("g@tuki.test", "", CancellationToken.None));
@@ -110,6 +115,7 @@ internal sealed class FakeUsers(params User[] users) : IUserRepository
 internal sealed class FakeHasher : IPasswordHasher
 {
     public string Hash(string password) => $"hash:{password}";
+
     public bool Verify(string hash, string password) => hash == Hash(password);
 }
 

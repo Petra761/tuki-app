@@ -21,10 +21,13 @@ public sealed class MigrationUpgradeTests : IAsyncLifetime
     public MigrationUpgradeTests(PostgresFixture postgres)
     {
         var options = new DbContextOptionsBuilder<FinanceContext>();
-        FinanceDatabase.Configure(options, new NpgsqlConnectionStringBuilder(postgres.ConnectionString)
-        {
-            Database = $"upgrade_{Guid.NewGuid():N}",
-        }.ConnectionString);
+        FinanceDatabase.Configure(
+            options,
+            new NpgsqlConnectionStringBuilder(postgres.ConnectionString)
+            {
+                Database = $"upgrade_{Guid.NewGuid():N}",
+            }.ConnectionString
+        );
         _db = new FinanceContext(options.Options, _session);
     }
 
@@ -41,7 +44,8 @@ public sealed class MigrationUpgradeTests : IAsyncLifetime
     {
         await _db.Database.MigrateAsync("InitialFinance");
         await _db.Database.ExecuteSqlAsync(
-            $"INSERT INTO finance.tenant_seeds (tenant_id, seeded_at) VALUES ({_session.TenantId}, now())");
+            $"INSERT INTO finance.tenant_seeds (tenant_id, seeded_at) VALUES ({_session.TenantId}, now())"
+        );
         await _db.Database.MigrateAsync();
 
         var seeder = new TenantSeeder(_db, _session, TimeProvider.System);
@@ -60,7 +64,8 @@ public sealed class MigrationUpgradeTests : IAsyncLifetime
             $"""
             INSERT INTO finance.accounts (id, tenant_id, name, normalized_name, kind, initial_balance_cents, created_at)
             VALUES ({Guid.NewGuid()}, {_session.TenantId}, 'Ahorros', 'AHORROS', 'cash', 100, now())
-            """);
+            """
+        );
         await _db.Database.MigrateAsync();
 
         Assert.True((await _db.Accounts.SingleAsync()).IncludeInTotal);

@@ -7,10 +7,7 @@ namespace Tuki.Finance.Infrastructure;
 public sealed class AccountRepository(FinanceContext db) : IAccountRepository
 {
     public async Task<IReadOnlyList<Account>> ListActiveAsync(CancellationToken cancellationToken) =>
-        await db.Accounts
-            .AsNoTracking()
-            .Where(account => account.ArchivedAt == null)
-            .ToListAsync(cancellationToken);
+        await db.Accounts.AsNoTracking().Where(account => account.ArchivedAt == null).ToListAsync(cancellationToken);
 
     public Task<Account?> FindAsync(Guid id, CancellationToken cancellationToken) =>
         db.Accounts.SingleOrDefaultAsync(account => account.Id == id, cancellationToken);

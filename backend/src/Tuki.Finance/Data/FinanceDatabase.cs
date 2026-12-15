@@ -10,12 +10,14 @@ public static class FinanceDatabase
         if (string.IsNullOrWhiteSpace(connectionString))
         {
             throw new InvalidOperationException(
-                "Falta ConnectionStrings__Finance. En local va en backend/.env: copia la línea de backend/.env.example.");
+                "Falta ConnectionStrings__Finance. En local va en backend/.env: copia la línea de backend/.env.example."
+            );
         }
 
         options
             .UseNpgsql(connectionString, npgsql =>
-                npgsql.MigrationsHistoryTable("__ef_migrations_history", FinanceContext.Schema))
+                npgsql.MigrationsHistoryTable("__ef_migrations_history", FinanceContext.Schema)
+            )
             .UseSnakeCaseNamingConvention();
     }
 

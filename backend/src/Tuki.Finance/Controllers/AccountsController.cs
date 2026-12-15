@@ -12,7 +12,8 @@ public sealed class AccountsController(
     CreateAccountUseCase createAccount,
     GetAccountUseCase getAccount,
     UpdateAccountUseCase updateAccount,
-    ArchiveAccountUseCase archiveAccount) : ControllerBase
+    ArchiveAccountUseCase archiveAccount
+) : ControllerBase
 {
     [HttpGet]
     public async Task<IActionResult> List(CancellationToken cancellationToken)
@@ -30,7 +31,8 @@ public sealed class AccountsController(
             AccountKindCodes.FromCode(request.Kind),
             request.InitialBalanceCents!.Value,
             request.IncludeInTotal,
-            cancellationToken);
+            cancellationToken
+        );
 
         return account is null
             ? DuplicateName()
@@ -46,14 +48,18 @@ public sealed class AccountsController(
 
     [HttpPut("{accountId:guid}")]
     public async Task<IActionResult> Update(
-        Guid accountId, UpdateAccountRequest request, CancellationToken cancellationToken)
+        Guid accountId,
+        UpdateAccountRequest request,
+        CancellationToken cancellationToken
+    )
     {
         var result = await updateAccount.ExecuteAsync(
             accountId,
             request.Name,
             AccountKindCodes.FromCode(request.Kind),
             request.IncludeInTotal!.Value,
-            cancellationToken);
+            cancellationToken
+        );
 
         return result.Status switch
         {
@@ -71,6 +77,9 @@ public sealed class AccountsController(
         this.ProblemWithCode(StatusCodes.Status404NotFound, ErrorCodes.NotFound, "No existe esa cuenta.");
 
     private ObjectResult DuplicateName() =>
-        this.ProblemWithCode(StatusCodes.Status409Conflict, ErrorCodes.DuplicateName,
-            "Ya tienes una cuenta activa con ese nombre.");
+        this.ProblemWithCode(
+            StatusCodes.Status409Conflict,
+            ErrorCodes.DuplicateName,
+            "Ya tienes una cuenta activa con ese nombre."
+        );
 }

@@ -43,9 +43,20 @@ public sealed class MovementUseCaseTests
         Assert.Empty(result.Errors);
         Assert.Equal(
             new MovementDetails(
-                saved.Id, MovementType.Expense, 2_550, Today, "Almuerzo",
-                _account.Id, "Efectivo", _category.Id, "Comida", "bowl", Now),
-            result.Movement);
+                saved.Id,
+                MovementType.Expense,
+                2_550,
+                Today,
+                "Almuerzo",
+                _account.Id,
+                "Efectivo",
+                _category.Id,
+                "Comida",
+                "bowl",
+                Now
+            ),
+            result.Movement
+        );
     }
 
     [Fact]
@@ -78,11 +89,18 @@ public sealed class MovementUseCaseTests
     public async Task All_the_errors_come_together()
     {
         var result = await Create(
-            Valid with { Date = Today.AddDays(1), AccountId = Guid.NewGuid(), CategoryId = Guid.NewGuid() });
+            Valid with
+            {
+                Date = Today.AddDays(1),
+                AccountId = Guid.NewGuid(),
+                CategoryId = Guid.NewGuid(),
+            }
+        );
 
         Assert.Equal(
             [MovementError.FutureDate, MovementError.AccountNotAvailable, MovementError.CategoryNotAvailable],
-            result.Errors);
+            result.Errors
+        );
     }
 
     [Fact]
@@ -91,7 +109,15 @@ public sealed class MovementUseCaseTests
         var created = (await Create(Valid)).Movement!;
 
         var result = await UpdateMovement.ExecuteAsync(
-            created.Id, Valid with { AmountCents = -900, Date = Today.AddDays(-3), Note = null }, default);
+            created.Id,
+            Valid with
+            {
+                AmountCents = -900,
+                Date = Today.AddDays(-3),
+                Note = null,
+            },
+            default
+        );
 
         Assert.Equal(created with { AmountCents = -900, Date = Today.AddDays(-3), Note = null }, result!.Movement);
         Assert.Equal(-900, Assert.Single(_movements.Items).AmountCents);
@@ -103,7 +129,15 @@ public sealed class MovementUseCaseTests
         var created = (await Create(Valid)).Movement!;
 
         var result = await UpdateMovement.ExecuteAsync(
-            created.Id, Valid with { AmountCents = 1, Date = Today.AddDays(1), AccountId = Guid.NewGuid() }, default);
+            created.Id,
+            Valid with
+            {
+                AmountCents = 1,
+                Date = Today.AddDays(1),
+                AccountId = Guid.NewGuid(),
+            },
+            default
+        );
 
         Assert.Equal([MovementError.FutureDate, MovementError.AccountNotAvailable], result!.Errors);
         Assert.Null(result.Movement);

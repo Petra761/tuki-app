@@ -7,7 +7,10 @@ public sealed class MovementRules(IAccountRepository accounts, ICategoryReposito
 {
     /// <summary>Las búsquedas son dentro del tenant: una cuenta o categoría de otro no aparece.</summary>
     public async Task<MovementCheck> CheckAsync(
-        MovementType type, MovementData data, CancellationToken cancellationToken)
+        MovementType type,
+        MovementData data,
+        CancellationToken cancellationToken
+    )
     {
         var account = await accounts.FindAsync(data.AccountId, cancellationToken);
         var category = await categories.FindAsync(data.CategoryId, cancellationToken);

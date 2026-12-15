@@ -25,8 +25,7 @@ public sealed class StubService : IAsyncDisposable
         var builder = WebApplication.CreateSlimBuilder();
         builder.WebHost.UseUrls("http://127.0.0.1:0");
         var app = builder.Build();
-        app.Run(context => context.Response.WriteAsJsonAsync(
-            new StubReply(name, context.Request.Path.Value ?? "")));
+        app.Run(context => context.Response.WriteAsJsonAsync(new StubReply(name, context.Request.Path.Value ?? "")));
         await app.StartAsync();
         return new StubService(app, app.Urls.Single());
     }

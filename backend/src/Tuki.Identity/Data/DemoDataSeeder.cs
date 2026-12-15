@@ -18,14 +18,16 @@ public sealed class DemoDataSeeder(IdentityContext db, IPasswordHasher passwordH
         TenantName: "Hogar Rojas",
         UserId: Guid.Parse("00000000-0000-0000-0000-0000000000b1"),
         Email: "ana@tuki.test",
-        Name: "Ana Rojas");
+        Name: "Ana Rojas"
+    );
 
     public static readonly DemoUser Bruno = new(
         TenantId: Guid.Parse("00000000-0000-0000-0000-0000000000a2"),
         TenantName: "Hogar Vargas",
         UserId: Guid.Parse("00000000-0000-0000-0000-0000000000b2"),
         Email: "bruno@tuki.test",
-        Name: "Bruno Vargas");
+        Name: "Bruno Vargas"
+    );
 
     public async Task SeedAsync()
     {
@@ -37,16 +39,25 @@ public sealed class DemoDataSeeder(IdentityContext db, IPasswordHasher passwordH
             }
 
             var now = time.GetUtcNow();
-            db.Tenants.Add(new Tenant { Id = demo.TenantId, Name = demo.TenantName, CreatedAt = now });
-            db.Users.Add(new User
-            {
-                Id = demo.UserId,
-                TenantId = demo.TenantId,
-                Email = User.NormalizeEmail(demo.Email),
-                Name = demo.Name,
-                PasswordHash = passwordHasher.Hash(Password),
-                CreatedAt = now,
-            });
+            db.Tenants.Add(
+                new Tenant
+                {
+                    Id = demo.TenantId,
+                    Name = demo.TenantName,
+                    CreatedAt = now,
+                }
+            );
+            db.Users.Add(
+                new User
+                {
+                    Id = demo.UserId,
+                    TenantId = demo.TenantId,
+                    Email = User.NormalizeEmail(demo.Email),
+                    Name = demo.Name,
+                    PasswordHash = passwordHasher.Hash(Password),
+                    CreatedAt = now,
+                }
+            );
         }
 
         await db.SaveChangesAsync();

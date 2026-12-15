@@ -7,7 +7,10 @@ namespace Tuki.Finance.Api;
 public sealed class CreateCategoryRequest : CategoryRequest
 {
     [Required(ErrorMessage = "El tipo es obligatorio.")]
-    [AllowedValues(MovementTypeCodes.Expense, MovementTypeCodes.Income,
-        ErrorMessage = "El tipo debe ser expense o income.")]
+    [AllowedValues(
+        MovementTypeCodes.Expense,
+        MovementTypeCodes.Income,
+        ErrorMessage = "El tipo debe ser expense o income."
+    )]
     public string Type { get; init; } = "";
 }

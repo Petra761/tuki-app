@@ -33,10 +33,30 @@ public sealed class MovementsApiTests(PostgresFixture postgres) : IAsyncLifetime
     public async Task DisposeAsync() => await _factory.DisposeAsync();
 
     private async Task<Guid> CreateAccount(string name, long initialBalanceCents, string kind = "cash") =>
-        await CreatedId(await _client.PostAsJsonAsync(Accounts, new { name, kind, initialBalanceCents }));
+        await CreatedId(
+            await _client.PostAsJsonAsync(
+                Accounts,
+                new
+                {
+                    name,
+                    kind,
+                    initialBalanceCents,
+                }
+            )
+        );
 
     private async Task<Guid> CreateCategory(string name, string type) =>
-        await CreatedId(await _client.PostAsJsonAsync(Categories, new { name, type, icon = "paw" }));
+        await CreatedId(
+            await _client.PostAsJsonAsync(
+                Categories,
+                new
+                {
+                    name,
+                    type,
+                    icon = "paw",
+                }
+            )
+        );
 
     private static async Task<Guid> CreatedId(HttpResponseMessage response)
     {
@@ -45,34 +65,54 @@ public sealed class MovementsApiTests(PostgresFixture postgres) : IAsyncLifetime
     }
 
     private Task<HttpResponseMessage> Post(
-        string? type, long? amountCents, DateOnly? date = null, string? note = null, Guid? accountId = null,
-        Guid? categoryId = null) =>
-        _client.PostAsJsonAsync(Url, new
-        {
-            type,
-            amountCents,
-            date = date ?? Today,
-            note,
-            accountId = accountId ?? _account,
-            categoryId = categoryId ?? (type == "income" ? _income : _expense),
-        });
+        string? type,
+        long? amountCents,
+        DateOnly? date = null,
+        string? note = null,
+        Guid? accountId = null,
+        Guid? categoryId = null
+    ) =>
+        _client.PostAsJsonAsync(
+            Url,
+            new
+            {
+                type,
+                amountCents,
+                date = date ?? Today,
+                note,
+                accountId = accountId ?? _account,
+                categoryId = categoryId ?? (type == "income" ? _income : _expense),
+            }
+        );
 
     private Task<HttpResponseMessage> Put(
-        Guid id, long? amountCents, DateOnly? date = null, string? note = null, Guid? accountId = null,
-        Guid? categoryId = null) =>
-        _client.PutAsJsonAsync($"{Url}/{id}", new
-        {
-            type = "income", // No se edita: se ignora.
-            amountCents,
-            date = date ?? Today,
-            note,
-            accountId = accountId ?? _account,
-            categoryId = categoryId ?? _expense,
-        });
+        Guid id,
+        long? amountCents,
+        DateOnly? date = null,
+        string? note = null,
+        Guid? accountId = null,
+        Guid? categoryId = null
+    ) =>
+        _client.PutAsJsonAsync(
+            $"{Url}/{id}",
+            new
+            {
+                type = "income", // No se edita: se ignora.
+                amountCents,
+                date = date ?? Today,
+                note,
+                accountId = accountId ?? _account,
+                categoryId = categoryId ?? _expense,
+            }
+        );
 
     private async Task<Guid> Register(
-        string type, long amountCents, DateOnly? date = null, string? note = null, Guid? accountId = null) =>
-        await CreatedId(await Post(type, amountCents, date, note, accountId));
+        string type,
+        long amountCents,
+        DateOnly? date = null,
+        string? note = null,
+        Guid? accountId = null
+    ) => await CreatedId(await Post(type, amountCents, date, note, accountId));
 
     private async Task<List<string?>> Notes(string query = "")
     {
@@ -86,9 +126,11 @@ public sealed class MovementsApiTests(PostgresFixture postgres) : IAsyncLifetime
     private async Task<int> MonthCountOf(Guid categoryId)
     {
         var body = await _client.GetFromJsonAsync<JsonElement>(Categories);
-        return body.GetProperty("items").EnumerateArray()
+        return body.GetProperty("items")
+            .EnumerateArray()
             .Single(c => c.GetProperty("id").GetGuid() == categoryId)
-            .GetProperty("monthMovementCount").GetInt32();
+            .GetProperty("monthMovementCount")
+            .GetInt32();
     }
 
     private static string Day(DateOnly date) => date.ToString("yyyy-MM-dd");
@@ -144,8 +186,11 @@ public sealed class MovementsApiTests(PostgresFixture postgres) : IAsyncLifetime
         var list = await _client.GetFromJsonAsync<JsonElement>(Accounts);
         Assert.Equal(
             [74_000L, 0L, 0L, 0L],
-            list.GetProperty("items").EnumerateArray()
-                .Select(a => a.GetProperty("balanceCents").GetInt64()).OrderDescending());
+            list.GetProperty("items")
+                .EnumerateArray()
+                .Select(a => a.GetProperty("balanceCents").GetInt64())
+                .OrderDescending()
+        );
     }
 
     [Fact]
@@ -154,7 +199,14 @@ public sealed class MovementsApiTests(PostgresFixture postgres) : IAsyncLifetime
         await Register("expense", 30_000);
 
         var response = await _client.PutAsJsonAsync(
-            $"{Accounts}/{_account}", new { name = "Viaje", kind = "card", includeInTotal = true });
+            $"{Accounts}/{_account}",
+            new
+            {
+                name = "Viaje",
+                kind = "card",
+                includeInTotal = true,
+            }
+        );
 
         var account = await response.Content.ReadFromJsonAsync<JsonElement>();
         Assert.Equal(70_000, account.GetProperty("balanceCents").GetInt64());
@@ -179,10 +231,16 @@ public sealed class MovementsApiTests(PostgresFixture postgres) : IAsyncLifetime
     [InlineData("expense", 10_000_000_000L, "amountCents")]
     [InlineData("expense", -10_000_000_000L, "amountCents")]
     public async Task Invalid_type_or_amount_is_validation_problem_of_that_field(
-        string? type, long? amountCents, string field)
+        string? type,
+        long? amountCents,
+        string field
+    )
     {
         var problem = await ProblemAssert.Is(
-            await Post(type, amountCents), HttpStatusCode.BadRequest, "validation_error");
+            await Post(type, amountCents),
+            HttpStatusCode.BadRequest,
+            "validation_error"
+        );
 
         Assert.Equal([field], problem.GetProperty("errors").EnumerateObject().Select(e => e.Name));
         Assert.Empty(await Notes());
@@ -193,11 +251,14 @@ public sealed class MovementsApiTests(PostgresFixture postgres) : IAsyncLifetime
     {
         var problem = await ProblemAssert.Is(
             await Post("expense", 100, Today.AddDays(1), accountId: Guid.NewGuid(), categoryId: _income),
-            HttpStatusCode.BadRequest, "validation_error");
+            HttpStatusCode.BadRequest,
+            "validation_error"
+        );
 
         Assert.Equal(
             ["accountId", "categoryId", "date"],
-            problem.GetProperty("errors").EnumerateObject().Select(e => e.Name).Order());
+            problem.GetProperty("errors").EnumerateObject().Select(e => e.Name).Order()
+        );
         Assert.Empty(await Notes());
     }
 
@@ -206,11 +267,14 @@ public sealed class MovementsApiTests(PostgresFixture postgres) : IAsyncLifetime
     {
         var problem = await ProblemAssert.Is(
             await _client.PostAsJsonAsync(Url, new { note = new string('a', 101) }),
-            HttpStatusCode.BadRequest, "validation_error");
+            HttpStatusCode.BadRequest,
+            "validation_error"
+        );
 
         Assert.Equal(
             ["accountId", "amountCents", "categoryId", "date", "note", "type"],
-            problem.GetProperty("errors").EnumerateObject().Select(e => e.Name).Order());
+            problem.GetProperty("errors").EnumerateObject().Select(e => e.Name).Order()
+        );
     }
 
     [Fact]
@@ -250,7 +314,10 @@ public sealed class MovementsApiTests(PostgresFixture postgres) : IAsyncLifetime
     public async Task Invalid_filters_are_validation_problems(string query, string field)
     {
         var problem = await ProblemAssert.Is(
-            await _client.GetAsync(Url + query), HttpStatusCode.BadRequest, "validation_error");
+            await _client.GetAsync(Url + query),
+            HttpStatusCode.BadRequest,
+            "validation_error"
+        );
 
         var name = Assert.Single(problem.GetProperty("errors").EnumerateObject()).Name;
         Assert.Equal(field, name);
@@ -265,8 +332,7 @@ public sealed class MovementsApiTests(PostgresFixture postgres) : IAsyncLifetime
         Assert.Empty(await Notes());
         Assert.Equal(["archivado"], await Notes($"?accountId={_account}"));
         Assert.Equal(0, await MonthCountOf(_expense));
-        var problem = await ProblemAssert.Is(
-            await Post("expense", 100), HttpStatusCode.BadRequest, "validation_error");
+        var problem = await ProblemAssert.Is(await Post("expense", 100), HttpStatusCode.BadRequest, "validation_error");
         Assert.True(problem.GetProperty("errors").TryGetProperty("accountId", out _));
     }
 
@@ -292,7 +358,10 @@ public sealed class MovementsApiTests(PostgresFixture postgres) : IAsyncLifetime
         await _client.PostAsync($"{Accounts}/{_account}/archive", null);
 
         var problem = await ProblemAssert.Is(
-            await _client.DeleteAsync($"{Categories}/{_expense}"), HttpStatusCode.Conflict, "category_in_use");
+            await _client.DeleteAsync($"{Categories}/{_expense}"),
+            HttpStatusCode.Conflict,
+            "category_in_use"
+        );
 
         Assert.Equal(2, problem.GetProperty("movementCount").GetInt32());
         Assert.Equal(0, await MonthCountOf(_expense));
@@ -361,10 +430,13 @@ public sealed class MovementsApiTests(PostgresFixture postgres) : IAsyncLifetime
 
         var together = await ProblemAssert.Is(
             await Put(id, 100, Today.AddDays(1), accountId: Guid.NewGuid(), categoryId: _income),
-            HttpStatusCode.BadRequest, "validation_error");
+            HttpStatusCode.BadRequest,
+            "validation_error"
+        );
         Assert.Equal(
             ["accountId", "categoryId", "date"],
-            together.GetProperty("errors").EnumerateObject().Select(e => e.Name).Order());
+            together.GetProperty("errors").EnumerateObject().Select(e => e.Name).Order()
+        );
 
         Assert.Equal(["original"], await Notes());
         Assert.Equal(99_900, await BalanceOf(_account));
@@ -388,6 +460,10 @@ public sealed class MovementsApiTests(PostgresFixture postgres) : IAsyncLifetime
     [Fact]
     public async Task Without_token_is_unauthorized_problem()
     {
-        await ProblemAssert.Is(await _factory.CreateClient().GetAsync(Url), HttpStatusCode.Unauthorized, "unauthorized");
+        await ProblemAssert.Is(
+            await _factory.CreateClient().GetAsync(Url),
+            HttpStatusCode.Unauthorized,
+            "unauthorized"
+        );
     }
 }

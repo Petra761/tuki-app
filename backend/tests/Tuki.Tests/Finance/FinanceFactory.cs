@@ -31,8 +31,7 @@ public sealed class FinanceFactory(PostgresFixture postgres) : WebApplicationFac
     public HttpClient CreateClientFor(Guid tenantId)
     {
         var client = CreateClient();
-        client.DefaultRequestHeaders.Authorization =
-            new("Bearer", TestTokens.Create(Jwt, Guid.NewGuid(), tenantId));
+        client.DefaultRequestHeaders.Authorization = new("Bearer", TestTokens.Create(Jwt, Guid.NewGuid(), tenantId));
         return client;
     }
 

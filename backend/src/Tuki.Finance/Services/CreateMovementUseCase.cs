@@ -7,10 +7,17 @@ namespace Tuki.Finance.Application;
 /// calcula con sus movimientos, así que cambia solo (TK-79).
 /// </summary>
 public sealed class CreateMovementUseCase(
-    ITenantContext session, MovementRules rules, IMovementRepository movements, TimeProvider time)
+    ITenantContext session,
+    MovementRules rules,
+    IMovementRepository movements,
+    TimeProvider time
+)
 {
     public async Task<SaveMovementResult> ExecuteAsync(
-        MovementType type, MovementData data, CancellationToken cancellationToken)
+        MovementType type,
+        MovementData data,
+        CancellationToken cancellationToken
+    )
     {
         var check = await rules.CheckAsync(type, data, cancellationToken);
         if (check.Errors.Count > 0)

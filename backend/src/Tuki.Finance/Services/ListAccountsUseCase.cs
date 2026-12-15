@@ -2,7 +2,10 @@ namespace Tuki.Finance.Application;
 
 /// <summary>Ver mis cuentas activas con su saldo (TK-68).</summary>
 public sealed class ListAccountsUseCase(
-    ITenantSeeder seeder, IAccountRepository accounts, IMovementRepository movements)
+    ITenantSeeder seeder,
+    IAccountRepository accounts,
+    IMovementRepository movements
+)
 {
     public async Task<IReadOnlyList<AccountDetails>> ExecuteAsync(CancellationToken cancellationToken)
     {

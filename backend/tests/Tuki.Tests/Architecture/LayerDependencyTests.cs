@@ -19,22 +19,23 @@ public sealed class LayerDependencyTests
     [MemberData(nameof(Services))]
     public void Domain_depends_on_no_other_layer_nor_framework(string service)
     {
-        AssertLayerDoesNotDependOn(service, "Domain",
+        AssertLayerDoesNotDependOn(
+            service,
+            "Domain",
             $"Tuki.{service}.Application",
             $"Tuki.{service}.Infrastructure",
             $"Tuki.{service}.Api",
             "Tuki.ServiceDefaults",
             "Microsoft.AspNetCore",
-            "Microsoft.EntityFrameworkCore");
+            "Microsoft.EntityFrameworkCore"
+        );
     }
 
     [Theory]
     [MemberData(nameof(Services))]
     public void Application_does_not_depend_on_infrastructure_nor_api(string service)
     {
-        AssertLayerDoesNotDependOn(service, "Application",
-            $"Tuki.{service}.Infrastructure",
-            $"Tuki.{service}.Api");
+        AssertLayerDoesNotDependOn(service, "Application", $"Tuki.{service}.Infrastructure", $"Tuki.{service}.Api");
     }
 
     [Theory]
@@ -55,16 +56,23 @@ public sealed class LayerDependencyTests
     {
         var layerNamespaces = Layers.Select(layer => $"Tuki.{service}.{layer}").ToList();
 
-        var outsiders = Assembly.Load($"Tuki.{service}").GetTypes()
+        var outsiders = Assembly
+            .Load($"Tuki.{service}")
+            .GetTypes()
             .Where(type => !IsGenerated(type))
-            .Where(type => !layerNamespaces.Any(layer =>
-                type.Namespace == layer || type.Namespace?.StartsWith(layer + ".", StringComparison.Ordinal) == true))
+            .Where(type =>
+                !layerNamespaces.Any(layer =>
+                    type.Namespace == layer || type.Namespace?.StartsWith(layer + ".", StringComparison.Ordinal) == true
+                )
+            )
             .Select(type => type.FullName)
             .ToList();
 
-        Assert.True(outsiders.Count == 0,
+        Assert.True(
+            outsiders.Count == 0,
             $"Estos tipos de {service} no están en ninguna capa: {string.Join(", ", outsiders)}. "
-            + $"Usa uno de estos espacios de nombres: {string.Join(", ", layerNamespaces)}.");
+                + $"Usa uno de estos espacios de nombres: {string.Join(", ", layerNamespaces)}."
+        );
     }
 
     /// <summary>
@@ -80,15 +88,19 @@ public sealed class LayerDependencyTests
 
     private static void AssertLayerDoesNotDependOn(string service, string layer, params string[] forbidden)
     {
-        var result = Types.InAssembly(Assembly.Load($"Tuki.{service}"))
-            .That().ResideInNamespace($"Tuki.{service}.{layer}")
-            .ShouldNot().HaveDependencyOnAny(forbidden)
+        var result = Types
+            .InAssembly(Assembly.Load($"Tuki.{service}"))
+            .That()
+            .ResideInNamespace($"Tuki.{service}.{layer}")
+            .ShouldNot()
+            .HaveDependencyOnAny(forbidden)
             .GetResult();
 
         var offenders = result.FailingTypeNames ?? [];
-        Assert.True(result.IsSuccessful,
+        Assert.True(
+            result.IsSuccessful,
             $"{layer} de {service} no puede depender de {string.Join(", ", forbidden)}. "
-            + $"Tipos que lo hacen: {string.Join(", ", offenders)}.");
+                + $"Tipos que lo hacen: {string.Join(", ", offenders)}."
+        );
     }
-
 }

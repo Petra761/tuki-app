@@ -27,7 +27,15 @@ public sealed class TotalBalanceApiTests(PostgresFixture postgres) : IAsyncLifet
     private async Task<Guid> Create(string name, string kind, long initialBalanceCents, bool includeInTotal = true)
     {
         var response = await _client.PostAsJsonAsync(
-            Accounts, new { name, kind, initialBalanceCents, includeInTotal });
+            Accounts,
+            new
+            {
+                name,
+                kind,
+                initialBalanceCents,
+                includeInTotal,
+            }
+        );
         Assert.Equal(HttpStatusCode.Created, response.StatusCode);
         var account = await response.Content.ReadFromJsonAsync<JsonElement>();
         Assert.Equal(includeInTotal, account.GetProperty("includeInTotal").GetBoolean());
@@ -61,8 +69,9 @@ public sealed class TotalBalanceApiTests(PostgresFixture postgres) : IAsyncLifet
 
         Assert.Equal(100_000, await Total(_client));
         var list = await _client.GetFromJsonAsync<JsonElement>(Accounts);
-        var listed = Assert.Single(
-            list.GetProperty("items").EnumerateArray(), a => a.GetProperty("id").GetGuid() == juan);
+        var listed = Assert.Single(list.GetProperty("items").EnumerateArray(), a =>
+            a.GetProperty("id").GetGuid() == juan
+        );
         Assert.Equal(5_000, listed.GetProperty("balanceCents").GetInt64());
     }
 
@@ -73,7 +82,15 @@ public sealed class TotalBalanceApiTests(PostgresFixture postgres) : IAsyncLifet
 
         foreach (var (includeInTotal, expected) in new[] { (false, 0L), (true, 5_000L) })
         {
-            await _client.PutAsJsonAsync($"{Accounts}/{id}", new { name = "Juan", kind = "person", includeInTotal });
+            await _client.PutAsJsonAsync(
+                $"{Accounts}/{id}",
+                new
+                {
+                    name = "Juan",
+                    kind = "person",
+                    includeInTotal,
+                }
+            );
             Assert.Equal(expected, await Total(_client));
         }
     }
@@ -100,6 +117,9 @@ public sealed class TotalBalanceApiTests(PostgresFixture postgres) : IAsyncLifet
     public async Task Without_token_is_unauthorized_problem()
     {
         await ProblemAssert.Is(
-            await _factory.CreateClient().GetAsync(Balance), HttpStatusCode.Unauthorized, "unauthorized");
+            await _factory.CreateClient().GetAsync(Balance),
+            HttpStatusCode.Unauthorized,
+            "unauthorized"
+        );
     }
 }

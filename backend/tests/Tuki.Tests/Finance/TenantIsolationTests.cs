@@ -40,8 +40,24 @@ public sealed class TenantIsolationTests(PostgresFixture postgres) : IAsyncLifet
     [Fact]
     public async Task Each_tenant_lists_only_its_own_accounts()
     {
-        await _clientA.PostAsJsonAsync(Url, new { name = "Solo de A", kind = "cash", initialBalanceCents = 100 });
-        await _clientB.PostAsJsonAsync(Url, new { name = "Solo de B", kind = "cash", initialBalanceCents = 200 });
+        await _clientA.PostAsJsonAsync(
+            Url,
+            new
+            {
+                name = "Solo de A",
+                kind = "cash",
+                initialBalanceCents = 100,
+            }
+        );
+        await _clientB.PostAsJsonAsync(
+            Url,
+            new
+            {
+                name = "Solo de B",
+                kind = "cash",
+                initialBalanceCents = 200,
+            }
+        );
 
         var accountsOfA = await Names(_clientA);
         var accountsOfB = await Names(_clientB);
@@ -55,7 +71,12 @@ public sealed class TenantIsolationTests(PostgresFixture postgres) : IAsyncLifet
     [Fact]
     public async Task Two_tenants_can_use_the_same_name()
     {
-        var account = new { name = "Ahorros", kind = "cash", initialBalanceCents = 0 };
+        var account = new
+        {
+            name = "Ahorros",
+            kind = "cash",
+            initialBalanceCents = 0,
+        };
 
         Assert.Equal(HttpStatusCode.Created, (await _clientA.PostAsJsonAsync(Url, account)).StatusCode);
         Assert.Equal(HttpStatusCode.Created, (await _clientB.PostAsJsonAsync(Url, account)).StatusCode);
@@ -66,14 +87,16 @@ public sealed class TenantIsolationTests(PostgresFixture postgres) : IAsyncLifet
     {
         var request = new HttpRequestMessage(HttpMethod.Post, $"{Url}?tenantId={_tenantB}")
         {
-            Content = JsonContent.Create(new
-            {
-                name = "Intrusa",
-                kind = "cash",
-                initialBalanceCents = 0,
-                tenantId = _tenantB,
-                tenant_id = _tenantB,
-            }),
+            Content = JsonContent.Create(
+                new
+                {
+                    name = "Intrusa",
+                    kind = "cash",
+                    initialBalanceCents = 0,
+                    tenantId = _tenantB,
+                    tenant_id = _tenantB,
+                }
+            ),
         };
         request.Headers.Add("X-Tenant-Id", _tenantB.ToString());
 
@@ -87,13 +110,33 @@ public sealed class TenantIsolationTests(PostgresFixture postgres) : IAsyncLifet
     public async Task An_account_of_another_tenant_is_not_found_and_does_not_change()
     {
         var created = await _clientB.PostAsJsonAsync(
-            Url, new { name = "Solo de B", kind = "cash", initialBalanceCents = 200 });
+            Url,
+            new
+            {
+                name = "Solo de B",
+                kind = "cash",
+                initialBalanceCents = 200,
+            }
+        );
         var id = (await created.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("id").GetGuid();
-        var changes = new { name = "Cambiada por A", kind = "card", includeInTotal = true };
+        var changes = new
+        {
+            name = "Cambiada por A",
+            kind = "card",
+            includeInTotal = true,
+        };
 
         await ProblemAssert.Is(await _clientA.GetAsync($"{Url}/{id}"), HttpStatusCode.NotFound, "not_found");
-        await ProblemAssert.Is(await _clientA.PutAsJsonAsync($"{Url}/{id}", changes), HttpStatusCode.NotFound, "not_found");
-        await ProblemAssert.Is(await _clientA.PostAsync($"{Url}/{id}/archive", null), HttpStatusCode.NotFound, "not_found");
+        await ProblemAssert.Is(
+            await _clientA.PutAsJsonAsync($"{Url}/{id}", changes),
+            HttpStatusCode.NotFound,
+            "not_found"
+        );
+        await ProblemAssert.Is(
+            await _clientA.PostAsync($"{Url}/{id}/archive", null),
+            HttpStatusCode.NotFound,
+            "not_found"
+        );
 
         Assert.Contains("Solo de B", await Names(_clientB));
     }
@@ -102,12 +145,22 @@ public sealed class TenantIsolationTests(PostgresFixture postgres) : IAsyncLifet
     public async Task A_category_of_another_tenant_is_not_visible_nor_can_be_changed()
     {
         const string url = "/api/v1/categories";
-        var created = await _clientB.PostAsJsonAsync(url, new { name = "Solo de B", type = "expense", icon = "paw" });
+        var created = await _clientB.PostAsJsonAsync(
+            url,
+            new
+            {
+                name = "Solo de B",
+                type = "expense",
+                icon = "paw",
+            }
+        );
         var id = (await created.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("id").GetGuid();
 
         await ProblemAssert.Is(
             await _clientA.PutAsJsonAsync($"{url}/{id}", new { name = "Cambiada por A", icon = "paw" }),
-            HttpStatusCode.NotFound, "not_found");
+            HttpStatusCode.NotFound,
+            "not_found"
+        );
         await ProblemAssert.Is(await _clientA.DeleteAsync($"{url}/{id}"), HttpStatusCode.NotFound, "not_found");
 
         Assert.DoesNotContain("Solo de B", await _clientA.GetStringAsync(url));
@@ -119,9 +172,26 @@ public sealed class TenantIsolationTests(PostgresFixture postgres) : IAsyncLifet
     {
         const string url = "/api/v1/movements";
         var date = DateOnly.FromDateTime(DateTime.UtcNow.AddHours(-4));
-        var account = await CreatedId(_clientB, Url, new { name = "Solo de B", kind = "cash", initialBalanceCents = 0 });
+        var account = await CreatedId(
+            _clientB,
+            Url,
+            new
+            {
+                name = "Solo de B",
+                kind = "cash",
+                initialBalanceCents = 0,
+            }
+        );
         var category = await CreatedId(
-            _clientB, "/api/v1/categories", new { name = "Solo de B", type = "expense", icon = "paw" });
+            _clientB,
+            "/api/v1/categories",
+            new
+            {
+                name = "Solo de B",
+                type = "expense",
+                icon = "paw",
+            }
+        );
         var movement = new
         {
             type = "expense",
@@ -134,21 +204,51 @@ public sealed class TenantIsolationTests(PostgresFixture postgres) : IAsyncLifet
         var id = await CreatedId(_clientB, url, movement);
 
         var problem = await ProblemAssert.Is(
-            await _clientA.PostAsJsonAsync(url, movement), HttpStatusCode.BadRequest, "validation_error");
+            await _clientA.PostAsJsonAsync(url, movement),
+            HttpStatusCode.BadRequest,
+            "validation_error"
+        );
         Assert.Equal(
             ["accountId", "categoryId"],
-            problem.GetProperty("errors").EnumerateObject().Select(e => e.Name).Order());
+            problem.GetProperty("errors").EnumerateObject().Select(e => e.Name).Order()
+        );
 
         await ProblemAssert.Is(await _clientA.GetAsync($"{url}/{id}"), HttpStatusCode.NotFound, "not_found");
         await ProblemAssert.Is(await _clientA.DeleteAsync($"{url}/{id}"), HttpStatusCode.NotFound, "not_found");
         var accountOfA = await CreatedId(
-            _clientA, Url, new { name = "Solo de A", kind = "cash", initialBalanceCents = 0 });
+            _clientA,
+            Url,
+            new
+            {
+                name = "Solo de A",
+                kind = "cash",
+                initialBalanceCents = 0,
+            }
+        );
         var categoryOfA = await CreatedId(
-            _clientA, "/api/v1/categories", new { name = "Solo de A", type = "expense", icon = "paw" });
+            _clientA,
+            "/api/v1/categories",
+            new
+            {
+                name = "Solo de A",
+                type = "expense",
+                icon = "paw",
+            }
+        );
         await ProblemAssert.Is(
             await _clientA.PutAsJsonAsync(
-                $"{url}/{id}", new { amountCents = 1, date, accountId = accountOfA, categoryId = categoryOfA }),
-            HttpStatusCode.NotFound, "not_found");
+                $"{url}/{id}",
+                new
+                {
+                    amountCents = 1,
+                    date,
+                    accountId = accountOfA,
+                    categoryId = categoryOfA,
+                }
+            ),
+            HttpStatusCode.NotFound,
+            "not_found"
+        );
 
         Assert.DoesNotContain("Nota de B", await _clientA.GetStringAsync(url));
         Assert.DoesNotContain("Nota de B", await _clientA.GetStringAsync($"{url}?accountId={account}"));

@@ -4,11 +4,19 @@ namespace Tuki.Finance.Application;
 
 /// <summary>Crear una categoría en el tenant de la sesión (TK-73).</summary>
 public sealed class CreateCategoryUseCase(
-    ITenantContext session, ITenantSeeder seeder, ICategoryRepository categories, TimeProvider time)
+    ITenantContext session,
+    ITenantSeeder seeder,
+    ICategoryRepository categories,
+    TimeProvider time
+)
 {
     /// <returns>La categoría creada, o nulo si ya hay otra del mismo tipo con ese nombre.</returns>
     public async Task<CategoryDetails?> ExecuteAsync(
-        string name, MovementType type, string icon, CancellationToken cancellationToken)
+        string name,
+        MovementType type,
+        string icon,
+        CancellationToken cancellationToken
+    )
     {
         // Antes que nada las semilla: si no, esta categoría podría quitarle el nombre a una de ellas.
         await seeder.EnsureSeededAsync(cancellationToken);

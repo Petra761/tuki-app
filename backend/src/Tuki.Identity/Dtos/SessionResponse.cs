@@ -12,6 +12,5 @@ public sealed record SessionResponse(string AccessToken, int ExpiresIn, UserResp
 /// <summary>Esquema User del contrato.</summary>
 public sealed record UserResponse(Guid Id, string Email, string? Name, string Plan)
 {
-    public static UserResponse From(UserProfile profile) =>
-        new(profile.Id, profile.Email, profile.Name, profile.Plan);
+    public static UserResponse From(UserProfile profile) => new(profile.Id, profile.Email, profile.Name, profile.Plan);
 }

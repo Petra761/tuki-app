@@ -17,21 +17,23 @@ public static class AccountKindCodes
     public const string DigitalWallet = "digital_wallet";
     public const string Person = "person";
 
-    public static string ToCode(this AccountKind kind) => kind switch
-    {
-        AccountKind.Cash => Cash,
-        AccountKind.Card => Card,
-        AccountKind.DigitalWallet => DigitalWallet,
-        AccountKind.Person => Person,
-        _ => throw new ArgumentOutOfRangeException(nameof(kind), kind, "Tipo de cuenta sin código."),
-    };
+    public static string ToCode(this AccountKind kind) =>
+        kind switch
+        {
+            AccountKind.Cash => Cash,
+            AccountKind.Card => Card,
+            AccountKind.DigitalWallet => DigitalWallet,
+            AccountKind.Person => Person,
+            _ => throw new ArgumentOutOfRangeException(nameof(kind), kind, "Tipo de cuenta sin código."),
+        };
 
-    public static AccountKind FromCode(string code) => code switch
-    {
-        Cash => AccountKind.Cash,
-        Card => AccountKind.Card,
-        DigitalWallet => AccountKind.DigitalWallet,
-        Person => AccountKind.Person,
-        _ => throw new ArgumentOutOfRangeException(nameof(code), code, "Código de tipo de cuenta desconocido."),
-    };
+    public static AccountKind FromCode(string code) =>
+        code switch
+        {
+            Cash => AccountKind.Cash,
+            Card => AccountKind.Card,
+            DigitalWallet => AccountKind.DigitalWallet,
+            Person => AccountKind.Person,
+            _ => throw new ArgumentOutOfRangeException(nameof(code), code, "Código de tipo de cuenta desconocido."),
+        };
 }

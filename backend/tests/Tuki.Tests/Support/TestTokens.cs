@@ -13,31 +13,35 @@ public static class TestTokens
     public static string Create(JwtOptions jwt, Guid userId, Guid tenantId, TimeSpan? lifetime = null)
     {
         var now = DateTime.UtcNow;
-        return new JsonWebTokenHandler().CreateToken(new SecurityTokenDescriptor
-        {
-            Issuer = jwt.Issuer,
-            Audience = jwt.Audience,
-            Claims = new Dictionary<string, object>
+        return new JsonWebTokenHandler().CreateToken(
+            new SecurityTokenDescriptor
             {
-                [TukiClaims.Subject] = userId.ToString(),
-                [TukiClaims.TenantId] = tenantId.ToString(),
-                [TukiClaims.Email] = "prueba@tuki.test",
-            },
-            IssuedAt = now.AddHours(-2),
-            NotBefore = now.AddHours(-2),
-            Expires = now + (lifetime ?? TimeSpan.FromHours(1)),
-            SigningCredentials = new SigningCredentials(jwt.CreateSigningKey(), SecurityAlgorithms.HmacSha256),
-        });
+                Issuer = jwt.Issuer,
+                Audience = jwt.Audience,
+                Claims = new Dictionary<string, object>
+                {
+                    [TukiClaims.Subject] = userId.ToString(),
+                    [TukiClaims.TenantId] = tenantId.ToString(),
+                    [TukiClaims.Email] = "prueba@tuki.test",
+                },
+                IssuedAt = now.AddHours(-2),
+                NotBefore = now.AddHours(-2),
+                Expires = now + (lifetime ?? TimeSpan.FromHours(1)),
+                SigningCredentials = new SigningCredentials(jwt.CreateSigningKey(), SecurityAlgorithms.HmacSha256),
+            }
+        );
     }
 
     /// <summary>Un token con la forma correcta pero firmado con otra clave.</summary>
-    public static string WithWrongKey(JwtOptions jwt) => Create(
-        new JwtOptions
-        {
-            Issuer = jwt.Issuer,
-            Audience = jwt.Audience,
-            SigningKey = "otra-clave-que-nadie-conoce-0123456789abcdef",
-        },
-        Guid.NewGuid(),
-        Guid.NewGuid());
+    public static string WithWrongKey(JwtOptions jwt) =>
+        Create(
+            new JwtOptions
+            {
+                Issuer = jwt.Issuer,
+                Audience = jwt.Audience,
+                SigningKey = "otra-clave-que-nadie-conoce-0123456789abcdef",
+            },
+            Guid.NewGuid(),
+            Guid.NewGuid()
+        );
 }

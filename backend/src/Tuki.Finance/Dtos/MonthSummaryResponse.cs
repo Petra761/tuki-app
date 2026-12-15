@@ -12,16 +12,19 @@ public sealed record MonthSummaryResponse(
     long NetCents,
     long PreviousIncomeCents,
     long PreviousExpenseCents,
-    IReadOnlyList<CategoryTotalResponse> ByCategory)
+    IReadOnlyList<CategoryTotalResponse> ByCategory
+)
 {
-    public static MonthSummaryResponse From(MonthSummary summary) => new(
-        summary.FirstDay.ToString("yyyy-MM", CultureInfo.InvariantCulture),
-        summary.IncomeCents,
-        summary.ExpenseCents,
-        summary.NetCents,
-        summary.PreviousIncomeCents,
-        summary.PreviousExpenseCents,
-        summary.ByCategory.Select(CategoryTotalResponse.From).ToList());
+    public static MonthSummaryResponse From(MonthSummary summary) =>
+        new(
+            summary.FirstDay.ToString("yyyy-MM", CultureInfo.InvariantCulture),
+            summary.IncomeCents,
+            summary.ExpenseCents,
+            summary.NetCents,
+            summary.PreviousIncomeCents,
+            summary.PreviousExpenseCents,
+            summary.ByCategory.Select(CategoryTotalResponse.From).ToList()
+        );
 }
 
 public sealed record CategoryTotalResponse(Guid CategoryId, string Name, string Icon, string Type, long TotalCents)

@@ -12,11 +12,11 @@ public sealed class MovementsController(
     CreateMovementUseCase createMovement,
     GetMovementUseCase getMovement,
     UpdateMovementUseCase updateMovement,
-    DeleteMovementUseCase deleteMovement) : ControllerBase
+    DeleteMovementUseCase deleteMovement
+) : ControllerBase
 {
     [HttpGet]
-    public async Task<IActionResult> List(
-        [FromQuery] ListMovementsRequest request, CancellationToken cancellationToken)
+    public async Task<IActionResult> List([FromQuery] ListMovementsRequest request, CancellationToken cancellationToken)
     {
         var movements = await listMovements.ExecuteAsync(request.ToFilter(), cancellationToken);
         return Ok(new MovementListResponse(movements.Select(MovementResponse.From).ToList()));
@@ -26,7 +26,10 @@ public sealed class MovementsController(
     public async Task<IActionResult> Create(CreateMovementRequest request, CancellationToken cancellationToken)
     {
         var result = await createMovement.ExecuteAsync(
-            MovementTypeCodes.FromCode(request.Type), request.ToData(), cancellationToken);
+            MovementTypeCodes.FromCode(request.Type),
+            request.ToData(),
+            cancellationToken
+        );
 
         return result.Movement is null
             ? InvalidMovement(result.Errors)
@@ -42,7 +45,10 @@ public sealed class MovementsController(
 
     [HttpPut("{movementId:guid}")]
     public async Task<IActionResult> Update(
-        Guid movementId, UpdateMovementRequest request, CancellationToken cancellationToken)
+        Guid movementId,
+        UpdateMovementRequest request,
+        CancellationToken cancellationToken
+    )
     {
         var result = await updateMovement.ExecuteAsync(movementId, request.ToData(), cancellationToken);
         if (result is null)
@@ -50,9 +56,7 @@ public sealed class MovementsController(
             return MovementNotFound();
         }
 
-        return result.Movement is null
-            ? InvalidMovement(result.Errors)
-            : Ok(MovementResponse.From(result.Movement));
+        return result.Movement is null ? InvalidMovement(result.Errors) : Ok(MovementResponse.From(result.Movement));
     }
 
     [HttpDelete("{movementId:guid}")]

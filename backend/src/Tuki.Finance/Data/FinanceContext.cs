@@ -28,12 +28,14 @@ public sealed class FinanceContext(DbContextOptions<FinanceContext> options, ITe
         {
             account.Property(a => a.Name).HasMaxLength(Account.NameMaxLength);
             account.Property(a => a.NormalizedName).HasMaxLength(Account.NameMaxLength);
-            account.Property(a => a.Kind)
+            account
+                .Property(a => a.Kind)
                 .HasConversion(kind => kind.ToCode(), code => AccountKindCodes.FromCode(code))
                 .HasMaxLength(20);
 
             // Dos cuentas activas no repiten nombre; una archivada deja el suyo libre.
-            account.HasIndex(a => new { a.TenantId, a.NormalizedName })
+            account
+                .HasIndex(a => new { a.TenantId, a.NormalizedName })
                 .IsUnique()
                 .HasFilter("archived_at IS NULL")
                 .HasDatabaseName(UniqueActiveNameIndex);
@@ -46,12 +48,19 @@ public sealed class FinanceContext(DbContextOptions<FinanceContext> options, ITe
             category.Property(c => c.Name).HasMaxLength(Category.NameMaxLength);
             category.Property(c => c.NormalizedName).HasMaxLength(Category.NameMaxLength);
             category.Property(c => c.Icon).HasMaxLength(Category.IconMaxLength);
-            category.Property(c => c.Type)
+            category
+                .Property(c => c.Type)
                 .HasConversion(type => type.ToCode(), code => MovementTypeCodes.FromCode(code))
                 .HasMaxLength(20);
 
             // "Otros" puede estar en gastos y en ingresos, pero no dos veces en el mismo tipo.
-            category.HasIndex(c => new { c.TenantId, c.Type, c.NormalizedName })
+            category
+                .HasIndex(c => new
+                {
+                    c.TenantId,
+                    c.Type,
+                    c.NormalizedName,
+                })
                 .IsUnique()
                 .HasDatabaseName(UniqueCategoryNameIndex);
 
@@ -61,7 +70,8 @@ public sealed class FinanceContext(DbContextOptions<FinanceContext> options, ITe
         modelBuilder.Entity<Movement>(movement =>
         {
             movement.Property(m => m.Note).HasMaxLength(Movement.NoteMaxLength);
-            movement.Property(m => m.Type)
+            movement
+                .Property(m => m.Type)
                 .HasConversion(type => type.ToCode(), code => MovementTypeCodes.FromCode(code))
                 .HasMaxLength(20);
 
@@ -70,7 +80,12 @@ public sealed class FinanceContext(DbContextOptions<FinanceContext> options, ITe
             movement.HasOne<Category>().WithMany().HasForeignKey(m => m.CategoryId).OnDelete(DeleteBehavior.Restrict);
 
             // Orden de la lista: por día y, dentro del día, por registro.
-            movement.HasIndex(m => new { m.TenantId, m.Date, m.CreatedAt });
+            movement.HasIndex(m => new
+            {
+                m.TenantId,
+                m.Date,
+                m.CreatedAt,
+            });
 
             movement.HasQueryFilter(m => m.TenantId == CurrentTenantId);
         });

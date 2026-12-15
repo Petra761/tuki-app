@@ -13,4 +13,5 @@ public enum UpdateStatus
 
 /// <param name="Status">Cómo terminó.</param>
 /// <param name="Value">Los datos nuevos, solo si se actualizó.</param>
-public sealed record UpdateResult<T>(UpdateStatus Status, T? Value = null) where T : class;
+public sealed record UpdateResult<T>(UpdateStatus Status, T? Value = null)
+    where T : class;

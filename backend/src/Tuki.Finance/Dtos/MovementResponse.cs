@@ -15,20 +15,23 @@ public sealed record MovementResponse(
     Guid CategoryId,
     string CategoryName,
     string CategoryIcon,
-    DateTimeOffset CreatedAt)
+    DateTimeOffset CreatedAt
+)
 {
-    public static MovementResponse From(MovementDetails movement) => new(
-        movement.Id,
-        movement.Type.ToCode(),
-        movement.AmountCents,
-        movement.Date,
-        movement.Note,
-        movement.AccountId,
-        movement.AccountName,
-        movement.CategoryId,
-        movement.CategoryName,
-        movement.CategoryIcon,
-        movement.CreatedAt);
+    public static MovementResponse From(MovementDetails movement) =>
+        new(
+            movement.Id,
+            movement.Type.ToCode(),
+            movement.AmountCents,
+            movement.Date,
+            movement.Note,
+            movement.AccountId,
+            movement.AccountName,
+            movement.CategoryId,
+            movement.CategoryName,
+            movement.CategoryIcon,
+            movement.CreatedAt
+        );
 }
 
 /// <summary>Respuesta de GET /movements.</summary>

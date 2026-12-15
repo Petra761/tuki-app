@@ -24,7 +24,15 @@ public sealed class CategoriesApiTests(PostgresFixture postgres) : IAsyncLifetim
     public async Task DisposeAsync() => await _factory.DisposeAsync();
 
     private Task<HttpResponseMessage> Create(string? name, string? type = "expense", string? icon = "paw") =>
-        _client.PostAsJsonAsync(Url, new { name, type, icon });
+        _client.PostAsJsonAsync(
+            Url,
+            new
+            {
+                name,
+                type,
+                icon,
+            }
+        );
 
     private async Task<Guid> CreateAndGetId(string name, string type = "expense")
     {
@@ -54,7 +62,8 @@ public sealed class CategoriesApiTests(PostgresFixture postgres) : IAsyncLifetim
 
         Assert.Equal(
             ["Casa", "Comida", "Compras", "Ocio", "Otros", "Salud", "Servicios", "Transporte"],
-            Values(expenses, "name"));
+            Values(expenses, "name")
+        );
         Assert.Equal(["Otros", "Recreo", "Regalos", "Sueldo"], Values(incomes, "name"));
         Assert.Equal(["dots", "pig-money", "gift", "cash"], Values(incomes, "icon"));
         Assert.Equal(12, (await List()).Count);
@@ -64,7 +73,8 @@ public sealed class CategoriesApiTests(PostgresFixture postgres) : IAsyncLifetim
     [Fact]
     public async Task Simultaneous_first_requests_to_accounts_and_categories_seed_once()
     {
-        var requests = Enumerable.Range(0, 8)
+        var requests = Enumerable
+            .Range(0, 8)
             .Select(i => _client.GetFromJsonAsync<JsonElement>(i % 2 == 0 ? Url : "/api/v1/accounts"));
 
         var counts = (await Task.WhenAll(requests)).Select(body => body.GetProperty("items").GetArrayLength());
@@ -75,7 +85,11 @@ public sealed class CategoriesApiTests(PostgresFixture postgres) : IAsyncLifetim
     [Fact]
     public async Task List_with_an_unknown_type_is_validation_problem()
     {
-        await ProblemAssert.Is(await _client.GetAsync(Url + "?type=otro"), HttpStatusCode.BadRequest, "validation_error");
+        await ProblemAssert.Is(
+            await _client.GetAsync(Url + "?type=otro"),
+            HttpStatusCode.BadRequest,
+            "validation_error"
+        );
     }
 
     [Fact]
@@ -102,10 +116,17 @@ public sealed class CategoriesApiTests(PostgresFixture postgres) : IAsyncLifetim
     [InlineData("Mascotas", "expense", null, "icon")]
     [InlineData("Mascotas", "expense", "<script>", "icon")]
     public async Task Invalid_data_is_validation_problem_of_that_field(
-        string? name, string? type, string? icon, string field)
+        string? name,
+        string? type,
+        string? icon,
+        string field
+    )
     {
         var problem = await ProblemAssert.Is(
-            await Create(name, type, icon), HttpStatusCode.BadRequest, "validation_error");
+            await Create(name, type, icon),
+            HttpStatusCode.BadRequest,
+            "validation_error"
+        );
 
         Assert.Equal([field], problem.GetProperty("errors").EnumerateObject().Select(e => e.Name));
     }
@@ -125,7 +146,14 @@ public sealed class CategoriesApiTests(PostgresFixture postgres) : IAsyncLifetim
         var id = await CreateAndGetId("Mascotas");
 
         var response = await _client.PutAsJsonAsync(
-            $"{Url}/{id}", new { name = "Gatos", icon = "cat", type = "income" });
+            $"{Url}/{id}",
+            new
+            {
+                name = "Gatos",
+                icon = "cat",
+                type = "income",
+            }
+        );
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         var updated = await response.Content.ReadFromJsonAsync<JsonElement>();
@@ -165,12 +193,20 @@ public sealed class CategoriesApiTests(PostgresFixture postgres) : IAsyncLifetim
     public async Task Unknown_category_is_not_found_problem()
     {
         await ProblemAssert.Is(await Update(Guid.NewGuid(), "Mascotas"), HttpStatusCode.NotFound, "not_found");
-        await ProblemAssert.Is(await _client.DeleteAsync($"{Url}/{Guid.NewGuid()}"), HttpStatusCode.NotFound, "not_found");
+        await ProblemAssert.Is(
+            await _client.DeleteAsync($"{Url}/{Guid.NewGuid()}"),
+            HttpStatusCode.NotFound,
+            "not_found"
+        );
     }
 
     [Fact]
     public async Task Without_token_is_unauthorized_problem()
     {
-        await ProblemAssert.Is(await _factory.CreateClient().GetAsync(Url), HttpStatusCode.Unauthorized, "unauthorized");
+        await ProblemAssert.Is(
+            await _factory.CreateClient().GetAsync(Url),
+            HttpStatusCode.Unauthorized,
+            "unauthorized"
+        );
     }
 }

@@ -7,8 +7,8 @@ namespace Tuki.Finance.Infrastructure;
 public sealed class CategoryRepository(FinanceContext db) : ICategoryRepository
 {
     public async Task<IReadOnlyList<Category>> ListAsync(MovementType? type, CancellationToken cancellationToken) =>
-        await db.Categories
-            .AsNoTracking()
+        await db
+            .Categories.AsNoTracking()
             .Where(category => type == null || category.Type == type)
             .ToListAsync(cancellationToken);
 

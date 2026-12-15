@@ -12,7 +12,10 @@ public sealed class GetMonthSummaryUseCase(IMovementRepository movements)
     /// <param name="accountId">Solo los de esa cuenta, aunque esté archivada.</param>
     /// <param name="cancellationToken">Para cancelar la consulta.</param>
     public async Task<MonthSummary> ExecuteAsync(
-        DateOnly firstDay, Guid? accountId, CancellationToken cancellationToken)
+        DateOnly firstDay,
+        Guid? accountId,
+        CancellationToken cancellationToken
+    )
     {
         var current = await TotalsOfMonthAsync(firstDay, accountId, cancellationToken);
         var previous = await TotalsOfMonthAsync(firstDay.AddMonths(-1), accountId, cancellationToken);
@@ -27,14 +30,17 @@ public sealed class GetMonthSummaryUseCase(IMovementRepository movements)
                 .OrderBy(category => category.Type)
                 .ThenByDescending(category => category.TotalCents)
                 .ThenBy(category => category.Name, StringComparer.InvariantCultureIgnoreCase)
-                .ToList());
+                .ToList()
+        );
     }
 
     private Task<IReadOnlyList<CategoryTotal>> TotalsOfMonthAsync(
-        DateOnly firstDay, Guid? accountId, CancellationToken cancellationToken)
+        DateOnly firstDay,
+        Guid? accountId,
+        CancellationToken cancellationToken
+    )
     {
-        var lastDay = new DateOnly(
-            firstDay.Year, firstDay.Month, DateTime.DaysInMonth(firstDay.Year, firstDay.Month));
+        var lastDay = new DateOnly(firstDay.Year, firstDay.Month, DateTime.DaysInMonth(firstDay.Year, firstDay.Month));
         return movements.GetTotalsByCategoryAsync(firstDay, lastDay, accountId, cancellationToken);
     }
 
@@ -54,7 +60,8 @@ public sealed record MonthSummary(
     long ExpenseCents,
     long PreviousIncomeCents,
     long PreviousExpenseCents,
-    IReadOnlyList<CategoryTotal> ByCategory)
+    IReadOnlyList<CategoryTotal> ByCategory
+)
 {
     public long NetCents => IncomeCents - ExpenseCents;
 }

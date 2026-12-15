@@ -12,8 +12,8 @@ public sealed class GatewayFactory(
     string identityAddress,
     string financeAddress,
     IReadOnlyDictionary<string, string>? settings = null,
-    string environment = "Development")
-    : WebApplicationFactory<Program>
+    string environment = "Development"
+) : WebApplicationFactory<Program>
 {
     public JwtOptions Jwt => Services.GetRequiredService<IOptions<JwtOptions>>().Value;
 

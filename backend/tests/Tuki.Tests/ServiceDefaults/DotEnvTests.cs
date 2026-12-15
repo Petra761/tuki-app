@@ -7,8 +7,7 @@ public sealed class DotEnvTests
     [Fact]
     public void Reads_keys_and_values_like_environment_variables()
     {
-        var values = DotEnvExtensions.Parse(
-        [
+        var values = DotEnvExtensions.Parse([
             "# comentario",
             "",
             "Jwt__SigningKey=abc",

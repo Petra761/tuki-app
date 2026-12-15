@@ -15,8 +15,11 @@ public sealed class MeController(GetProfileUseCase getProfile) : ControllerBase
 
         // El token es válido pero su usuario ya no existe: la sesión no sirve.
         return profile is null
-            ? this.ProblemWithCode(StatusCodes.Status401Unauthorized, ErrorCodes.Unauthorized,
-                "La sesión no es válida.")
+            ? this.ProblemWithCode(
+                StatusCodes.Status401Unauthorized,
+                ErrorCodes.Unauthorized,
+                "La sesión no es válida."
+            )
             : Ok(UserResponse.From(profile));
     }
 }

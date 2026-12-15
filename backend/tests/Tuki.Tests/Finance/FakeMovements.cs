@@ -37,20 +37,27 @@ internal sealed class FakeMovements : IMovementRepository
 
     public Task<IReadOnlyDictionary<Guid, long>> GetNetCentsByAccountAsync(CancellationToken cancellationToken) =>
         Task.FromResult<IReadOnlyDictionary<Guid, long>>(
-            Items.GroupBy(m => m.AccountId).ToDictionary(group => group.Key, group => group.Sum(NetCents)));
+            Items.GroupBy(m => m.AccountId).ToDictionary(group => group.Key, group => group.Sum(NetCents))
+        );
 
     public Task<int> CountInCategoryAsync(Guid categoryId, CancellationToken cancellationToken) =>
         Task.FromResult(Items.Count(m => m.CategoryId == categoryId));
 
     public Task<IReadOnlyDictionary<Guid, int>> CountByCategorySinceAsync(
-        DateOnly firstDay, CancellationToken cancellationToken) =>
+        DateOnly firstDay,
+        CancellationToken cancellationToken
+    ) =>
         Task.FromResult<IReadOnlyDictionary<Guid, int>>(
-            Items.Where(m => m.Date >= firstDay).GroupBy(m => m.CategoryId).ToDictionary(g => g.Key, g => g.Count()));
+            Items.Where(m => m.Date >= firstDay).GroupBy(m => m.CategoryId).ToDictionary(g => g.Key, g => g.Count())
+        );
 
     /// <summary>Cruza con cuentas y categorías: se prueba con PostgreSQL.</summary>
     public Task<IReadOnlyList<CategoryTotal>> GetTotalsByCategoryAsync(
-        DateOnly firstDay, DateOnly lastDay, Guid? accountId, CancellationToken cancellationToken) =>
-        throw new NotSupportedException();
+        DateOnly firstDay,
+        DateOnly lastDay,
+        Guid? accountId,
+        CancellationToken cancellationToken
+    ) => throw new NotSupportedException();
 
     private static long NetCents(Movement movement) =>
         movement.Type == MovementType.Income ? movement.AmountCents : -movement.AmountCents;
