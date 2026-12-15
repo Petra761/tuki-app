@@ -1,26 +1,56 @@
-# Comprueba cada cambio. Sin filtro de rutas: también corre con cambios solo de
-# documentación, para que la cabeza de cada PR siempre tenga resultado.
-# La app se agrega como otro job cuando exista su tarea verificar (TK-16).
+# Corre solo en los PR, nunca al subir una rama, y revisa solo la parte que cambió.
 name: CI
 
 on:
   pull_request:
-    branches: [develop]
-  push:
     branches: [develop, master]
 
 # Solo lee el código: no publica nada ni usa secretos.
 permissions:
   contents: read
 
-# Un push nuevo a un PR cancela la corrida anterior. En develop y master corren todas.
+# Un push nuevo a un PR cancela la corrida anterior.
 concurrency:
-  group: ci-${{ github.event.pull_request.number || github.sha }}
+  group: ci-${{ github.event.pull_request.number }}
   cancel-in-progress: true
 
 jobs:
+  # Decide qué revisar. Se hace aquí y no con un filtro de rutas del workflow: un job que se
+  # salta cuenta como aprobado, pero un workflow que no arranca deja el PR esperando si el
+  # CI es obligatorio para fusionar.
+  changes:
+    name: Detectar cambios
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      backend: ${{ steps.diff.outputs.backend }}
+    steps:
+      # Las acciones van fijadas por commit: una etiqueta se puede mover a otro código.
+      # El repositorio usa objetos SHA-256, que checkout soporta en esta versión.
+      # GitHub entrega el PR ya unido a su rama destino. Con dos commits de historia,
+      # HEAD^1 es esa rama y la diferencia es justo lo que cambia el PR.
+      - name: Descargar el código
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+
+      # La documentación no cuenta. Si git falla, se revisa todo.
+      - name: Comparar con la rama destino
+        id: diff
+        run: |
+          changed() {
+            if git diff --quiet HEAD^1 HEAD -- "$@" .editorconfig .github/workflows/ci.yml ':!*.md'
+            then echo false; else echo true; fi
+          }
+          {
+            echo "backend=$(changed backend)"
+          } | tee -a "$GITHUB_OUTPUT"
+
   backend:
     name: Backend
+    needs: changes
+    if: needs.changes.outputs.backend == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     defaults:
@@ -30,8 +60,6 @@ jobs:
       DOTNET_NOLOGO: true
       DOTNET_CLI_TELEMETRY_OPTOUT: true
     steps:
-      # Las acciones van fijadas por commit: una etiqueta se puede mover a otro código.
-      # El repositorio usa objetos SHA-256, que checkout soporta en esta versión.
       - name: Descargar el código
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -56,7 +84,7 @@ jobs:
         run: dotnet build Tuki.slnx --no-restore --configuration Release
 
       # Levantan PostgreSQL con Testcontainers: el equipo de GitHub ya trae Docker.
-      # En master no se repiten, porque el código llega probado desde develop.
+      # En un PR a master no se repiten, porque ya pasaron en los PR a develop.
       - name: Correr los tests
-        if: github.ref != 'refs/heads/master'
+        if: github.base_ref != 'master'
         run: dotnet test Tuki.slnx --no-build --configuration Release
