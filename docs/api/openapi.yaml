@@ -1,0 +1,961 @@
+openapi: 3.1.0
+info:
+  title: API de Tuki
+  version: 0.1.0-borrador
+  description: |
+    Borrador del contrato entre la app Android y el backend de Tuki, armado a partir
+    de las historias de Jira (TK-62 a TK-85) y de los wireframes. Es temporal: sirve
+    para avanzar el backend y los repositorios falsos de la app, y se ajusta en TK-26.
+
+    Reglas generales (ver docs/api/contrato-de-api.md):
+    - Todo importe es un entero en centavos (int64) y su campo termina en `Cents`.
+    - El tenant sale siempre del token; nunca viaja en la ruta, la consulta ni una cabecera.
+    - Un recurso de otro tenant responde 404, igual que uno que no existe.
+    - Las fechas de movimientos son días (`YYYY-MM-DD`), sin hora ni zona horaria.
+    - Los errores siguen ProblemDetails (RFC 9457), con un `code` estable para la app.
+servers:
+  - url: http://localhost:8080/api/v1
+    description: Gateway local (con el celular por USB, `adb reverse tcp:8080 tcp:8080`)
+security:
+  - bearerAuth: []
+tags:
+  - name: Sistema
+  - name: Autenticación
+    description: Servicio Identity.
+  - name: Perfil
+    description: Servicio Identity.
+  - name: Cuentas
+    description: Servicio Finance.
+  - name: Categorías
+    description: Servicio Finance.
+  - name: Movimientos
+    description: Servicio Finance.
+  - name: Resumen
+    description: Servicio Finance.
+
+paths:
+  /health:
+    get:
+      tags: [Sistema]
+      summary: Comprobar que el Gateway responde
+      description: Sin sesión. La app lo usa para despertar los servicios de Render Free.
+      operationId: getHealth
+      security: []
+      responses:
+        "200":
+          description: El servicio está activo.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [status]
+                properties:
+                  status:
+                    type: string
+                    const: ok
+
+  /auth/login:
+    post:
+      tags: [Autenticación]
+      summary: Iniciar sesión con correo y contraseña (TK-62)
+      operationId: login
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoginRequest"
+      responses:
+        "200":
+          $ref: "#/components/responses/Session"
+        "400":
+          $ref: "#/components/responses/ValidationError"
+        "401":
+          description: "Correo o contraseña incorrectos. `code`: `invalid_credentials`."
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+
+  /auth/google:
+    post:
+      tags: [Autenticación]
+      summary: Iniciar sesión con Google (TK-63)
+      description: |
+        La app envía el ID token que entrega Google (Credential Manager). El backend lo
+        valida con Google; no confía en datos de la app sin validar. La primera vez crea
+        el usuario y su tenant con las cuentas y categorías semilla.
+      operationId: loginWithGoogle
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [idToken]
+              properties:
+                idToken:
+                  type: string
+      responses:
+        "200":
+          $ref: "#/components/responses/Session"
+        "401":
+          description: "Google no validó el token. `code`: `invalid_google_token`."
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+
+  /auth/register:
+    post:
+      tags: [Autenticación]
+      summary: Registrarse con correo y contraseña (TK-65, sin sprint)
+      description: Crea el usuario y su tenant con los datos semilla, y deja la sesión iniciada.
+      operationId: register
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RegisterRequest"
+      responses:
+        "201":
+          $ref: "#/components/responses/Session"
+        "400":
+          $ref: "#/components/responses/ValidationError"
+        "409":
+          description: "El correo ya está registrado. `code`: `email_taken`."
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+
+  /me:
+    get:
+      tags: [Perfil]
+      summary: Ver el perfil de la persona autenticada (TK-85)
+      operationId: getMe
+      responses:
+        "200":
+          description: Perfil.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+
+  /accounts:
+    get:
+      tags: [Cuentas]
+      summary: Ver mis cuentas activas (TK-68)
+      description: No incluye las archivadas. Cada cuenta trae su saldo actual.
+      operationId: listAccounts
+      responses:
+        "200":
+          description: Cuentas activas, ordenadas por tipo y nombre.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items]
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Account"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+    post:
+      tags: [Cuentas]
+      summary: Crear una cuenta (TK-69)
+      operationId: createAccount
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateAccountRequest"
+      responses:
+        "201":
+          description: Cuenta creada; su saldo actual es el saldo inicial.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Account"
+        "400":
+          $ref: "#/components/responses/ValidationError"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "409":
+          $ref: "#/components/responses/DuplicateName"
+
+  /accounts/{accountId}:
+    parameters:
+      - $ref: "#/components/parameters/AccountId"
+    get:
+      tags: [Cuentas]
+      summary: Ver una cuenta
+      operationId: getAccount
+      responses:
+        "200":
+          description: Cuenta.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Account"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+    put:
+      tags: [Cuentas]
+      summary: Editar el nombre y el tipo de una cuenta (TK-70)
+      description: El saldo inicial no se modifica.
+      operationId: updateAccount
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateAccountRequest"
+      responses:
+        "200":
+          description: Cuenta actualizada.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Account"
+        "400":
+          $ref: "#/components/responses/ValidationError"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/DuplicateName"
+
+  /accounts/{accountId}/archive:
+    parameters:
+      - $ref: "#/components/parameters/AccountId"
+    post:
+      tags: [Cuentas]
+      summary: Archivar una cuenta (TK-71)
+      description: |
+        Deja de aparecer en la lista y en los selectores, y deja de contar en el saldo
+        total. Sus movimientos se conservan. Archivar dos veces no es un error.
+      operationId: archiveAccount
+      responses:
+        "204":
+          description: Cuenta archivada.
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+
+  /categories:
+    get:
+      tags: [Categorías]
+      summary: Ver mis categorías (TK-72)
+      operationId: listCategories
+      parameters:
+        - name: type
+          in: query
+          description: Filtra por tipo. Sin él, vienen las dos.
+          schema:
+            $ref: "#/components/schemas/MovementType"
+      responses:
+        "200":
+          description: Categorías, ordenadas por nombre.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items]
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Category"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+    post:
+      tags: [Categorías]
+      summary: Crear una categoría (TK-73)
+      operationId: createCategory
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateCategoryRequest"
+      responses:
+        "201":
+          description: Categoría creada.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Category"
+        "400":
+          $ref: "#/components/responses/ValidationError"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "409":
+          $ref: "#/components/responses/DuplicateName"
+
+  /categories/{categoryId}:
+    parameters:
+      - $ref: "#/components/parameters/CategoryId"
+    put:
+      tags: [Categorías]
+      summary: Editar una categoría (TK-74)
+      description: El tipo no se puede cambiar.
+      operationId: updateCategory
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateCategoryRequest"
+      responses:
+        "200":
+          description: Categoría actualizada.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Category"
+        "400":
+          $ref: "#/components/responses/ValidationError"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/DuplicateName"
+    delete:
+      tags: [Categorías]
+      summary: Eliminar una categoría sin movimientos (TK-75)
+      operationId: deleteCategory
+      responses:
+        "204":
+          description: Categoría eliminada.
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          description: |
+            La categoría tiene movimientos y no se elimina. `code`: `category_in_use`,
+            con `movementCount` para que la app diga cuántos tiene.
+          content:
+            application/problem+json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/Problem"
+                  - type: object
+                    required: [movementCount]
+                    properties:
+                      movementCount:
+                        type: integer
+                        minimum: 1
+
+  /movements:
+    get:
+      tags: [Movimientos]
+      summary: Ver mis movimientos (TK-78 y TK-83)
+      description: |
+        Un rango de días sirve para un día (TK-78), un mes (wireframe de Movimientos)
+        o los últimos movimientos del inicio (TK-83, con `limit` y sin rango). Orden:
+        fecha descendente y, dentro del día, registro más reciente primero. No incluye
+        movimientos de cuentas archivadas, salvo que se pida esa cuenta con `accountId`.
+      operationId: listMovements
+      parameters:
+        - name: from
+          in: query
+          description: Primer día incluido.
+          schema:
+            type: string
+            format: date
+        - name: to
+          in: query
+          description: Último día incluido.
+          schema:
+            type: string
+            format: date
+        - name: accountId
+          in: query
+          description: Solo los de esta cuenta (filtro por cuenta del wireframe).
+          schema:
+            type: string
+            format: uuid
+        - name: type
+          in: query
+          schema:
+            $ref: "#/components/schemas/MovementType"
+        - name: limit
+          in: query
+          description: Máximo de movimientos. Para el inicio, 5.
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 500
+            default: 500
+      responses:
+        "200":
+          description: Movimientos.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items]
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Movement"
+        "400":
+          $ref: "#/components/responses/ValidationError"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+    post:
+      tags: [Movimientos]
+      summary: Registrar un gasto o un ingreso (TK-76, TK-77 y TK-79)
+      description: El saldo de la cuenta se actualiza en la misma operación.
+      operationId: createMovement
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateMovementRequest"
+      responses:
+        "201":
+          description: Movimiento registrado.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Movement"
+        "400":
+          $ref: "#/components/responses/ValidationError"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+
+  /movements/{movementId}:
+    parameters:
+      - $ref: "#/components/parameters/MovementId"
+    get:
+      tags: [Movimientos]
+      summary: Ver un movimiento (detalle del wireframe)
+      operationId: getMovement
+      responses:
+        "200":
+          description: Movimiento.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Movement"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+    put:
+      tags: [Movimientos]
+      summary: Editar un movimiento (TK-80)
+      description: |
+        El tipo no se puede cambiar. Si cambia el monto o la cuenta, se recalculan los
+        saldos de la cuenta original y de la nueva.
+      operationId: updateMovement
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateMovementRequest"
+      responses:
+        "200":
+          description: Movimiento actualizado.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Movement"
+        "400":
+          $ref: "#/components/responses/ValidationError"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+    delete:
+      tags: [Movimientos]
+      summary: Eliminar un movimiento (TK-81)
+      description: El saldo de su cuenta vuelve al valor que tendría sin él.
+      operationId: deleteMovement
+      responses:
+        "204":
+          description: Movimiento eliminado.
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+
+  /summary/balance:
+    get:
+      tags: [Resumen]
+      summary: Ver el saldo total (TK-82)
+      description: Suma de los saldos de las cuentas activas, incluidas las negativas.
+      operationId: getTotalBalance
+      responses:
+        "200":
+          description: Saldo total.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [totalBalanceCents]
+                properties:
+                  totalBalanceCents:
+                    $ref: "#/components/schemas/Cents"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+
+  /summary/month:
+    get:
+      tags: [Resumen]
+      summary: Ver el resumen de un mes (TK-84, pastel del inicio y resumen de Movimientos)
+      description: |
+        Totales del mes calendario, con los montos tal como se registraron (con signo).
+        `byCategory` alimenta el pastel del inicio. Los totales del mes anterior sirven
+        para la comparación del wireframe de Movimientos ("Gastos −8 % vs nov").
+      operationId: getMonthSummary
+      parameters:
+        - name: month
+          in: query
+          required: true
+          description: Mes en formato `YYYY-MM`.
+          schema:
+            type: string
+            pattern: "^[0-9]{4}-(0[1-9]|1[0-2])$"
+            examples: ["2026-12"]
+        - name: accountId
+          in: query
+          description: Solo los de esta cuenta (filtro por cuenta de Movimientos).
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Resumen del mes.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MonthSummary"
+        "400":
+          $ref: "#/components/responses/ValidationError"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: |
+        JWT emitido por Identity. Claims: `sub` (usuario), `tenant_id`, `email` y `name`.
+        Cada servicio lo valida por sí mismo.
+
+  parameters:
+    AccountId:
+      name: accountId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    CategoryId:
+      name: categoryId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    MovementId:
+      name: movementId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+
+  responses:
+    Session:
+      description: Sesión iniciada.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Session"
+    ValidationError:
+      description: "Datos inválidos. `code`: `validation_error`, con `errors` por campo."
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/ValidationProblem"
+    Unauthorized:
+      description: "Falta el token, no es válido o venció. `code`: `unauthorized`."
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/Problem"
+    NotFound:
+      description: "No existe o es de otro tenant. `code`: `not_found`."
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/Problem"
+    DuplicateName:
+      description: "Ya hay otra con ese nombre. `code`: `duplicate_name`."
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/Problem"
+
+  schemas:
+    Cents:
+      type: integer
+      format: int64
+      description: Importe en centavos de boliviano. Bs 12,50 es 1250.
+      examples: [1250]
+
+    MovementType:
+      type: string
+      enum: [expense, income]
+      description: "`expense` es gasto e `income` es ingreso."
+
+    AccountKind:
+      type: string
+      enum: [cash, card, digital_wallet, person]
+      description: |
+        Categoría de la cuenta según el wireframe de Cuentas: efectivo, tarjeta,
+        billetera digital o persona. TK-69 todavía propone efectivo, banco y ahorro.
+
+    Problem:
+      type: object
+      description: ProblemDetails (RFC 9457) con un código estable para la app.
+      required: [status, title, code]
+      properties:
+        type:
+          type: string
+        title:
+          type: string
+        status:
+          type: integer
+        detail:
+          type: string
+        code:
+          type: string
+          description: Código estable que la app traduce a un mensaje.
+          examples: [not_found]
+
+    ValidationProblem:
+      allOf:
+        - $ref: "#/components/schemas/Problem"
+        - type: object
+          required: [errors]
+          properties:
+            errors:
+              type: object
+              description: Mensajes por campo, como los arma ASP.NET.
+              additionalProperties:
+                type: array
+                items:
+                  type: string
+              examples:
+                - name: ["El nombre es obligatorio."]
+
+    LoginRequest:
+      type: object
+      required: [email, password]
+      properties:
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+          format: password
+
+    RegisterRequest:
+      type: object
+      required: [name, email, password]
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 50
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+          format: password
+          minLength: 8
+
+    Session:
+      type: object
+      required: [accessToken, expiresIn, user]
+      properties:
+        accessToken:
+          type: string
+          description: JWT para la cabecera `Authorization`.
+        expiresIn:
+          type: integer
+          description: Segundos hasta que vence el token.
+        user:
+          $ref: "#/components/schemas/User"
+
+    User:
+      type: object
+      required: [id, email, plan]
+      properties:
+        id:
+          type: string
+          format: uuid
+        email:
+          type: string
+          format: email
+        name:
+          type: [string, "null"]
+          description: Nombre, si el proveedor de acceso lo da o se registró con él.
+        plan:
+          type: string
+          enum: [free]
+          description: Plan de suscripción. Por ahora solo existe `free`.
+
+    Account:
+      type: object
+      required: [id, name, kind, initialBalanceCents, balanceCents, archived, createdAt]
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+          maxLength: 50
+        kind:
+          $ref: "#/components/schemas/AccountKind"
+        initialBalanceCents:
+          $ref: "#/components/schemas/Cents"
+        balanceCents:
+          allOf:
+            - $ref: "#/components/schemas/Cents"
+          description: Saldo actual. Negativo es deuda; en una persona, positivo es "Te debe".
+        archived:
+          type: boolean
+        createdAt:
+          type: string
+          format: date-time
+
+    CreateAccountRequest:
+      type: object
+      required: [name, kind, initialBalanceCents]
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 50
+          description: Se recorta; no repite el de otra cuenta activa del tenant.
+        kind:
+          $ref: "#/components/schemas/AccountKind"
+        initialBalanceCents:
+          type: integer
+          format: int64
+          minimum: -9999999999
+          maximum: 9999999999
+          description: Puede ser positivo, cero o negativo. Máximo Bs 99.999.999,99.
+
+    UpdateAccountRequest:
+      type: object
+      required: [name, kind]
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 50
+        kind:
+          $ref: "#/components/schemas/AccountKind"
+
+    Category:
+      type: object
+      required: [id, name, type, icon, monthMovementCount]
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+          maxLength: 30
+        type:
+          $ref: "#/components/schemas/MovementType"
+        icon:
+          type: string
+          description: Nombre de un ícono del conjunto de la app (Tabler), como `shopping-cart`.
+        monthMovementCount:
+          type: integer
+          minimum: 0
+          description: Movimientos del mes en curso, para la lista del wireframe de Categorías.
+
+    CreateCategoryRequest:
+      type: object
+      required: [name, type, icon]
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 30
+          description: Se recorta; no repite el de otra categoría del mismo tipo.
+        type:
+          $ref: "#/components/schemas/MovementType"
+        icon:
+          type: string
+
+    UpdateCategoryRequest:
+      type: object
+      required: [name, icon]
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 30
+        icon:
+          type: string
+
+    Movement:
+      type: object
+      required:
+        [id, type, amountCents, date, accountId, accountName, categoryId, categoryName, categoryIcon, createdAt]
+      properties:
+        id:
+          type: string
+          format: uuid
+        type:
+          $ref: "#/components/schemas/MovementType"
+        amountCents:
+          allOf:
+            - $ref: "#/components/schemas/Cents"
+          description: |
+            Monto tal como se registró, con signo. Un gasto resta al saldo y un ingreso
+            suma; un monto negativo invierte el efecto (reembolso o devolución). Nunca 0.
+        date:
+          type: string
+          format: date
+        note:
+          type: [string, "null"]
+          maxLength: 100
+        accountId:
+          type: string
+          format: uuid
+        accountName:
+          type: string
+          description: Copia para mostrar la fila sin otra consulta.
+        categoryId:
+          type: string
+          format: uuid
+        categoryName:
+          type: string
+        categoryIcon:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+
+    CreateMovementRequest:
+      type: object
+      required: [type, amountCents, date, accountId, categoryId]
+      properties:
+        type:
+          $ref: "#/components/schemas/MovementType"
+        amountCents:
+          type: integer
+          format: int64
+          minimum: -9999999999
+          maximum: 9999999999
+          not:
+            const: 0
+        date:
+          type: string
+          format: date
+          description: No puede ser futura (día de Bolivia, UTC−4).
+        note:
+          type: [string, "null"]
+          maxLength: 100
+        accountId:
+          type: string
+          format: uuid
+          description: Cuenta activa del tenant.
+        categoryId:
+          type: string
+          format: uuid
+          description: Categoría del tenant del mismo tipo que el movimiento.
+
+    UpdateMovementRequest:
+      type: object
+      required: [amountCents, date, accountId, categoryId]
+      properties:
+        amountCents:
+          type: integer
+          format: int64
+          minimum: -9999999999
+          maximum: 9999999999
+          not:
+            const: 0
+        date:
+          type: string
+          format: date
+        note:
+          type: [string, "null"]
+          maxLength: 100
+        accountId:
+          type: string
+          format: uuid
+        categoryId:
+          type: string
+          format: uuid
+
+    MonthSummary:
+      type: object
+      required: [month, incomeCents, expenseCents, netCents, previousIncomeCents, previousExpenseCents, byCategory]
+      properties:
+        month:
+          type: string
+          examples: ["2026-12"]
+        incomeCents:
+          $ref: "#/components/schemas/Cents"
+        expenseCents:
+          $ref: "#/components/schemas/Cents"
+        netCents:
+          allOf:
+            - $ref: "#/components/schemas/Cents"
+          description: Ingresos menos gastos.
+        previousIncomeCents:
+          $ref: "#/components/schemas/Cents"
+        previousExpenseCents:
+          $ref: "#/components/schemas/Cents"
+        byCategory:
+          type: array
+          description: Totales por categoría, de mayor a menor dentro de cada tipo.
+          items:
+            type: object
+            required: [categoryId, name, icon, type, totalCents]
+            properties:
+              categoryId:
+                type: string
+                format: uuid
+              name:
+                type: string
+              icon:
+                type: string
+              type:
+                $ref: "#/components/schemas/MovementType"
+              totalCents:
+                $ref: "#/components/schemas/Cents"
