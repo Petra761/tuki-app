@@ -182,6 +182,22 @@ curl "localhost:8080/api/v1/movements?from=2026-12-01&to=2026-12-31&type=expense
 
 Los movimientos de una cuenta archivada solo vienen si se pide esa cuenta con `accountId`.
 
+Con el `id` de un movimiento se puede ver, editar y eliminar:
+
+```bash
+curl localhost:8080/api/v1/movements/<id> -H "Authorization: Bearer <accessToken>"
+```
+
+```bash
+curl -X PUT localhost:8080/api/v1/movements/<id> -H "Authorization: Bearer <accessToken>" -H "Content-Type: application/json" -d '{"amountCents":3000,"date":"2026-12-15","note":"Almuerzo","accountId":"<id de la cuenta>","categoryId":"<id de la categoría>"}'
+```
+
+```bash
+curl -X DELETE localhost:8080/api/v1/movements/<id> -H "Authorization: Bearer <accessToken>"
+```
+
+Editar pide todos los datos con las mismas reglas que al registrar, también que la cuenta esté activa, y nunca cambia el tipo. Eliminar responde `204` sin cuerpo. En los dos casos los saldos quedan al día. Un movimiento que no existe o es de otro tenant responde `404` con `code: not_found`.
+
 ## Configuración
 
 Los secretos van en `backend/.env`, que leen `docker compose` y los servicios .NET en desarrollo. [.env.example](./.env.example) lista todas las variables con valores de ejemplo. Cada valor también se puede pasar como variable de entorno, que gana sobre el `.env`; en .NET se usa `__` en lugar de `:`.
