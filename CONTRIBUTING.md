@@ -68,3 +68,11 @@ Usa las skills de `agentes/skills/` (`iniciar-tarea`, `commit-pequeno`, `prepara
 ## Secretos
 
 El repositorio es público. Nunca subas `.env`, claves ni tokens. Cada persona guarda sus tokens en su equipo.
+
+El CI busca secretos en cada commit del PR. Si encuentra uno de verdad, ya es público aunque borres el commit:
+
+1. Cambia esa clave en el servicio que la usa.
+2. Avisa al Scrum Master.
+3. Quítala del código.
+
+Si es un valor inventado, agrégalo a las excepciones de [.gitleaks.toml](./.gitleaks.toml) con el motivo.

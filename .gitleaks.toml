@@ -1,0 +1,26 @@
+# Qué busca el job «Secretos» del CI. Suma a las reglas de gitleaks lo que usa Tuki y
+# las suyas no detectan.
+[extend]
+useDefault = true
+
+[[rules]]
+id = "archivo-env"
+description = "Archivo .env: solo se sube .env.example, con valores de ejemplo."
+path = '''(^|/)\.env(\.[^/]+)?$'''
+[[rules.allowlists]]
+paths = ['''(^|/)\.env\.example$''']
+
+[[rules]]
+id = "firma-android"
+description = "Almacén con la clave que firma la app."
+path = '''\.(jks|keystore)$'''
+
+[[rules]]
+id = "url-postgres"
+description = "URL de PostgreSQL con contraseña, como la que entrega Render."
+regex = '''postgres(?:ql)?://[^:/\s]+:([^@/\s]+)@'''
+keywords = ["postgres"]
+
+[[allowlists]]
+description = "Clave inventada de los tests: firma un token que los servicios deben rechazar."
+regexes = ['''^otra-clave-que-nadie-conoce-0123456789abcdef$''']

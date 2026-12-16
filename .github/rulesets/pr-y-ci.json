@@ -28,6 +28,7 @@
         "strict_required_status_checks_policy": false,
         "required_status_checks": [
           { "context": "Detectar cambios", "integration_id": 15368 },
+          { "context": "Secretos", "integration_id": 15368 },
           { "context": "Backend", "integration_id": 15368 },
           { "context": "App", "integration_id": 15368 }
         ]
