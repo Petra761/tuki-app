@@ -17,7 +17,7 @@ Autor: Herberth
 | ------ | ------ | ------- |
 | 1 | 10 al 13 de diciembre | Arranque del equipo, esqueletos, autenticación, contrato de API y `DESIGN.md` |
 | 2 | 14 al 17 de diciembre | Módulos de la app contra el backend |
-| 3 | 18 al 21 de diciembre | Pulido, despliegue final y entrega. Funciones nuevas congeladas el 19 |
+| 3 | 18 al 21 de diciembre | Base del APK funcional y desplegada en la nube. Dura solo el fin de semana; las implementaciones que pide la materia llegan después como tickets nuevos |
 
 - Planificación el primer día de cada sprint.
 - Daily asincrónico en WhatsApp: un mensaje al día.

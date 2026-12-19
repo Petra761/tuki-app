@@ -15,6 +15,7 @@ Backlog reestructurado de Tuki para el sprint 3. Agrupa por flujo del producto l
 - [Prioridad alta](#prioridad-alta)
 - [Prioridad media](#prioridad-media)
 - [Prioridad mínima](#prioridad-mínima)
+- [Asignación del sprint 3](#asignación-del-sprint-3)
 - [Tickets que se retiran](#tickets-que-se-retiran)
 - [Equivalencia con los tickets anteriores](#equivalencia-con-los-tickets-anteriores)
 
@@ -286,6 +287,20 @@ Se mantienen en Jira como muestra de lo contemplado para más adelante. No se tr
 | ------ | ------ | ---------------------- |
 | TK-66 | Historia: iniciar sesión con GitHub | El contrato de API no tiene endpoint para GitHub |
 | TK-29 | Tarea: configurar el proveedor OAuth de GitHub | Es lo que necesita TK-66 |
+
+## Asignación del sprint 3
+
+Objetivo: **tener la base del APK funcional y desplegada en la nube.** El sprint dura solo el fin de semana, porque la materia pide más implementaciones para esa fecha y llegarán como tickets nuevos. Todo el equipo colabora; las historias de la app van al equipo de frontend y el despliegue, las pruebas y la documentación a Herberth.
+
+| Persona | Tickets | Puntos |
+| ------- | ------- | ------ |
+| Alejandro Garzon | TK-62 Acceder a la app (alta), TK-85 Ver mi perfil en ajustes (media) | 11 |
+| Jorge Gonzales | TK-68 Gestionar mis cuentas (alta) | 8 |
+| Marcelo Llanos | TK-76 Registrar y ver mis movimientos (alta), TK-80 Corregir movimientos (media) | 13 |
+| Ivar Tarifa | TK-82 Ver el inicio (alta), TK-72 Mis categorías (media) | 13 |
+| Herberth | TK-58 Desplegar el sistema (alta), TK-60 Probar de punta a punta y preparar la demostración (alta), TK-48 README (media), TK-15 Repositorio listo para el equipo (media), TK-86 este backlog; TK-27 y TK-28 siguen en curso | 14 |
+
+Dentro de cada persona se trabaja primero lo de prioridad alta y después lo de prioridad media. Acceder a la app va primero en el equipo porque el resto de las pantallas necesita la sesión iniciada.
 
 ## Tickets que se retiran
 
