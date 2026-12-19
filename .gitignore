@@ -19,6 +19,7 @@ secrets.json
 *.hprof
 build/
 local.properties
+gradle/gradle-daemon-jvm.properties
 *.apk
 *.aab
 captures/
