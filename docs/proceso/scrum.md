@@ -46,9 +46,11 @@ Los puntos estiman la magnitud del ticket (trabajo, complejidad e incertidumbre)
 | 2 | Medio día |
 | 3 | Casi un día |
 | 5 | Un día completo |
+| 8 | Un día y medio a dos días; solo para un flujo completo, con sub-tareas |
 
-- Ningún ticket supera un día de trabajo: **el máximo es 5**.
-- Si un ticket describe más de una cosa o su estimación supera 5, se separa en tickets distintos o se divide en sub-tareas.
+- Ningún ticket supera dos días de trabajo: **el máximo es 8**.
+- Un ticket de más de 5 puntos se divide en sub-tareas, para que el avance se vea día a día.
+- Si un ticket describe más de una cosa independiente o su estimación supera 8, se separa en tickets distintos.
 - Se separa en tickets distintos cuando las partes tienen valor por separado o las hacen personas distintas. Se usan sub-tareas cuando son pasos del mismo trabajo que una sola persona completa en una sola rama.
 - Los puntos se asignan al ticket principal; las sub-tareas no llevan puntos.
 - Un PR de más de unas 400 líneas es señal de que el ticket debía dividirse.
