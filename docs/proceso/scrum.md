@@ -17,7 +17,7 @@ Autor: Herberth
 | ------ | ------ | ------- |
 | 1 | 10 al 13 de diciembre | Arranque del equipo, esqueletos, autenticación, contrato de API y `DESIGN.md` |
 | 2 | 14 al 17 de diciembre | Módulos de la app contra el backend |
-| 3 | 18 al 21 de diciembre | Pulido, despliegue final y entrega. Funciones nuevas congeladas el 19 |
+| 3 | 18 al 21 de diciembre | Base del APK funcional y desplegada en la nube. Dura solo el fin de semana; las implementaciones que pide la materia llegan después como tickets nuevos |
 
 - Planificación el primer día de cada sprint.
 - Daily asincrónico en WhatsApp: un mensaje al día.
@@ -46,9 +46,11 @@ Los puntos estiman la magnitud del ticket (trabajo, complejidad e incertidumbre)
 | 2 | Medio día |
 | 3 | Casi un día |
 | 5 | Un día completo |
+| 8 | Un día y medio a dos días; solo para un flujo completo, con sub-tareas |
 
-- Ningún ticket supera un día de trabajo: **el máximo es 5**.
-- Si un ticket describe más de una cosa o su estimación supera 5, se separa en tickets distintos o se divide en sub-tareas.
+- Ningún ticket supera dos días de trabajo: **el máximo es 8**.
+- Un ticket de más de 5 puntos se divide en sub-tareas, para que el avance se vea día a día.
+- Si un ticket describe más de una cosa independiente o su estimación supera 8, se separa en tickets distintos.
 - Se separa en tickets distintos cuando las partes tienen valor por separado o las hacen personas distintas. Se usan sub-tareas cuando son pasos del mismo trabajo que una sola persona completa en una sola rama.
 - Los puntos se asignan al ticket principal; las sub-tareas no llevan puntos.
 - Un PR de más de unas 400 líneas es señal de que el ticket debía dividirse.

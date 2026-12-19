@@ -54,29 +54,17 @@ Los tres últimos pueden salir en cualquier endpoint, así que `openapi.yaml` no
 
 ## Endpoints por historia
 
+Las historias de la app están en [Backlog del sprint 3](../producto/backlog.md).
+
 | Historia | Endpoint |
 | -------- | -------- |
-| TK-62 Iniciar sesión | `POST /auth/login` |
-| TK-63 Iniciar sesión con Google | `POST /auth/google` |
-| TK-64 Cerrar sesión | Ninguno: la app borra el token |
-| TK-65 Registrarme (sin sprint) | `POST /auth/register` |
-| TK-85 Ver mi perfil | `GET /me` |
-| TK-68 Ver mis cuentas | `GET /accounts` |
-| TK-69 Crear una cuenta | `POST /accounts` |
-| TK-70 Editar una cuenta | `GET /accounts/{id}` y `PUT /accounts/{id}` |
-| TK-71 Archivar una cuenta | `POST /accounts/{id}/archive` |
-| TK-72 Ver mis categorías | `GET /categories` |
-| TK-73 Crear una categoría | `POST /categories` |
-| TK-74 Editar una categoría | `PUT /categories/{id}` |
-| TK-75 Eliminar una categoría | `DELETE /categories/{id}` |
-| TK-76 y TK-77 Registrar gasto o ingreso | `POST /movements` |
-| TK-78 Ver mis movimientos | `GET /movements?from=&to=` |
-| TK-79 Actualizar el saldo | Dentro de crear, editar y eliminar movimientos |
-| TK-80 Editar un movimiento | `GET /movements/{id}` y `PUT /movements/{id}` |
-| TK-81 Eliminar un movimiento | `DELETE /movements/{id}` |
-| TK-82 Ver mi saldo total | `GET /summary/balance` |
-| TK-83 Ver mis últimos movimientos | `GET /movements?limit=5` |
-| TK-84 Ver el resumen del mes | `GET /summary/month?month=` |
+| Acceder a la app | `POST /auth/login`, `POST /auth/register` y `POST /auth/google`; cerrar sesión no tiene endpoint, la app borra el token |
+| Gestionar mis cuentas | `GET /accounts`, `POST /accounts`, `GET /accounts/{id}`, `PUT /accounts/{id}` y `POST /accounts/{id}/archive` |
+| Mis categorías | `GET /categories`, `POST /categories`, `PUT /categories/{id}` y `DELETE /categories/{id}` |
+| Registrar y ver mis movimientos | `POST /movements` y `GET /movements?from=&to=`; el saldo de la cuenta se calcula dentro de crear, editar y eliminar |
+| Corregir movimientos | `GET /movements/{id}`, `PUT /movements/{id}` y `DELETE /movements/{id}` |
+| Ver el inicio | `GET /summary/balance`, `GET /movements?limit=5` y `GET /summary/month?month=` |
+| Ver mi perfil en ajustes | `GET /me` |
 
 `GET /summary/month` también alimenta el pastel del inicio (`byCategory`) y el resumen de Movimientos, con el filtro por cuenta y la comparación con el mes anterior.
 
