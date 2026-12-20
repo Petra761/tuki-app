@@ -97,6 +97,16 @@ curl localhost:8080/api/v1/me -H "Authorization: Bearer <accessToken>"
 
 Sin token, el Gateway responde `401` con `code: unauthorized`. Con una contraseña incorrecta, Identity responde `401` con `code: invalid_credentials`.
 
+## Probar el registro y Google
+
+El registro crea el usuario y su tenant, y deja la sesión iniciada (`201`). Un correo repetido responde `409` con `code: email_taken`:
+
+```bash
+curl -X POST localhost:8080/api/v1/auth/register -H "Content-Type: application/json" -d '{"name":"Carla Soto","email":"carla@tuki.test","password":"clave1234"}'
+```
+
+`POST /api/v1/auth/google` recibe `{"idToken": "..."}`, el ID token que entrega Google a la app. Se valida contra `Google__ClientId` (en `.env`): sin él, o con un token que Google no acepta, responde `401` con `code: invalid_google_token`. La primera vez crea el usuario y su tenant; si el correo ya existe, entra a esa cuenta. Solo se acepta un correo que Google haya verificado.
+
 ## Probar las cuentas
 
 Con el mismo token se listan las cuentas. La primera vez que un tenant entra, Finance le crea tres en cero: Efectivo, Tarjeta y Billetera digital.

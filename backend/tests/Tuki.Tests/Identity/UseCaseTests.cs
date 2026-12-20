@@ -100,16 +100,36 @@ public sealed class GetProfileUseCaseTests
 
 internal sealed class FakeUsers(params User[] users) : IUserRepository
 {
+    private readonly List<User> _users = [.. users];
+
     public string? LastEmailSearched { get; private set; }
+    public List<Tenant> AddedTenants { get; } = [];
+
+    /// <summary>Simula que otra petición registró el correo justo antes de guardar.</summary>
+    public bool RejectAdd { get; set; }
+
+    public Task<bool> AddWithTenantAsync(Tenant tenant, User user, CancellationToken cancellationToken)
+    {
+        if (RejectAdd)
+        {
+            return Task.FromResult(false);
+        }
+
+        AddedTenants.Add(tenant);
+        _users.Add(user);
+        return Task.FromResult(true);
+    }
+
+    public User? Added => _users.Skip(users.Length).SingleOrDefault();
 
     public Task<User?> FindByEmailForLoginAsync(string normalizedEmail, CancellationToken cancellationToken)
     {
         LastEmailSearched = normalizedEmail;
-        return Task.FromResult(users.SingleOrDefault(u => u.Email == normalizedEmail));
+        return Task.FromResult(_users.SingleOrDefault(u => u.Email == normalizedEmail));
     }
 
     public Task<User?> FindByIdAsync(Guid id, CancellationToken cancellationToken) =>
-        Task.FromResult(users.SingleOrDefault(u => u.Id == id));
+        Task.FromResult(_users.SingleOrDefault(u => u.Id == id));
 }
 
 internal sealed class FakeHasher : IPasswordHasher
@@ -122,4 +142,132 @@ internal sealed class FakeHasher : IPasswordHasher
 internal sealed class FakeTokens : ITokenIssuer
 {
     public IssuedToken Issue(User user) => new($"token-de-{user.Id}", 60);
+}
+
+internal sealed class FakeGoogle(GoogleIdentity? identity) : IGoogleTokenValidator
+{
+    public Task<GoogleIdentity?> ValidateAsync(string idToken, CancellationToken cancellationToken) =>
+        Task.FromResult(idToken == "token-valido" ? identity : null);
+}
+
+public sealed class RegisterUseCaseTests
+{
+    private static readonly User Ana = new()
+    {
+        Id = Guid.NewGuid(),
+        TenantId = Guid.NewGuid(),
+        Email = "ana@tuki.test",
+        PasswordHash = "hash:secreta",
+    };
+
+    private readonly FakeUsers _users = new(Ana);
+    private readonly RegisterUseCase _register;
+
+    public RegisterUseCaseTests() =>
+        _register = new RegisterUseCase(_users, new FakeHasher(), new FakeTokens(), TimeProvider.System);
+
+    [Fact]
+    public async Task A_new_email_creates_a_user_with_its_own_tenant_and_returns_the_session()
+    {
+        var session = await _register.ExecuteAsync(" Carla ", " Carla@Tuki.Test ", "clave1234", CancellationToken.None);
+
+        Assert.NotNull(session);
+        var user = Assert.IsType<User>(_users.Added);
+        Assert.Equal("carla@tuki.test", user.Email);
+        Assert.Equal("Carla", user.Name);
+        Assert.Equal("hash:clave1234", user.PasswordHash);
+        Assert.Equal(Assert.Single(_users.AddedTenants).Id, user.TenantId);
+        Assert.NotEqual(Ana.TenantId, user.TenantId);
+        Assert.Equal($"token-de-{user.Id}", session.AccessToken);
+        Assert.Equal(user.Id, session.User.Id);
+    }
+
+    [Fact]
+    public async Task An_existing_email_returns_no_session_and_creates_nothing()
+    {
+        var session = await _register.ExecuteAsync("Otra", "ANA@tuki.test", "clave1234", CancellationToken.None);
+
+        Assert.Null(session);
+        Assert.Null(_users.Added);
+    }
+
+    [Fact]
+    public async Task An_email_taken_by_a_concurrent_request_returns_no_session()
+    {
+        _users.RejectAdd = true;
+
+        Assert.Null(await _register.ExecuteAsync("Carla", "carla@tuki.test", "clave1234", CancellationToken.None));
+    }
+}
+
+public sealed class LoginWithGoogleUseCaseTests
+{
+    private static readonly User Ana = new()
+    {
+        Id = Guid.NewGuid(),
+        TenantId = Guid.NewGuid(),
+        Email = "ana@tuki.test",
+        Name = "Ana",
+        PasswordHash = "hash:secreta",
+    };
+
+    private static LoginWithGoogleUseCase Build(FakeUsers users, GoogleIdentity? identity) =>
+        new(new FakeGoogle(identity), users, new FakeTokens(), TimeProvider.System);
+
+    [Fact]
+    public async Task An_invalid_token_returns_no_session()
+    {
+        var users = new FakeUsers(Ana);
+        var google = Build(users, new GoogleIdentity("ana@tuki.test", true, "Ana"));
+
+        Assert.Null(await google.ExecuteAsync("token-falso", CancellationToken.None));
+    }
+
+    [Fact]
+    public async Task An_unverified_email_returns_no_session_even_if_the_user_exists()
+    {
+        var users = new FakeUsers(Ana);
+        var google = Build(users, new GoogleIdentity("ana@tuki.test", false, "Ana"));
+
+        Assert.Null(await google.ExecuteAsync("token-valido", CancellationToken.None));
+    }
+
+    [Fact]
+    public async Task A_known_email_enters_the_existing_account()
+    {
+        var users = new FakeUsers(Ana);
+        var google = Build(users, new GoogleIdentity("Ana@Tuki.Test", true, "Ana Google"));
+
+        var session = await google.ExecuteAsync("token-valido", CancellationToken.None);
+
+        Assert.Equal(Ana.Id, session!.User.Id);
+        Assert.Empty(users.AddedTenants);
+    }
+
+    [Fact]
+    public async Task The_first_time_creates_a_user_without_password_and_its_tenant()
+    {
+        var users = new FakeUsers(Ana);
+        var google = Build(users, new GoogleIdentity("Carla@Tuki.Test", true, "Carla"));
+
+        var session = await google.ExecuteAsync("token-valido", CancellationToken.None);
+
+        var user = Assert.IsType<User>(users.Added);
+        Assert.Equal("carla@tuki.test", user.Email);
+        Assert.Null(user.PasswordHash);
+        Assert.Equal(Assert.Single(users.AddedTenants).Id, user.TenantId);
+        Assert.Equal(user.Id, session!.User.Id);
+    }
+
+    [Fact]
+    public async Task A_missing_name_falls_back_to_the_email_for_the_tenant_name()
+    {
+        var users = new FakeUsers();
+        var google = Build(users, new GoogleIdentity("sin.nombre@tuki.test", true, null));
+
+        await google.ExecuteAsync("token-valido", CancellationToken.None);
+
+        Assert.Null(users.Added!.Name);
+        Assert.Equal("Hogar de sin.nombre", Assert.Single(users.AddedTenants).Name);
+    }
 }
