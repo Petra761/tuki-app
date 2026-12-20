@@ -10,7 +10,7 @@ namespace Tuki.Identity.Infrastructure;
 public sealed class GoogleTokenValidator(IConfiguration configuration, ILogger<GoogleTokenValidator> logger)
     : IGoogleTokenValidator
 {
-    public async Task<GoogleIdentity?> ValidateAsync(string idToken, CancellationToken cancellationToken)
+    public async Task<ProviderIdentity?> ValidateAsync(string idToken, CancellationToken cancellationToken)
     {
         var clientId = configuration["Google:ClientId"];
         if (string.IsNullOrWhiteSpace(clientId))
@@ -28,7 +28,7 @@ public sealed class GoogleTokenValidator(IConfiguration configuration, ILogger<G
 
             return string.IsNullOrWhiteSpace(payload.Email)
                 ? null
-                : new GoogleIdentity(payload.Email, payload.EmailVerified, payload.Name);
+                : new ProviderIdentity(payload.Email, payload.EmailVerified, payload.Name);
         }
         catch (InvalidJwtException)
         {
