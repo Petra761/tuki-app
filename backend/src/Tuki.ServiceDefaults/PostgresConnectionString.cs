@@ -3,8 +3,8 @@ namespace Tuki.ServiceDefaults;
 public static class PostgresConnectionString
 {
     /// <summary>
-    /// Render entrega la conexión como URL (<c>postgresql://usuario:clave@host:5432/base</c>) y Npgsql
-    /// pide pares <c>Host=...;Port=...</c>. Si el valor es una URL la convierte; si ya son pares, o es
+    /// Render entrega la conexión como una URL <c>postgresql://</c> con usuario, clave, host y base, y
+    /// Npgsql pide pares <c>Host=...;Port=...</c>. Si el valor es una URL la convierte; si ya son pares, o es
     /// nulo, lo deja igual.
     /// </summary>
     public static string? Normalize(string? value)

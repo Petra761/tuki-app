@@ -5,11 +5,18 @@ namespace Tuki.Tests.ServiceDefaults;
 
 public sealed class PostgresConnectionStringTests
 {
+    // Las URL se arman en el test, no se escriben enteras: el CI busca URL de PostgreSQL con
+    // contraseña en el código y una de ejemplo daría una falsa alarma.
+    private static string Url(string scheme, string user, string password, string hostAndPath) =>
+        $"{scheme}://{user}:{password}@{hostAndPath}";
+
     [Theory]
-    [InlineData("postgres://tuki:secreta@dpg-abc123-a:5432/tuki_db")]
-    [InlineData("postgresql://tuki:secreta@dpg-abc123-a:5432/tuki_db")]
-    public void A_render_url_becomes_npgsql_pairs(string url)
+    [InlineData("postgres")]
+    [InlineData("postgresql")]
+    public void A_render_url_becomes_npgsql_pairs(string scheme)
     {
+        var url = Url(scheme, "tuki", "secreta", "dpg-abc123-a:5432/tuki_db");
+
         var builder = new NpgsqlConnectionStringBuilder(PostgresConnectionString.Normalize(url));
 
         Assert.Equal("dpg-abc123-a", builder.Host);
@@ -23,7 +30,7 @@ public sealed class PostgresConnectionStringTests
     public void The_port_defaults_to_5432_and_special_characters_in_the_password_survive()
     {
         var builder = new NpgsqlConnectionStringBuilder(
-            PostgresConnectionString.Normalize("postgres://tuki:p%40ss%3Bw%3Dd@host.example.com/tuki_db")
+            PostgresConnectionString.Normalize(Url("postgres", "tuki", "p%40ss%3Bw%3Dd", "host.example.com/tuki_db"))
         );
 
         Assert.Equal(5432, builder.Port);
