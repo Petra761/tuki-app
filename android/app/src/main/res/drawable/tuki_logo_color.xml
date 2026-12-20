@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Logo a color de Tuki (docs/assets/marca/tuki-logo-color.svg, TK-36), ajustado
+     al borde del dibujo para las pantallas de bienvenida y acceso con correo. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="496dp"
+    android:height="480dp"
+    android:viewportWidth="496"
+    android:viewportHeight="480">
+    <!-- Tarjeta lima -->
+    <path
+        android:fillType="evenOdd"
+        android:pathData="M372.4,64.5L371.9,65.5L369.5,66.7L143.5,124.3L61.5,146.7L59.5,146.7L58.3,145.5L60.3,133.5L62.8,127.5L66.3,121.5L75.5,112.1L82.5,107.3L279.5,12.2L298.5,3.3L304.5,1.3L312.5,0.0L321.5,0.0L327.5,1.1L337.5,5.2L344.0,9.5L349.9,15.5L353.8,21.5L359.7,33.5L371.7,61.5Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:endColor="#C5F16B"
+                android:endX="340.5"
+                android:endY="40.5"
+                android:startColor="#77B845"
+                android:startX="80.5"
+                android:startY="120.5"
+                android:type="linear" />
+        </aapt:attr>
+    </path>
+    <!-- Tarjeta de naranja a rojo -->
+    <path
+        android:fillType="evenOdd"
+        android:pathData="M496.0,335.5L494.9,346.5L491.7,359.5L487.8,368.5L483.7,375.5L477.9,383.5L470.5,390.9L459.5,398.6L457.2,398.5L456.0,392.5L457.0,380.5L456.0,372.5L456.0,287.5L457.0,280.5L456.0,275.5L455.9,251.5L452.7,237.5L448.6,227.5L444.7,220.5L438.9,212.5L432.5,205.3L418.5,194.3L403.5,187.3L385.5,183.1L158.5,145.9L152.2,144.5L150.1,143.5L150.4,142.5L342.5,92.3L404.5,77.1L422.5,77.0L429.5,78.1L441.5,81.3L454.5,87.3L465.5,95.1L473.0,102.5L477.5,107.2L483.7,116.5L488.7,126.5L492.7,138.5L494.9,148.5L496.0,160.5Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:endColor="#F8482D"
+                android:endX="480.5"
+                android:endY="440.5"
+                android:startColor="#FD8243"
+                android:startX="380.5"
+                android:startY="60.5"
+                android:type="linear" />
+        </aapt:attr>
+    </path>
+    <!-- Billetera -->
+    <path
+        android:fillType="evenOdd"
+        android:pathData="M437.0,398.5L434.7,413.5L429.8,427.5L425.6,435.5L419.5,444.8L415.9,449.5L408.5,457.0L398.5,464.7L386.5,471.7L372.5,476.7L354.5,480.0L342.5,480.0L334.5,478.9L211.5,456.9L78.5,432.9L67.5,430.7L53.5,425.8L43.5,420.7L37.2,416.5L31.0,411.5L21.1,401.5L14.3,392.5L8.2,381.5L5.3,374.5L2.1,363.5L0.0,346.5L0.0,223.5L2.3,208.5L7.2,194.5L12.3,185.5L19.5,176.0L28.5,168.1L36.5,162.8L47.5,157.3L58.5,154.1L65.5,153.0L85.5,153.0L374.5,201.1L386.5,203.3L399.5,207.2L407.5,211.3L416.5,218.1L421.9,223.5L427.7,231.5L432.7,241.5L434.7,247.5L436.9,257.5L436.5,266.0L433.5,267.0L353.5,267.0L349.5,267.9L341.5,268.1L328.5,272.3L324.5,274.3L316.5,280.1L309.1,287.5L306.3,291.5L301.3,301.5L298.3,311.5L298.1,325.5L301.8,338.5L305.3,345.5L311.1,353.5L320.5,361.7L326.5,365.2L332.5,367.7L346.5,371.0L435.5,371.2L437.0,373.5Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:endColor="#ACDC4F"
+                android:endX="340.5"
+                android:endY="480.5"
+                android:startColor="#C7F45B"
+                android:startX="40.5"
+                android:startY="180.5"
+                android:type="linear" />
+        </aapt:attr>
+    </path>
+    <!-- Broche -->
+    <path
+        android:fillColor="#B8E853"
+        android:pathData="M376.0,319.5L374.7,326.5L372.2,331.5L365.5,338.9L360.9,341.5L356.5,342.9L346.5,342.9L336.5,338.7L331.3,333.5L327.1,323.5L327.1,314.5L328.8,309.5L331.3,305.5L337.2,299.5L344.5,296.3L349.5,295.1L352.5,295.1L359.5,296.8L368.9,302.5L373.6,309.5L375.7,315.5Z" />
+</vector>

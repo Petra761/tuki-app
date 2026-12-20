@@ -8,6 +8,10 @@ import androidx.navigation.compose.composable
 import androidx.navigation.toRoute
 import bo.tuki.app.feature.accounts.ui.AccountsRoute
 import bo.tuki.app.feature.accounts.ui.AccountsScreen
+import bo.tuki.app.feature.auth.ui.EmailAuthRoute
+import bo.tuki.app.feature.auth.ui.EmailAuthRouteScreen
+import bo.tuki.app.feature.auth.ui.WelcomeRoute
+import bo.tuki.app.feature.auth.ui.WelcomeScreen
 import bo.tuki.app.feature.home.ui.HomeRoute
 import bo.tuki.app.feature.home.ui.HomeScreen
 import bo.tuki.app.feature.more.ui.MoreRoute
@@ -23,9 +27,27 @@ import bo.tuki.app.feature.movements.ui.NewMovementScreen
 fun TukiNavHost(navController: NavHostController, modifier: Modifier = Modifier) {
     NavHost(
         navController = navController,
-        startDestination = HomeRoute,
+        startDestination = WelcomeRoute,
         modifier = modifier,
     ) {
+        composable<WelcomeRoute> {
+            WelcomeScreen(
+                onContinueWithEmail = {
+                    navController.navigate(EmailAuthRoute) { launchSingleTop = true }
+                },
+            )
+        }
+        composable<EmailAuthRoute> {
+            EmailAuthRouteScreen(
+                onBack = { navController.popBackStack() },
+                onAuthenticated = {
+                    navController.navigate(HomeRoute) {
+                        popUpTo(WelcomeRoute) { inclusive = true }
+                        launchSingleTop = true
+                    }
+                },
+            )
+        }
         composable<HomeRoute> { HomeScreen() }
         composable<MovementsRoute> { MovementsScreen() }
         composable<AccountsRoute> { AccountsScreen() }

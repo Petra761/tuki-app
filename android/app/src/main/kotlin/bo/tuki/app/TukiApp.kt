@@ -38,9 +38,8 @@ fun TukiApp(navController: NavHostController = rememberNavController()) {
     val currentTab = TopLevelDestination.entries.firstOrNull { tab ->
         currentDestination?.hierarchy?.any { it.hasRoute(tab.route::class) } == true
     }
-    // Los formularios ocupan toda la pantalla, sin barra. Mientras se carga el primer
-    // destino (siempre Inicio) la barra ya se muestra, para que no aparezca de golpe.
-    val showBottomBar = currentDestination == null || currentTab != null
+    // Las pantallas sin sesión y los formularios ocupan toda la pantalla, sin barra.
+    val showBottomBar = currentTab != null
     var showRegisterSheet by rememberSaveable { mutableStateOf(false) }
 
     Scaffold(
