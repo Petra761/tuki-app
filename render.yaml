@@ -1,0 +1,72 @@
+# Blueprint de Render (TK-58): tres servicios web en Docker y una base PostgreSQL, todo en el
+# plan gratuito. Los pasos para crearlo y las variables que faltan están en backend/README.md.
+# El CD lo hace Render al detectar cambios en la rama: no hay un workflow de despliegue propio.
+databases:
+  - name: tuki-db
+    databaseName: tuki
+    user: tuki
+    plan: free
+
+envVarGroups:
+  # La misma clave en los tres servicios: Identity firma el JWT y los demás lo validan.
+  - name: tuki-shared
+    envVars:
+      - key: Jwt__SigningKey
+        generateValue: true
+
+services:
+  - type: web
+    name: tuki-gateway
+    runtime: docker
+    plan: free
+    # Producción es master (ver docs/proceso/git-y-commits.md).
+    branch: master
+    dockerfilePath: ./backend/Dockerfile.gateway
+    dockerContext: ./backend
+    healthCheckPath: /api/v1/health
+    envVars:
+      - fromGroup: tuki-shared
+      # Direcciones públicas de los otros dos servicios. Si Render les asigna otro nombre
+      # (porque el suyo ya existía), se corrigen en el panel del Gateway.
+      - key: ReverseProxy__Clusters__identity__Destinations__default__Address
+        value: https://tuki-identity.onrender.com/
+      - key: ReverseProxy__Clusters__finance__Destinations__default__Address
+        value: https://tuki-finance.onrender.com/
+
+  - type: web
+    name: tuki-identity
+    runtime: docker
+    plan: free
+    branch: master
+    dockerfilePath: ./backend/Dockerfile.identity
+    dockerContext: ./backend
+    healthCheckPath: /health
+    envVars:
+      - fromGroup: tuki-shared
+      - key: ConnectionStrings__Identity
+        fromDatabase:
+          name: tuki-db
+          property: connectionString
+      # Públicos: identifican la app ante Google y GitHub, no son secretos.
+      - key: Google__ClientId
+        value: 407963160333-9otjkr7tkcrjvgbq6be5urgakf010h6f.apps.googleusercontent.com
+      - key: GitHub__ClientId
+        value: Ov23liMU86hsW2oikamw
+      # Secreto: se pega en el panel de Render, nunca en este archivo.
+      - key: GitHub__ClientSecret
+        sync: false
+
+  - type: web
+    name: tuki-finance
+    runtime: docker
+    plan: free
+    branch: master
+    dockerfilePath: ./backend/Dockerfile.finance
+    dockerContext: ./backend
+    healthCheckPath: /health
+    envVars:
+      - fromGroup: tuki-shared
+      - key: ConnectionStrings__Finance
+        fromDatabase:
+          name: tuki-db
+          property: connectionString

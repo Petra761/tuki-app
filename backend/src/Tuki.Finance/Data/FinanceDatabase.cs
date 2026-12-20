@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using Tuki.ServiceDefaults;
 
 namespace Tuki.Finance.Infrastructure;
 
@@ -15,7 +16,7 @@ public static class FinanceDatabase
         }
 
         options
-            .UseNpgsql(connectionString, npgsql =>
+            .UseNpgsql(PostgresConnectionString.Normalize(connectionString), npgsql =>
                 npgsql.MigrationsHistoryTable("__ef_migrations_history", FinanceContext.Schema)
             )
             .UseSnakeCaseNamingConvention();

@@ -139,6 +139,32 @@ curl -X POST localhost:8080/api/v1/auth/google -H "Content-Type: application/jso
 curl -X POST localhost:8080/api/v1/auth/github -H "Content-Type: application/json" -d '{"code":"<code de GitHub>"}'
 ```
 
+## Desplegar en Render (TK-58)
+
+El [render.yaml](../render.yaml) de la raíz describe todo en el plan gratuito: la base `tuki-db` y tres servicios web en Docker (`tuki-gateway`, `tuki-identity` y `tuki-finance`), cada uno con su `Dockerfile.<servicio>` en esta carpeta. El despliegue lo hace Render al detectar cambios en `master`; no hay un workflow propio.
+
+Pasos, una sola vez:
+
+1. En el [panel de Render](https://dashboard.render.com/), **New → Blueprint**, conecta el repositorio y elige `master`. Render crea la base y los tres servicios.
+2. En `tuki-identity → Environment`, pega el valor de `GitHub__ClientSecret` (el que se generó en la OAuth App de GitHub). Es lo único que Render te pide a mano.
+3. Revisa las direcciones públicas de los servicios en el panel. Si Render los llamó distinto a `tuki-identity` y `tuki-finance` (porque el nombre ya existía), corrige en `tuki-gateway → Environment` las variables `ReverseProxy__Clusters__identity__Destinations__default__Address` y `...finance...` con las direcciones reales.
+4. Prueba: `curl https://tuki-gateway.onrender.com/api/v1/health`. La dirección del Gateway es la que la app debe usar como base (`.../api/v1`).
+
+Cosas que conviene saber:
+
+- La clave del JWT (`Jwt__SigningKey`) la genera Render una vez y la comparten los tres servicios. No uses la de desarrollo.
+- Los datos de demostración no se cargan en Render (`DemoData__Enabled` no está activo): los usuarios se crean al registrarse o con Google y GitHub.
+- Identity y Finance aplican sus migraciones al arrancar, cada una en su esquema de la misma base.
+- Render entrega la conexión a la base como URL; el backend la convierte al formato de Npgsql solo.
+- Los servicios gratuitos se duermen tras 15 minutos sin tráfico y la primera petición tarda cerca de un minuto en despertarlos. La base gratuita de Render vence a los 30 días: hay que renovarla o subirla de plan.
+- Los Client ID de Google y GitHub no cambian con la URL del backend, así que no hay que tocar nada en sus consolas.
+
+Para probar una imagen en local, desde `backend/`:
+
+```bash
+docker build -f Dockerfile.gateway -t tuki-gateway .
+```
+
 ## Probar las cuentas
 
 Con el mismo token se listan las cuentas. La primera vez que un tenant entra, Finance le crea tres en cero: Efectivo, Tarjeta y Billetera digital.

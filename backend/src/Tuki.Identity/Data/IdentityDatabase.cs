@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using Tuki.ServiceDefaults;
 
 namespace Tuki.Identity.Infrastructure;
 
@@ -8,7 +9,7 @@ public static class IdentityDatabase
     /// <summary>PostgreSQL, nombres en snake_case (tenant_id) y todo dentro del esquema identity.</summary>
     public static void Configure(DbContextOptionsBuilder options, string? connectionString) =>
         options
-            .UseNpgsql(connectionString, npgsql =>
+            .UseNpgsql(PostgresConnectionString.Normalize(connectionString), npgsql =>
                 npgsql.MigrationsHistoryTable("__ef_migrations_history", IdentityContext.Schema)
             )
             .UseSnakeCaseNamingConvention();
