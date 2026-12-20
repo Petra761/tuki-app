@@ -96,4 +96,4 @@ Compose, un solo módulo Gradle, paquetes por función (`feature/<nombre>/{domai
 
 ## Despliegue
 
-Render Free con tres servicios web y una base PostgreSQL. Identity y Finance comparten esa base, cada uno en su propio esquema (`identity` y `finance`). La app se distribuye como APK en GitHub Releases.
+Render Free con tres servicios web y una base PostgreSQL. Identity y Finance comparten esa base, cada uno en su propio esquema (`identity` y `finance`). La app se distribuye como APK en GitHub Releases. El Gateway desplegado y cómo se conecta la app están en [Backend](../../backend/README.md#backend-desplegado).
