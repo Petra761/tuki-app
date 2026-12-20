@@ -22,10 +22,16 @@ val networkModule = module {
 
     single {
         OkHttpClient.Builder()
-            // Render Free duerme el servicio sin uso; el primer pedido tarda en despertar.
+            // Render Free duerme el servicio sin uso; despertar Gateway e Identity juntos
+            // puede superar los 30 s.
             .connectTimeout(30, TimeUnit.SECONDS)
-            .readTimeout(30, TimeUnit.SECONDS)
+            .readTimeout(90, TimeUnit.SECONDS)
+            .writeTimeout(30, TimeUnit.SECONDS)
             .apply {
+                // getOrNull mantiene compatible NetworkModuleTest, que carga solo este módulo.
+                getOrNull<SessionManager>()?.let { sessionManager ->
+                    addInterceptor(AuthInterceptor(sessionManager))
+                }
                 if (BuildConfig.DEBUG) {
                     addInterceptor(
                         HttpLoggingInterceptor().apply {

@@ -1,0 +1,152 @@
+package bo.tuki.app.feature.auth.ui
+
+import bo.tuki.app.feature.auth.data.GoogleCredentialResult
+import bo.tuki.app.feature.auth.domain.AuthError
+import bo.tuki.app.feature.auth.domain.AuthRepository
+import bo.tuki.app.feature.auth.domain.AuthSession
+import bo.tuki.app.feature.auth.domain.AuthUser
+import bo.tuki.app.feature.auth.domain.GoogleAuthRepository
+import bo.tuki.app.feature.auth.domain.LoginResult
+import bo.tuki.app.feature.auth.domain.LoginUseCase
+import bo.tuki.app.feature.auth.domain.LoginWithGoogleUseCase
+import bo.tuki.app.feature.auth.domain.RegisterRepository
+import bo.tuki.app.feature.auth.domain.RegisterUseCase
+import bo.tuki.app.feature.auth.domain.SessionObserver
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class RegisterAndGoogleViewModelTest {
+    @Test
+    fun `registro valida nombre y confirmacion antes de llamar al backend`() = withViewModel(
+        onRegister = { _, _, _ -> error("no debe llamarse") },
+    ) { vm ->
+        vm.onSwitchMode(AuthMode.REGISTER)
+        vm.onEmailChanged("carla@tuki.test")
+        vm.onPasswordChanged("clave1234")
+        vm.onConfirmPasswordChanged("otra12345")
+
+        vm.submit()
+
+        val state = vm.uiState.value
+        assertEquals(LoginNameError.EMPTY, state.nameError)
+        assertEquals(LoginConfirmPasswordError.MISMATCH, state.confirmPasswordError)
+        assertEquals(LoginFocusTarget.NAME, state.focusTarget)
+    }
+
+    @Test
+    fun `cambiar a modo entrar tras email_taken conserva el correo y limpia el error`() =
+        withViewModel(
+            onRegister = { _, _, _ -> LoginResult.Failure(AuthError.EmailTaken) },
+        ) { vm ->
+            vm.onSwitchMode(AuthMode.REGISTER)
+            vm.onNameChanged("Carla Soto")
+            vm.onEmailChanged("carla@tuki.test")
+            vm.onPasswordChanged("clave1234")
+            vm.onConfirmPasswordChanged("clave1234")
+
+            vm.submit()
+            assertEquals(AuthError.EmailTaken, vm.uiState.value.error)
+
+            vm.onSwitchMode(AuthMode.LOGIN)
+            val state = vm.uiState.value
+            assertEquals(AuthMode.LOGIN, state.mode)
+            assertEquals("carla@tuki.test", state.email)
+            assertEquals("", state.password)
+            assertNull(state.error)
+        }
+
+    @Test
+    fun `google cancelado no muestra error`() = withViewModel { vm ->
+        vm.onGoogleCredentialResult(GoogleCredentialResult.Cancelled)
+
+        assertNull(vm.uiState.value.error)
+        assertFalse(vm.uiState.value.isLoading)
+    }
+
+    @Test
+    fun `google exitoso llama al caso de uso y no deja error`() {
+        var sentToken: String? = null
+        withViewModel(
+            onGoogle = { token ->
+                sentToken = token
+                LoginResult.Success(sampleSession())
+            },
+        ) { vm ->
+            vm.onGoogleCredentialResult(GoogleCredentialResult.Success("google-jwt"))
+
+            assertEquals("google-jwt", sentToken)
+            assertNull(vm.uiState.value.error)
+            assertFalse(vm.uiState.value.isLoading)
+            assertTrue(vm.uiState.value.mode == AuthMode.LOGIN)
+        }
+    }
+
+    @Test
+    fun `google con token rechazado expone InvalidGoogleToken`() = withViewModel(
+        onGoogle = { LoginResult.Failure(AuthError.InvalidGoogleToken) },
+    ) { vm ->
+        vm.onGoogleCredentialResult(GoogleCredentialResult.Success("mal-token"))
+
+        assertEquals(AuthError.InvalidGoogleToken, vm.uiState.value.error)
+    }
+
+    private fun withViewModel(
+        onRegister: suspend (String, String, String) -> LoginResult = { _, _, _ ->
+            LoginResult.Success(sampleSession())
+        },
+        onGoogle: suspend (String) -> LoginResult = { LoginResult.Success(sampleSession()) },
+        block: (LoginViewModel) -> Unit,
+    ) {
+        val scope = CoroutineScope(SupervisorJob() + Dispatchers.Unconfined)
+        try {
+            val vm = LoginViewModel(
+                loginUseCase = LoginUseCase(
+                    authRepository = object : AuthRepository {
+                        override suspend fun login(email: String, password: String): LoginResult =
+                            LoginResult.Success(sampleSession())
+                    },
+                    sessionObserver = NoOpObserver,
+                ),
+                coroutineScope = scope,
+                slowLoadingDelayMillis = 10_000L,
+                registerUseCase = RegisterUseCase(
+                    registerRepository = object : RegisterRepository {
+                        override suspend fun register(
+                            name: String,
+                            email: String,
+                            password: String,
+                        ): LoginResult = onRegister(name, email, password)
+                    },
+                    sessionObserver = NoOpObserver,
+                ),
+                loginWithGoogleUseCase = LoginWithGoogleUseCase(
+                    googleAuthRepository = object : GoogleAuthRepository {
+                        override suspend fun loginWithGoogle(idToken: String): LoginResult =
+                            onGoogle(idToken)
+                    },
+                    sessionObserver = NoOpObserver,
+                ),
+            )
+            block(vm)
+        } finally {
+            scope.cancel()
+        }
+    }
+
+    private fun sampleSession() = AuthSession(
+        accessToken = "jwt-ok",
+        expiresInSeconds = 3600,
+        user = AuthUser("u-1", "carla@tuki.test", "Carla Soto", "free"),
+    )
+
+    private object NoOpObserver : SessionObserver {
+        override fun onSessionStarted(accessToken: String, expiresAtMillis: Long) = Unit
+    }
+}

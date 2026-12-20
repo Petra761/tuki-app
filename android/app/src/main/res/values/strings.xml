@@ -26,4 +26,77 @@
     <!-- Acciones comunes. -->
     <string name="action_cancel">Cancelar</string>
     <string name="action_close">Cerrar</string>
+    <string name="action_retry">Reintentar</string>
+
+    <!-- Pantalla de acceso (correo y contraseña). -->
+    <string name="login_title_prefix">Hola de</string>
+    <string name="login_title_highlight">nuevo</string>
+    <string name="login_subtitle">Entra para ver cómo van tus cuentas.</string>
+    <string name="login_email_label">Correo</string>
+    <string name="login_email_placeholder">nombre@correo.com</string>
+    <string name="login_email_valid">Correo válido</string>
+    <string name="login_password_label">Contraseña</string>
+    <string name="login_password_show">Mostrar contraseña</string>
+    <string name="login_password_hide">Ocultar contraseña</string>
+    <string name="login_submit">Entrar</string>
+
+    <!-- Validación y errores del acceso. -->
+    <string name="login_error_email_invalid">Escribe un correo válido.</string>
+    <string name="login_error_password_empty">Escribe tu contraseña.</string>
+    <string name="login_error_invalid_credentials">Correo o contraseña incorrectos.</string>
+    <string name="login_error_network">No hay conexión. Revisa tu internet.</string>
+    <string name="login_error_service_unavailable">El servidor no responde ahora. Intenta de nuevo.</string>
+    <string name="login_error_unknown">No se pudo iniciar sesión. Intenta de nuevo.</string>
+
+    <!-- Espera al iniciar sesión. -->
+    <string name="login_loading_title">Iniciando sesión…</string>
+    <string name="login_loading_hint">Esto puede tardar unos segundos.</string>
+    <string name="login_loading_slow_hint">Está tardando más de lo normal. No cierres la app.</string>
+
+    <!-- Bienvenida (pantalla sin sesión). -->
+    <string name="welcome_title">Tu dinero claro,\nen un solo lugar</string>
+    <string name="welcome_subtitle">Anota gastos e ingresos y mira cuánto tienes en cada cuenta.</string>
+    <string name="welcome_continue_google">Continuar con Google</string>
+    <string name="welcome_continue_email">Continuar con correo</string>
+    <string name="welcome_card_cash">Efectivo</string>
+    <string name="welcome_card_cash_amount">Bs 450,00</string>
+    <string name="welcome_card_wallet">Billetera</string>
+    <string name="welcome_card_wallet_amount">Bs 3.200,40</string>
+    <string name="welcome_card_debit">Débito</string>
+    <string name="welcome_card_debit_amount">Bs 1.850,00</string>
+
+    <!-- Registro y acceso con Google (TK-62). -->
+    <string name="action_back">Volver</string>
+    <string name="register_title_prefix">Crea tu</string>
+    <string name="register_title_highlight">cuenta</string>
+    <string name="register_name_label">Nombre</string>
+    <string name="register_name_placeholder">Tu nombre</string>
+    <string name="register_confirm_password_label">Confirmar contraseña</string>
+    <string name="register_submit">Crear cuenta</string>
+    <string name="register_loading_title">Creando cuenta…</string>
+    <string name="register_password_min">Mínimo 8 caracteres.</string>
+    <string name="register_password_missing_one">Falta 1 carácter.</string>
+    <string name="register_password_missing_many">Faltan %1$d caracteres.</string>
+    <string name="register_password_ready">Contraseña lista.</string>
+    <string name="register_password_match">Las contraseñas coinciden.</string>
+    <string name="login_error_name_empty">Escribe tu nombre.</string>
+    <string name="login_error_name_too_long">El nombre admite hasta 50 caracteres.</string>
+    <string name="login_error_password_short">Usa al menos 8 caracteres.</string>
+    <string name="login_error_confirm_empty">Repite la contraseña.</string>
+    <string name="login_error_confirm_mismatch">Las contraseñas no coinciden.</string>
+    <string name="login_error_email_taken">Ese correo ya tiene una cuenta.</string>
+    <string name="login_error_invalid_google_token">Google no validó el inicio de sesión.</string>
+    <string name="login_error_google_unavailable">No se pudo usar Google en este dispositivo.</string>
+    <string name="auth_or_continue_with">o continúa con</string>
+    <string name="auth_provider_google">Google</string>
+    <string name="auth_no_account">¿No tienes cuenta?</string>
+    <string name="auth_create_account_link">Créala</string>
+    <string name="auth_has_account">¿Ya tienes cuenta?</string>
+    <string name="auth_sign_in_link">Entra</string>
+    <string name="auth_switch_to_login">Entrar</string>
+
+    <!-- Cerrar sesión en Más (TK-64 / TK-62). -->
+    <string name="action_logout">Cerrar sesión</string>
+    <string name="logout_dialog_title">¿Cerrar sesión?</string>
+    <string name="logout_dialog_message">Tendrás que iniciar sesión otra vez para ver tus datos.</string>
 </resources>
