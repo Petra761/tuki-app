@@ -7,8 +7,11 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -26,21 +29,51 @@ import bo.tuki.app.core.designsystem.TukiBottomBarItem
 import bo.tuki.app.core.designsystem.TukiTheme
 import bo.tuki.app.core.navigation.TopLevelDestination
 import bo.tuki.app.core.navigation.TukiNavHost
+import bo.tuki.app.core.network.SessionManager
+import bo.tuki.app.feature.auth.ui.LoginRoute
+import bo.tuki.app.feature.auth.ui.WelcomeRoute
+import bo.tuki.app.feature.home.ui.HomeRoute
 import bo.tuki.app.feature.movements.ui.NewMovementRoute
 import bo.tuki.app.feature.movements.ui.RegisterMovementSheet
+import org.koin.compose.koinInject
 
-// Estructura principal: la barra inferior con las cuatro pestañas y, encima, la
-// pantalla del destino actual.
+// Estructura principal: decide entre bienvenida e Inicio según la sesión, y muestra la
+// barra inferior en las cuatro pestañas principales.
 @Composable
-fun TukiApp(navController: NavHostController = rememberNavController()) {
+fun TukiApp(
+    navController: NavHostController = rememberNavController(),
+    sessionManager: SessionManager = koinInject(),
+) {
+    val isAuthenticated by sessionManager.isAuthenticated.collectAsState()
+    // Fijo al entrar para que el grafo no se reconstruya en cada cambio de sesión.
+    val startDestination = remember { if (isAuthenticated) HomeRoute else WelcomeRoute }
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentDestination = backStackEntry?.destination
+    val isOnAuthFlow = currentDestination?.hasRoute(WelcomeRoute::class) == true ||
+        currentDestination?.hasRoute(LoginRoute::class) == true
     val currentTab = TopLevelDestination.entries.firstOrNull { tab ->
         currentDestination?.hierarchy?.any { it.hasRoute(tab.route::class) } == true
     }
-    // Las pantallas sin sesión y los formularios ocupan toda la pantalla, sin barra.
-    val showBottomBar = currentTab != null
+    // En bienvenida, acceso y formularios no hay barra inferior. Antes del primer destino
+    // se usa el estado de sesión para evitar parpadeos al abrir la app.
+    val showBottomBar = if (currentDestination == null) isAuthenticated else currentTab != null
     var showRegisterSheet by rememberSaveable { mutableStateOf(false) }
+
+    LaunchedEffect(isAuthenticated, currentDestination) {
+        if (currentDestination == null) return@LaunchedEffect
+        if (isAuthenticated && isOnAuthFlow) {
+            navController.navigate(HomeRoute) {
+                popUpTo(navController.graph.id) { inclusive = true }
+                launchSingleTop = true
+            }
+        } else if (!isAuthenticated && !isOnAuthFlow) {
+            showRegisterSheet = false
+            navController.navigate(WelcomeRoute) {
+                popUpTo(navController.graph.id) { inclusive = true }
+                launchSingleTop = true
+            }
+        }
+    }
 
     Scaffold(
         containerColor = TukiTheme.colors.background,
@@ -74,7 +107,11 @@ fun TukiApp(navController: NavHostController = rememberNavController()) {
             }
         },
     ) { innerPadding ->
-        TukiNavHost(navController = navController, modifier = Modifier.padding(innerPadding))
+        TukiNavHost(
+            navController = navController,
+            startDestination = startDestination,
+            modifier = Modifier.padding(innerPadding),
+        )
     }
 
     if (showRegisterSheet) {

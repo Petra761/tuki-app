@@ -2,6 +2,7 @@ package bo.tuki.app
 
 import android.app.Application
 import bo.tuki.app.core.network.networkModule
+import bo.tuki.app.feature.auth.data.authModule
 import org.koin.android.ext.koin.androidContext
 import org.koin.core.context.startKoin
 
@@ -12,7 +13,7 @@ class TukiApplication : Application() {
         super.onCreate()
         startKoin {
             androidContext(this@TukiApplication)
-            modules(networkModule)
+            modules(networkModule, authModule)
         }
     }
 }

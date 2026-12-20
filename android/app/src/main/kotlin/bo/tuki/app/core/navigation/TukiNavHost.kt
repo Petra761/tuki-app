@@ -8,8 +8,8 @@ import androidx.navigation.compose.composable
 import androidx.navigation.toRoute
 import bo.tuki.app.feature.accounts.ui.AccountsRoute
 import bo.tuki.app.feature.accounts.ui.AccountsScreen
-import bo.tuki.app.feature.auth.ui.EmailAuthRoute
-import bo.tuki.app.feature.auth.ui.EmailAuthRouteScreen
+import bo.tuki.app.feature.auth.ui.LoginRoute
+import bo.tuki.app.feature.auth.ui.LoginScreen
 import bo.tuki.app.feature.auth.ui.WelcomeRoute
 import bo.tuki.app.feature.auth.ui.WelcomeScreen
 import bo.tuki.app.feature.home.ui.HomeRoute
@@ -24,28 +24,26 @@ import bo.tuki.app.feature.movements.ui.NewMovementScreen
 // Mapa de pantallas de la app. Cada módulo agrega aquí sus rutas; las rutas son
 // objetos @Serializable que viven junto a su pantalla, en feature/<nombre>/ui.
 @Composable
-fun TukiNavHost(navController: NavHostController, modifier: Modifier = Modifier) {
+fun TukiNavHost(
+    navController: NavHostController,
+    modifier: Modifier = Modifier,
+    startDestination: Any = HomeRoute,
+) {
     NavHost(
         navController = navController,
-        startDestination = WelcomeRoute,
+        startDestination = startDestination,
         modifier = modifier,
     ) {
         composable<WelcomeRoute> {
             WelcomeScreen(
                 onContinueWithEmail = {
-                    navController.navigate(EmailAuthRoute) { launchSingleTop = true }
+                    navController.navigate(LoginRoute) { launchSingleTop = true }
                 },
             )
         }
-        composable<EmailAuthRoute> {
-            EmailAuthRouteScreen(
+        composable<LoginRoute> {
+            LoginScreen(
                 onBack = { navController.popBackStack() },
-                onAuthenticated = {
-                    navController.navigate(HomeRoute) {
-                        popUpTo(WelcomeRoute) { inclusive = true }
-                        launchSingleTop = true
-                    }
-                },
             )
         }
         composable<HomeRoute> { HomeScreen() }
