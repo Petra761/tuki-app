@@ -28,6 +28,8 @@ builder.Services.AddDbContext<IdentityContext>(options =>
 
 // Application: casos de uso.
 builder.Services.AddScoped<LoginUseCase>();
+builder.Services.AddScoped<RegisterUseCase>();
+builder.Services.AddScoped<LoginWithGoogleUseCase>();
 builder.Services.AddScoped<GetProfileUseCase>();
 
 // Infrastructure: implementaciones de las interfaces de Application.
@@ -35,6 +37,7 @@ builder.Services.AddScoped<ITenantContext, HttpTenantContext>();
 builder.Services.AddScoped<IUserRepository, UserRepository>();
 builder.Services.AddSingleton<IPasswordHasher, PasswordHasher>();
 builder.Services.AddSingleton<ITokenIssuer, JwtTokenIssuer>();
+builder.Services.AddSingleton<IGoogleTokenValidator, GoogleTokenValidator>();
 builder.Services.AddScoped<DemoDataSeeder>();
 
 var app = builder.Build();
