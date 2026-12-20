@@ -83,7 +83,7 @@ paths:
   /auth/google:
     post:
       tags: [Autenticación]
-      summary: Iniciar sesión con Google (TK-63)
+      summary: Iniciar sesión con Google (TK-62)
       description: |
         La app envía el ID token que entrega Google (Credential Manager). El backend lo
         valida con Google; no confía en datos de la app sin validar. La primera vez crea
@@ -103,8 +103,46 @@ paths:
       responses:
         "200":
           $ref: "#/components/responses/Session"
+        "400":
+          $ref: "#/components/responses/ValidationError"
         "401":
           description: "Google no validó el token. `code`: `invalid_google_token`."
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+
+  /auth/github:
+    post:
+      tags: [Autenticación]
+      summary: Iniciar sesión con GitHub (TK-66)
+      description: |
+        La app abre la autorización de GitHub en el navegador y recibe un `code` de un solo
+        uso en su dirección de retorno. El backend lo cambia por un token con el secreto de
+        la OAuth App (que nunca está en la app) y lee el correo principal verificado. La
+        primera vez crea el usuario y su tenant; si el correo ya existe, entra a esa cuenta.
+      operationId: loginWithGitHub
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [code]
+              properties:
+                code:
+                  type: string
+                redirectUri:
+                  type: string
+                  description: La misma dirección de retorno con la que la app pidió el código, si envió una.
+      responses:
+        "200":
+          $ref: "#/components/responses/Session"
+        "400":
+          $ref: "#/components/responses/ValidationError"
+        "401":
+          description: "GitHub rechazó el código o la cuenta no tiene correo verificado. `code`: `invalid_github_code`."
           content:
             application/problem+json:
               schema:
@@ -113,7 +151,7 @@ paths:
   /auth/register:
     post:
       tags: [Autenticación]
-      summary: Registrarse con correo y contraseña (TK-65, sin sprint)
+      summary: Registrarse con correo y contraseña (TK-62)
       description: Crea el usuario y su tenant con los datos semilla, y deja la sesión iniciada.
       operationId: register
       security: []

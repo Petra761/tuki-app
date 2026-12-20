@@ -12,6 +12,9 @@ public static class ErrorCodes
     public const string Unauthorized = "unauthorized";
     public const string NotFound = "not_found";
     public const string InvalidCredentials = "invalid_credentials";
+    public const string InvalidGoogleToken = "invalid_google_token";
+    public const string InvalidGitHubCode = "invalid_github_code";
+    public const string EmailTaken = "email_taken";
     public const string DuplicateName = "duplicate_name";
     public const string CategoryInUse = "category_in_use";
 
