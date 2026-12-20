@@ -1,0 +1,16 @@
+# Imagen del servicio Identity para Render (ver ../render.yaml y README.md). Se construye con
+# backend/ como contexto: docker build -f Dockerfile.identity .
+FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
+WORKDIR /src
+COPY global.json Directory.Build.props Directory.Packages.props ./
+COPY src/ src/
+RUN dotnet publish src/Tuki.Identity -c Release -o /app --no-self-contained
+
+FROM mcr.microsoft.com/dotnet/aspnet:10.0
+WORKDIR /app
+COPY --from=build /app .
+# Render espera el puerto 10000 por defecto.
+ENV ASPNETCORE_HTTP_PORTS=10000
+EXPOSE 10000
+USER $APP_UID
+ENTRYPOINT ["dotnet", "Tuki.Identity.dll"]
