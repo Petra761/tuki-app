@@ -159,6 +159,45 @@ Cosas que conviene saber:
 - Los servicios gratuitos se duermen tras 15 minutos sin tráfico y la primera petición tarda cerca de un minuto en despertarlos. La base gratuita de Render vence a los 30 días: hay que renovarla o subirla de plan.
 - Los Client ID de Google y GitHub no cambian con la URL del backend, así que no hay que tocar nada en sus consolas.
 
+### Backend desplegado
+
+Estado al 20-12-2026, versión `v0.1.0` desplegada desde `master`.
+
+| Qué | Valor |
+| --- | ----- |
+| URL base para la app | `https://tuki-gateway.onrender.com/api/v1` |
+| Prueba rápida | `curl https://tuki-gateway.onrender.com/api/v1/health` responde `{"status":"ok"}` |
+| Servicios en Render | `tuki-gateway`, `tuki-identity` y `tuki-finance` (web, Docker, plan gratuito, región Oregon) |
+| Base de datos | `tuki-db`, PostgreSQL 18 gratuito; Identity usa el esquema `identity` y Finance el `finance` |
+| Cómo se creó | Blueprint `tuki-backend` desde `master` y `render.yaml`, con sincronización automática |
+| Cómo se actualiza | Cada push a `master` redespliega solo. No hay nada que correr a mano |
+| Cuenta de Render | La de Herberth. Quien necesite ver logs o variables debe pedir que lo inviten al workspace |
+
+La app solo habla con el Gateway, que reparte a Identity y Finance por sus direcciones públicas de Render. Esos dos también son alcanzables desde internet, así que cada servicio valida el JWT por sí mismo y no confía en el Gateway.
+
+**Qué está probado en la nube:** `GET /health`, registro con correo (`201`), `GET /me`, `GET /accounts` con las tres cuentas semilla, `401` sin sesión, y login con GitHub con una cuenta real. Con Google solo se probó que rechaza tokens falsos con `invalid_google_token`, porque un token válido solo sale de la app Android.
+
+**Variables de cada servicio** (se editan en el panel de Render, en `Environment`; nunca en el repositorio):
+
+| Servicio | Variables |
+| -------- | --------- |
+| Todos | `Jwt__SigningKey`, del grupo `tuki-shared` (la genera Render y es la misma para los tres) |
+| `tuki-gateway` | `ReverseProxy__Clusters__identity__...__Address` y `...finance...`, con las direcciones públicas de los otros dos servicios |
+| `tuki-identity` | `ConnectionStrings__Identity` (la entrega Render), `Google__ClientId`, `GitHub__ClientId` y `GitHub__ClientSecret` (el secreto, puesto a mano en el panel) |
+| `tuki-finance` | `ConnectionStrings__Finance` (la entrega Render) |
+
+**Cómo apunta la app:** `tuki.apiUrl.release` en `gradle.properties` tiene la URL base de arriba, así que la versión release habla con la nube. La versión debug sigue apuntando al backend local (`http://localhost:8080/api/v1/`, con `adb reverse`). Para probar la app debug contra la nube, sin tocar el archivo versionado, se pasa `-Ptuki.apiUrl.debug=https://tuki-gateway.onrender.com/api/v1/` a Gradle.
+
+**Datos que hay en la nube:** no se cargan los usuarios de demostración. Existen dos usuarios de prueba creados al verificar el despliegue: la cuenta de GitHub de Herberth y `prueba-nube@tuki.test`. No son datos reales de uso.
+
+**Google en modo prueba:** mientras la pantalla de consentimiento esté en estado Prueba, solo pueden entrar con Google los correos agregados como usuarios de prueba en la consola de Google Cloud (proyecto `Tuki`, sección Público).
+
+**Qué falta:**
+
+- La app Android todavía no implementa los flujos de Google (Credential Manager, con el Client ID de tipo Web como `serverClientId`) ni de GitHub (navegador y esquema `tuki://oauth/github`).
+- Si cambia el nombre de un servicio en Render, hay que corregir las direcciones del Gateway.
+- La base gratuita vence a los 30 días de crearse (hacia el 19-01-2027): hay que subirla de plan antes de esa fecha o se pierden los datos.
+
 Para probar una imagen en local, desde `backend/`:
 
 ```bash
