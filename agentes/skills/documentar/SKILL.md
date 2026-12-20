@@ -64,8 +64,12 @@ Consulta la [Guía de instalación](../docs/guia-de-instalacion.md).
 
 ## Diagramas
 
-- Los diagramas (flujos, arquitectura, secuencias, relaciones) se escriben en Mermaid, en un bloque con la etiqueta `mermaid`.
-- No usar arte ASCII ni imágenes para lo que Mermaid pueda representar.
+Hay dos formas, según el tipo de diagrama:
+
+- **Diagramas UML formales** (casos de uso, secuencia, despliegue): archivos `.puml` (PlantUML) dentro de `docs/diagramas/`, un diagrama por archivo. El documento que los necesite los enlaza; no se copian dentro del texto.
+- **Modelo físico de base de datos:** archivos `.dbml` dentro de `docs/diagramas/base-de-datos/`, con tipos de C#. Las reglas y plantillas están en [Guía de diagramas](../../../docs/diagramas/guia-de-diagramas.md).
+- **Flujos simples dentro de un documento** (estados, pasos de un proceso, vistas rápidas de arquitectura): Mermaid, en un bloque con la etiqueta `mermaid`.
+- No usar arte ASCII ni imágenes para lo que PlantUML, DBML o Mermaid puedan representar.
 - Un árbol de carpetas no es un diagrama: va en un bloque de código `text`.
 
 ````markdown
@@ -98,6 +102,6 @@ No usar emojis en ninguna parte del documento. Para resaltar, usar negrita o blo
 3. Hay un solo encabezado de nivel 1, en la primera línea.
 4. La fecha está debajo del título, en formato día-mes-año, y el autor va después de la fecha.
 5. Los enlaces relativos apuntan a archivos que existen y las anclas del índice coinciden con sus encabezados.
-6. Los diagramas están en Mermaid.
+6. Los diagramas UML están en `.puml`, el modelo de datos en `.dbml` y los flujos simples en Mermaid.
 7. No hay emojis.
 8. El índice está solo si el documento es largo.

@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Logo a color (tuki-logo-color.svg, TK-36) a 50dp, centrado en la zona segura de 66dp.
+     También es la capa monocroma: el sistema solo usa su silueta. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Tarjeta lima -->
+    <path
+        android:pathData="M66.54,36.31L66.49,36.41L66.25,36.53L43.47,42.34L35.2,44.59L35,44.59L34.88,44.47L35.08,43.26L35.33,42.66L35.68,42.05L36.61,41.11L37.32,40.62L57.18,31.04L59.09,30.14L59.7,29.94L60.5,29.81L61.41,29.81L62.01,29.92L63.02,30.33L63.68,30.76L64.27,31.37L64.67,31.97L65.26,33.18L66.47,36.01Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:endColor="#C5F16B"
+                android:endX="63.32"
+                android:endY="33.89"
+                android:startColor="#77B845"
+                android:startX="37.11"
+                android:startY="41.95"
+                android:type="linear" />
+        </aapt:attr>
+    </path>
+    <!-- Tarjeta de naranja a rojo -->
+    <path
+        android:pathData="M79,63.63L78.89,64.74L78.57,66.05L78.17,66.95L77.76,67.66L77.18,68.47L76.43,69.21L75.32,69.99L75.09,69.98L74.97,69.37L75.07,68.16L74.97,67.36L74.97,58.79L75.07,58.08L74.97,57.58L74.96,55.16L74.64,53.75L74.22,52.74L73.83,52.03L73.24,51.23L72.6,50.5L71.19,49.39L69.68,48.69L67.86,48.26L44.98,44.51L44.34,44.37L44.13,44.27L44.16,44.17L63.53,39.11L69.78,37.58L71.59,37.57L72.3,37.68L73.51,38L74.82,38.61L75.93,39.39L76.68,40.14L77.14,40.61L77.76,41.55L78.26,42.56L78.67,43.77L78.89,44.78L79,45.99Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:endColor="#F8482D"
+                android:endX="77.44"
+                android:endY="74.21"
+                android:startColor="#FD8243"
+                android:startX="67.36"
+                android:startY="35.91"
+                android:type="linear" />
+        </aapt:attr>
+    </path>
+    <!-- Billetera -->
+    <path
+        android:pathData="M73.05,69.98L72.82,71.49L72.33,72.9L71.91,73.71L71.29,74.65L70.93,75.12L70.18,75.88L69.17,76.65L67.96,77.36L66.55,77.86L64.74,78.19L63.53,78.19L62.72,78.08L50.32,75.86L36.91,73.45L35.8,73.22L34.39,72.73L33.39,72.22L32.75,71.79L32.12,71.29L31.13,70.28L30.44,69.37L29.83,68.26L29.53,67.56L29.21,66.45L29,64.74L29,52.34L29.23,50.82L29.73,49.41L30.24,48.51L30.97,47.55L31.87,46.75L32.68,46.22L33.79,45.66L34.9,45.34L35.6,45.23L37.62,45.23L66.75,50.08L67.96,50.3L69.27,50.69L70.08,51.11L70.99,51.79L71.53,52.34L72.11,53.14L72.62,54.15L72.82,54.76L73.04,55.76L73,56.62L72.7,56.72L64.64,56.72L64.23,56.81L63.43,56.83L62.11,57.26L61.71,57.46L60.91,58.04L60.16,58.79L59.88,59.19L59.37,60.2L59.07,61.21L59.05,62.62L59.42,63.93L59.78,64.64L60.36,65.44L61.31,66.27L61.91,66.62L62.52,66.87L63.93,67.21L72.9,67.23L73.05,67.46Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:endColor="#ACDC4F"
+                android:endX="63.32"
+                android:endY="78.24"
+                android:startColor="#C7F45B"
+                android:startX="33.08"
+                android:startY="48"
+                android:type="linear" />
+        </aapt:attr>
+    </path>
+    <!-- Broche -->
+    <path
+        android:fillColor="#B8E853"
+        android:pathData="M66.9,62.01L66.77,62.72L66.52,63.22L65.84,63.97L65.38,64.23L64.94,64.37L63.93,64.37L62.92,63.95L62.4,63.43L61.97,62.42L61.97,61.51L62.15,61.01L62.4,60.6L62.99,60L63.73,59.68L64.23,59.55L64.53,59.55L65.24,59.73L66.19,60.3L66.66,61.01L66.87,61.61Z" />
+</vector>

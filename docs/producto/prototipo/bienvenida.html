@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bienvenida · Prototipo visual de Tuki</title>
+<!-- Primera pantalla sin sesión. Descripción en docs/producto/wireframes/acceso.md. Fuente e íconos se cargan de internet solo para el prototipo. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3/dist/tabler-icons.min.css">
+<link rel="stylesheet" href="compartido/estilos.css">
+<link rel="stylesheet" href="compartido/tarjetas.css">
+<style>
+/* Estilos solo de esta pantalla */
+.sc{padding:0 20px 20px;overflow-x:hidden}
+h1,p{margin:0}
+.b{display:flex;flex-direction:column;min-height:100%}
+.marca-t{display:flex;align-items:center;justify-content:center;gap:8px;padding-top:26px;font-size:26px;font-weight:700}
+.marca-t svg{width:40px;height:39px}
+/* Las formas de las cuentas, en abanico */
+.abanico{position:relative;height:236px;margin-top:8px}
+.abanico::before{content:"";position:absolute;left:50%;top:14px;width:220px;height:220px;margin-left:-110px;border-radius:50%;background:var(--hero)}
+.abanico .tile{position:absolute;width:142px;box-shadow:0 14px 28px rgba(0,0,0,.14)}
+.abanico .a1{left:4px;top:40px;transform:rotate(-9deg)}
+.abanico .a2{right:4px;top:22px;transform:rotate(8deg)}
+.abanico .a3{left:50%;top:112px;margin-left:-71px;transform:rotate(-1deg)}
+h1{font-size:30px;line-height:1.15;font-weight:700;text-align:center;letter-spacing:-.4px}
+.sub{font-size:14px;color:var(--t2);text-align:center;line-height:1.5;margin-top:10px}
+.botones{margin-top:auto;display:grid;gap:10px;padding-top:18px}
+.bt{display:flex;align-items:center;justify-content:center;gap:10px;min-height:54px;border-radius:27px;font-size:15px;font-weight:600;border:1px solid var(--bd);background:var(--sf);text-align:center}
+.bt i{font-size:20px}
+.bt.pr{background:var(--pill);border-color:var(--pill);color:#1B1F1D}
+.bt.li{background:none;border-color:transparent;min-height:48px}
+.aviso{font-size:12px;color:var(--t2);text-align:center;min-height:18px}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script src="compartido/datos.js"></script>
+<script src="compartido/logo.js"></script>
+<script src="compartido/marco.js"></script>
+<script>
+const st={aviso:''};
+const tarjeta=(cls,g,extra,nom,mon)=>`<div class="tile ${g} ${cls}" data-g="${g}">${extra}<span class="nom">${nom}</span><span class="mon">${mon}</span></div>`;
+function contenido(){
+  return `<div class="b">
+  <div class="marca-t">${LOGO}<span>Tuki</span></div>
+  <div class="abanico" aria-hidden="true">
+    ${tarjeta('a1','efectivo','','Efectivo','Bs 450,00')}
+    ${tarjeta('a2','billeteras','<i class="ti ti-qrcode marca"></i>','Billetera','Bs 3.200,40')}
+    ${tarjeta('a3','tarjetas','<span class="chip1"></span><i class="ti ti-wifi marca"></i>','Débito','Bs 1.850,00')}
+  </div>
+  <h1>Tu dinero claro,<br>en un solo lugar</h1>
+  <p class="sub">Anota gastos e ingresos y mira cuánto tienes en cada cuenta.</p>
+  <div class="botones">
+    <button class="bt pr" data-op="Google"><i class="ti ti-brand-google" aria-hidden="true"></i>Continuar con Google</button>
+    <button class="bt" data-op="GitHub"><i class="ti ti-brand-github" aria-hidden="true"></i>Continuar con GitHub</button>
+    <a class="bt li" href="correo.html"><i class="ti ti-mail" aria-hidden="true"></i>Continuar con correo</a>
+    <p class="aviso" role="status">${st.aviso}</p>
+  </div></div>`;
+}
+Tuki.montar({titulo:'Bienvenida',pantalla:'',fab:false,barra:false,contenido,
+  clic(t){const o=t.closest('[data-op]');if(!o)return false;st.aviso='En la app, aquí se abre '+o.dataset.op+'.';return true}});
+</script>
+</body>
+</html>

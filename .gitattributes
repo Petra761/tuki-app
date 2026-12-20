@@ -7,3 +7,10 @@
 *.jpg binary
 *.jar binary
 *.keystore binary
+
+# Barra de lenguajes de GitHub: solo cuenta el código de la app y del backend. Lo demás
+# (skills de agentes, scripts, prototipos) no es parte del producto.
+# El "!" devuelve el valor normal de GitHub; sin él también contarían XML, JSON y Markdown.
+* -linguist-detectable
+android/** !linguist-detectable
+backend/** !linguist-detectable

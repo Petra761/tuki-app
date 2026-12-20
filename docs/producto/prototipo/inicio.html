@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Inicio · Prototipo visual de Tuki</title>
+<!-- Pantalla Inicio. Descripción en docs/producto/wireframes/inicio.md. Fuente e íconos se cargan de internet solo para el prototipo. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3/dist/tabler-icons.min.css">
+<link rel="stylesheet" href="compartido/estilos.css">
+<style>
+/* Estilos solo de esta pantalla */
+.av{width:38px;height:38px;border-radius:50%;background:#C7F25A;color:#162420;display:flex;align-items:center;justify-content:center;font-weight:600}
+.seg{position:relative;display:flex;background:var(--seg);border-radius:24px;padding:3px;margin:18px 0 14px}
+.seg .th{position:absolute;top:3px;bottom:3px;left:3px;width:calc(50% - 3px);background:var(--thumb);border-radius:21px;border:0.5px solid var(--bd);transition:transform .25s cubic-bezier(.3,.8,.3,1)}
+.seg.i .th{transform:translateX(100%)}
+.tab{position:relative;flex:1;padding:8px 0;font-size:14px;min-height:42px;font-weight:500;color:var(--t2);display:flex;justify-content:center;align-items:center;gap:5px}
+.tab.on{color:var(--tx);font-weight:600}
+.pie{animation:pie .6s cubic-bezier(.3,.8,.3,1) both}
+@keyframes pie{from{opacity:0;transform:rotate(-70deg) scale(.88)}}
+.lg{display:flex;align-items:center;gap:7px;font-size:12px;padding:3px 0}
+.lg i{width:10px;height:10px;border-radius:50%;flex:none}
+.sec{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:2px}
+.sec b{font-size:16px;font-weight:600}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script src="compartido/datos.js"></script>
+<script src="compartido/marco.js"></script>
+<script>
+const st={tipo:'g'}; /* g = gastos, i = ingresos */
+
+/* Gama del pastel por categoría: la mayor lleva el tono más intenso. La de ingresos es una propuesta */
+const PIE={g:{l:['#9E2212','#C4301B','#E0622A','#F29A5C','#F8C9A4'],d:['#F5452A','#F8603A','#FD8443','#FF9457','#FFB27C']},
+           i:{l:['#2D5410','#4F8A1C','#86B83F','#BFDC8A','#DDEBB8'],d:['#C7F25A','#A9D645','#8BB838','#6D9A2C','#557E22']}};
+
+function contenido(dark){
+  const all=gen(2026,11),T=tot(all),items=all.filter(x=>x.t===st.tipo),by={};
+  items.forEach(x=>by[x.c]=(by[x.c]||0)+x.v);
+  const cats=Object.entries(by).sort((a,b)=>b[1]-a[1]),sum=cats.reduce((s,x)=>s+x[1],0),cols=PIE[st.tipo][dark?'d':'l'],C=2*Math.PI*38;
+  let off=0,svg='',lg='';
+  cats.forEach(([n,v],j)=>{const f=v/sum,len=f*C;
+    svg+=`<circle cx="50" cy="50" r="38" fill="none" stroke="${cols[j]}" stroke-width="15" stroke-dasharray="${Math.max(len-1.8,0.1)} ${C}" stroke-dashoffset="${-off}"/>`;off+=len;
+    lg+=`<div class="lg"><i style="background:${cols[j]}"></i><span style="flex:1">${n}</span><span style="font-weight:${j===0?600:400}">${Math.round(f*100)}%</span></div>`;});
+  const pct=T.i?Math.round(T.g/T.i*100):0,ult=all.slice(-6).reverse();
+  return `<div class="hd" style="margin-bottom:10px"><div><div class="s">Hola, Herberth</div><div style="font-size:19px;font-weight:600">Inicio</div></div><div class="av" aria-hidden="true">H</div></div>
+  <div class="hero"><div class="l">Balance total · todas las cuentas</div><div style="font-size:32px;font-weight:700;line-height:1.25">${fmt(SALDO_TOTAL)}</div>
+   <div class="l" style="margin-bottom:14px">Este mes <span style="color:var(--gain);font-weight:600">${sn(T.b)}</span></div>
+   <div style="display:flex;border-top:0.5px solid var(--h2);padding-top:12px"><div style="flex:1"><div class="l">Ingresos</div><div style="font-size:14px;font-weight:600;color:var(--gain)">+ ${fmt(T.i)}</div></div>
+   <div style="flex:1;padding-left:14px;border-left:0.5px solid var(--h2)"><div class="l">Gastos</div><div style="font-size:14px;font-weight:600;color:var(--eh)">− ${fmt(T.g)}</div></div></div></div>
+  <div class="seg ${st.tipo==='i'?'i':''}" role="tablist"><div class="th"></div>
+   <button class="tab ${st.tipo==='g'?'on':''}" role="tab" aria-selected="${st.tipo==='g'}" data-tipo="g"><i class="ti ti-arrow-down-right" style="color:var(--eb);font-size:16px" aria-hidden="true"></i>Gastos</button>
+   <button class="tab ${st.tipo==='i'?'on':''}" role="tab" aria-selected="${st.tipo==='i'}" data-tipo="i"><i class="ti ti-arrow-up-right" style="color:var(--inc);font-size:16px" aria-hidden="true"></i>Ingresos</button></div>
+  <div style="display:flex;align-items:center;gap:14px;margin-bottom:14px">
+   <div class="pie" style="position:relative;width:124px;height:124px;flex:none"><svg viewBox="0 0 100 100" width="124" height="124" style="transform:rotate(-90deg)" role="img" aria-label="Gráfica de pastel por categoría">${svg}</svg>
+    <div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center"><div style="font-size:19px;font-weight:600">${cats.length?Math.round(cats[0][1]/sum*100):0}%</div><div class="s" style="font-size:11px">${cats.length?cats[0][0]:''}</div></div></div>
+   <div style="flex:1">${lg}</div></div>
+  <div style="margin-bottom:18px"><div style="display:flex;justify-content:space-between;margin-bottom:6px"><span class="s">Gastado del ingreso</span><span class="s" style="color:var(--tx);font-weight:500">${pct} %</span></div><div style="height:8px;border-radius:4px;background:var(--tr)"><div style="width:${Math.min(pct,100)}%;height:8px;border-radius:4px;background:var(--es)"></div></div></div>
+  <div class="sec"><b>Últimos movimientos</b><a class="s" style="color:var(--tx);font-weight:500" href="movimientos.html">Ver todos</a></div>
+  ${ult.map((x,k)=>row({...x,c:x.c+' · '+dayLabel(2026,11,x.d,true)},k===0)).join('')}`;
+}
+
+Tuki.montar({titulo:'Inicio',pantalla:'inicio',fab:true,contenido,
+  clic(t){const b=t.closest('[data-tipo]');if(!b)return false;st.tipo=b.dataset.tipo;return true}});
+</script>
+</body>
+</html>

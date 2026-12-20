@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Perfil y ajustes · Prototipo visual de Tuki</title>
+<!-- Perfil, plan y cierre de sesión (TK-85). Descripción en docs/producto/wireframes/mas.md. Fuente e íconos se cargan de internet solo para el prototipo. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3/dist/tabler-icons.min.css">
+<link rel="stylesheet" href="compartido/estilos.css">
+<link rel="stylesheet" href="compartido/formas.css">
+<style>
+/* Estilos solo de esta pantalla */
+.quien{display:flex;flex-direction:column;align-items:center;gap:6px;margin-top:6px}
+.avatar{width:72px;height:72px;border-radius:50%;background:var(--pill);color:#1B1F1D;display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:700}
+.plan{display:flex;align-items:center;gap:12px;padding:14px 18px}
+.plan>i{font-size:26px}
+.plan b{font-size:18px}
+.hueso{display:block;height:12px;border-radius:6px;background:var(--tr);animation:pulso 1.4s ease-in-out infinite}
+@keyframes pulso{50%{opacity:.5}}
+.oculto{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script src="compartido/datos.js"></script>
+<script src="compartido/marco.js"></script>
+<script src="compartido/formas.js"></script>
+<script>
+/* ?estado=cargando|error muestra los estados que pide TK-85 */
+const estado=new URLSearchParams(location.search).get('estado');
+const st={salir:false};
+const fila=(i,l,v)=>`<div class="fila"><i class="ti ti-${i}" aria-hidden="true"></i>${l}<span class="der">${v}</span></div>`;
+function contenido(){
+  const cab=`<div class="cab"><a class="atras" href="mas.html" aria-label="Volver"><i class="ti ti-arrow-left" aria-hidden="true"></i></a><h1>Perfil y ajustes</h1></div>`;
+  if(estado==='cargando')return `<div class="pant">${cab}<div class="quien" role="status"><span class="oculto">Cargando tu perfil…</span><span class="hueso" style="width:72px;height:72px;border-radius:50%"></span><span class="hueso" style="width:140px"></span><span class="hueso" style="width:180px"></span></div></div>`;
+  if(estado==='error')return `<div class="pant">${cab}<div class="vacio" role="alert"><i class="ti ti-wifi-off" aria-hidden="true"></i><b>No pudimos cargar tu perfil</b><p>Revisa tu conexión y vuelve a intentar.</p></div><a class="boton" href="ajustes.html"><i class="ti ti-refresh" aria-hidden="true"></i>Reintentar</a></div>`;
+  return `<div class="pant">${cab}
+  <div class="quien"><span class="avatar" aria-hidden="true">H</span><p style="font-size:18px;font-weight:700">Herberth</p><p class="s">herberth@ejemplo.com</p></div>
+  <div class="hero plan"><i class="ti ti-package" aria-hidden="true"></i><span style="flex:1"><span class="l" style="display:block">Plan de suscripción</span><b>Free</b></span></div>
+  <div class="lista">${fila('moon','Tema','Del sistema')}${fila('coin','Moneda','Bs')}${fila('info-circle','Versión','0.1.0')}</div>
+  <button class="peligro" style="margin-top:auto" data-salir="1"><i class="ti ti-logout" aria-hidden="true"></i>Cerrar sesión</button>
+  ${st.salir?dialogo('¿Cerrar sesión?','Tendrás que iniciar sesión otra vez para ver tus datos.','<button data-cerrar="1">Cancelar</button><a class="pr" href="bienvenida.html">Cerrar sesión</a>'):''}</div>`;
+}
+Tuki.montar({titulo:'Perfil y ajustes',pantalla:'',fab:false,barra:false,contenido,
+  clic(t){const b=t.closest('button');if(!b)return false;
+    if(b.dataset.salir){st.salir=true;enfocar(b,'.dlg button')}
+    else if(b.dataset.cerrar){st.salir=false;enfocar(b,'[data-salir]')}
+    else return false;
+    return true}});
+</script>
+</body>
+</html>

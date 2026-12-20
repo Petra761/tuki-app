@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cuentas · Prototipo visual de Tuki</title>
+<!-- Pantalla Cuentas. Descripción en docs/producto/wireframes/cuentas.md. Fuente e íconos se cargan de internet solo para el prototipo. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3/dist/tabler-icons.min.css">
+<link rel="stylesheet" href="compartido/estilos.css">
+<link rel="stylesheet" href="compartido/tarjetas.css">
+<style>
+/* Estilos solo de esta pantalla */
+h1,h2{margin:0;font:inherit}
+.add{width:48px;height:48px;border-radius:50%;background:var(--pill);color:var(--pic);display:flex;align-items:center;justify-content:center;font-size:20px}
+.cat{display:flex;align-items:center;gap:8px;width:100%;min-height:48px;margin-top:10px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.vacia{text-align:center;padding:40px 16px}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script src="compartido/datos.js"></script>
+<script src="compartido/marco.js"></script>
+<script>
+/* Categorías abiertas o plegadas */
+const abiertas={efectivo:true,tarjetas:true,billeteras:true,personas:true};
+const total=CUENTAS.reduce((s,x)=>s+x.v,0); /* las personas son cuentas: suman al balance */
+const enlace=x=>'movimientos.html?cuenta='+encodeURIComponent(x.n);
+const saldoTexto=v=>(v<0?'− ':'')+fmt(v);
+
+/* Una tarjeta por cuenta. Tocarla abre Movimientos con esa cuenta ya filtrada */
+function tarjeta(x){
+  const neg=x.v<0,monto=(x.g==='personas'&&!neg?'+ ':'')+saldoTexto(x.v),largo=monto.length>13?' largo':''; /* se mide el texto que se ve */
+  if(x.g==='personas'){
+    const rel=neg?'Le debes':'Te debe',col=neg?'var(--eh)':'var(--inc)';
+    return `<a class="tile personas" data-g="personas" href="${enlace(x)}" aria-label="${x.n}, ${rel} ${fmt(x.v)}. Ver movimientos"><span class="inicial" aria-hidden="true">${x.n[0]}</span><span class="nom">${x.n}</span><span class="mon${largo}" style="color:${col}">${monto}</span><span class="rel">${rel}</span></a>`;
+  }
+  return `<a class="tile ${x.g}" data-g="${x.g}" href="${enlace(x)}" aria-label="${x.n}, saldo ${neg?'menos ':''}${fmt(x.v)}. Ver movimientos">${x.g==='tarjetas'?'<span class="chip1" aria-hidden="true"></span>':''}${x.g==='efectivo'?'':`<i class="ti ti-${x.g==='tarjetas'?'wifi':'qrcode'} marca" aria-hidden="true"></i>`}<span class="nom">${x.n}</span><span class="mon${largo}" style="color:${neg?'var(--eh)':'var(--tx)'}">${monto}</span></a>`;
+}
+
+function categoria([k,g]){
+  const lista=CUENTAS.filter(x=>x.g===k),suma=lista.reduce((s,x)=>s+x.v,0),ab=abiertas[k];
+  return `<section data-g="${k}"><h2><button class="cat" data-k="${k}" aria-expanded="${ab}" aria-controls="g-${k}"><span class="punto" aria-hidden="true"><i class="ti ti-${g.i}"></i></span><span style="flex:1;font-size:14px;font-weight:600;white-space:nowrap">${g.l} <span class="s" style="font-weight:400">${lista.length||'Sin cuentas'}</span></span><span style="font-size:14px;font-weight:600;color:${suma<0?'var(--eb)':'var(--tx)'}">${lista.length?saldoTexto(suma):''}</span><i class="ti ti-chevron-${ab?'up':'down'}" style="color:var(--t2);font-size:16px" aria-hidden="true"></i></button></h2>`
+  +(ab?`<div class="grid" id="g-${k}">${lista.map(tarjeta).join('')}<a class="tile nuevo ${k}" data-g="${k}" href="nueva-cuenta.html?categoria=${k}" aria-label="Agregar en ${g.l}"><i class="ti ti-plus" style="font-size:18px" aria-hidden="true"></i>${k==='personas'?'Persona':'Agregar'}</a></div>`:'')+`</section>`;
+}
+
+function contenido(){
+  const cabecera=`<div class="hd"><h1>Cuentas</h1><a class="ib" href="nueva-cuenta.html" aria-label="Agregar cuenta"><i class="ti ti-plus" aria-hidden="true"></i></a></div>`;
+  /* Sin ninguna cuenta: invitar a crear la primera (TK-68) */
+  if(!CUENTAS.length)return cabecera+`<div class="vacia"><div style="font-size:15px;font-weight:600">Todavía no tienes cuentas</div><p class="s">Crea la primera para empezar a registrar tu dinero.</p><a class="add" href="nueva-cuenta.html" style="width:auto;border-radius:24px;padding:0 20px;font-size:14px;font-weight:600;display:inline-flex">Crear cuenta</a></div>`;
+  return cabecera+`<div class="hero" style="container-type:inline-size"><div class="l">Balance total</div><div class="total" style="color:${total<0?'var(--eh)':'var(--ht)'}">${saldoTexto(total)}</div></div>
+  ${Object.entries(GRUPOS).map(categoria).join('')}`;
+}
+
+Tuki.montar({titulo:'Cuentas',pantalla:'cuentas',fab:false,contenido,
+  clic(t){const b=t.closest('[data-k]');if(!b)return false;abiertas[b.dataset.k]=!abiertas[b.dataset.k];return true}});
+</script>
+</body>
+</html>

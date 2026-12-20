@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cargando · Prototipo visual de Tuki</title>
+<!-- Espera con indicador giratorio para tareas que tardan. Descripción en docs/producto/wireframes/estados.md. Fuente e íconos se cargan de internet solo para el prototipo. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3/dist/tabler-icons.min.css">
+<link rel="stylesheet" href="compartido/estilos.css">
+<link rel="stylesheet" href="compartido/formas.css">
+<style>
+/* Estilos solo de esta pantalla */
+.espera{height:100%;align-items:center;justify-content:center;text-align:center;gap:10px}
+.rueda{position:relative;width:128px;height:128px;margin-bottom:14px}
+.aro{position:absolute;inset:0;border-radius:50%;border:7px solid var(--tr);border-top-color:var(--inc);animation:giro .9s linear infinite}
+.logo{position:absolute;inset:32px;display:flex}
+.logo svg{width:100%;height:100%}
+.msg{font-size:17px;font-weight:600}
+@keyframes giro{to{transform:rotate(360deg)}}
+@keyframes latido{50%{opacity:.4}}
+/* Con "reducir movimiento" no gira, pero sigue indicando actividad */
+@media (prefers-reduced-motion:reduce){.aro{animation:latido 1.8s ease-in-out infinite!important}}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script src="compartido/datos.js"></script>
+<script src="compartido/marco.js"></script>
+<script src="compartido/formas.js"></script>
+<script src="compartido/logo.js"></script>
+<script>
+/* ?texto= cambia el mensaje. Pasados 8 segundos avisa de que está tardando */
+const texto=esc(new URLSearchParams(location.search).get('texto')||'Guardando tus datos…');
+function contenido(){
+  return `<div class="pant espera" role="status"><div class="rueda"><span class="aro" aria-hidden="true"></span><span class="logo" aria-hidden="true">${LOGO}</span></div>
+  <p class="msg">${texto}</p><p class="s detalle">Esto puede tardar unos segundos.</p></div>`;
+}
+Tuki.montar({titulo:'Cargando',pantalla:'',fab:false,barra:false,contenido,clic:()=>false});
+/* Se cambia solo el texto, para que el lector de pantalla lo anuncie */
+setTimeout(()=>document.querySelectorAll('.detalle').forEach(p=>p.textContent='Está tardando más de lo normal. No cierres la app.'),8000);
+</script>
+</body>
+</html>

@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <!--
+    Un proyecto por servicio. Las carpetas ordenan por tipo de archivo; la capa la decide el
+    espacio de nombres (Domain, Application, Infrastructure o Api) y sus reglas las revisa
+    Tuki.Tests/Architecture. Ver docs/arquitectura/arquitectura.md.
+  -->
+  <ItemGroup>
+    <PackageReference Include="EFCore.NamingConventions" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" PrivateAssets="all" />
+    <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Tuki.ServiceDefaults\Tuki.ServiceDefaults.csproj" />
+  </ItemGroup>
+</Project>

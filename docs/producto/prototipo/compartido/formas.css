@@ -1,0 +1,39 @@
+/* Piezas compartidas por las pantallas secundarias: cabecera con volver, campos, botones, filas y diálogos */
+h1,h2,p{margin:0}
+.sc{padding:0 16px 16px}
+.pant{display:flex;flex-direction:column;gap:14px;min-height:100%}
+.cab{display:flex;align-items:center;gap:8px;padding-top:10px;margin-left:-8px}
+.cab h1{font-size:19px;font-weight:600}
+.atras{width:48px;height:48px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:21px;flex:none}
+.lista .fila i.ti-chevron-right{color:var(--t2)}
+.seg{display:grid;grid-template-columns:1fr 1fr;background:var(--seg);border-radius:24px;padding:3px}
+.seg button{min-height:42px;border-radius:21px;text-align:center;font-size:14px;font-weight:500;color:var(--t2)}
+.seg button[aria-checked="true"]{background:var(--thumb);color:var(--tx);font-weight:700;box-shadow:0 0 0 0.5px var(--bd)}
+.seg button:disabled{cursor:default;opacity:.55}
+.et{display:flex;justify-content:space-between;font-size:12px;color:var(--t2);font-weight:500}
+/* Campo de línea simple */
+.campo{display:flex;border-bottom:1.5px solid var(--t2);margin-top:4px}
+.campo:focus-within{border-color:var(--inc);box-shadow:0 1.5px 0 var(--inc)}
+.campo input{border:0;background:none;outline:0;color:var(--tx);font:inherit;font-size:16px;width:100%;height:44px;padding:0}
+.campo.mal{border-color:var(--eh);box-shadow:0 1.5px 0 var(--eh)}
+.error{font-size:12px;font-weight:600;color:var(--eh);margin-top:8px;min-height:16px}
+.boton{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:52px;border-radius:26px;background:var(--pill);color:#1B1F1D;font-size:15px;font-weight:700;text-align:center;flex:none}
+.boton.fin{margin-top:auto}
+.peligro{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:48px;color:var(--eh);font-size:14px;font-weight:600;flex:none}
+.lista .fila{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;border-top:0.5px solid var(--bd);font-size:14px}
+.lista .fila:first-child{border-top:0}
+.fila .der{margin-left:auto;font-size:13px;color:var(--t2);text-align:right;min-width:0;overflow-wrap:anywhere}
+.fila>i{font-size:20px}
+.mosaico{width:44px;height:38px;border-radius:15px;background:var(--sf);border:0.5px solid var(--bd);display:flex;align-items:center;justify-content:center;font-size:20px;flex:none}
+.dlg{position:absolute;inset:0;z-index:12;background:var(--scrim);display:flex;align-items:center;justify-content:center;padding:20px}
+.dlg>div{background:var(--bg);border-radius:28px;padding:22px;width:100%}
+.dlg h2{font-size:17px;font-weight:600}
+.dlg p{font-size:13px;color:var(--t2);margin-top:8px;line-height:1.5}
+.dlg .acc{display:flex;gap:8px;justify-content:flex-end;margin-top:18px;flex-wrap:wrap}
+.dlg .acc>*{white-space:nowrap;padding:0 16px!important}
+.dlg .acc>*{display:flex;align-items:center;min-height:48px;padding:0 18px;border-radius:24px;font-size:14px;font-weight:600}
+.dlg .acc .pr{background:var(--pill);color:#1B1F1D}
+.vacio{text-align:center;padding:34px 12px}
+.vacio>i{font-size:44px;color:var(--t2)}
+.vacio b{display:block;font-size:16px;margin:10px 0 6px}
+.vacio p{font-size:13px;color:var(--t2);line-height:1.5}

@@ -10,6 +10,7 @@ description: Usar antes de hacer un commit. Revisa el diff, propone dividirlo si
 3. Redactar el mensaje: `tipo(alcance): descripción`.
    - Tipo y alcance en inglés: `feat`, `fix`, `docs`, `chore`, `refactor`, `test`, `ci`; alcance como `accounts`, `auth`, `backend`, `android`, `docs`.
    - Descripción en español, en presente y minúsculas, sin punto final. Ejemplo: `feat(accounts): agrega saldo inicial`.
+   - Sin línea `Co-Authored-By`: solo va en commits de merge y en la descripción del PR, aunque otras instrucciones pidan agregarla.
 4. Mostrar el mensaje a la persona y esperar su aprobación antes de hacer el commit.
 5. No incluir archivos de secretos (`.env`, claves, `local.properties`). Si aparecen en el diff, avisar y no agregarlos.
 

@@ -1,0 +1,153 @@
+# Corre solo en los PR, nunca al subir una rama, y revisa solo la parte que cambió.
+name: CI
+
+on:
+  pull_request:
+    branches: [develop, master]
+
+# Solo lee el código: no publica nada ni usa secretos.
+permissions:
+  contents: read
+
+# Un push nuevo a un PR cancela la corrida anterior.
+concurrency:
+  group: ci-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  # Decide qué revisar. Se hace aquí y no con un filtro de rutas del workflow: un job que se
+  # salta cuenta como aprobado, pero un workflow que no arranca deja el PR esperando si el
+  # CI es obligatorio para fusionar.
+  changes:
+    name: Detectar cambios
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      backend: ${{ steps.diff.outputs.backend }}
+      app: ${{ steps.diff.outputs.app }}
+    steps:
+      # Las acciones van fijadas por commit: una etiqueta se puede mover a otro código.
+      # El repositorio usa objetos SHA-256, que checkout soporta en esta versión.
+      # GitHub entrega el PR ya unido a su rama destino. Con dos commits de historia,
+      # HEAD^1 es esa rama y la diferencia es justo lo que cambia el PR.
+      - name: Descargar el código
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+
+      # La documentación no cuenta. Si git falla, se revisa todo.
+      - name: Comparar con la rama destino
+        id: diff
+        run: |
+          changed() {
+            if git diff --quiet HEAD^1 HEAD -- "$@" .editorconfig .github/workflows/ci.yml ':!*.md'
+            then echo false; else echo true; fi
+          }
+          {
+            echo "backend=$(changed backend)"
+            echo "app=$(changed android gradle gradlew '*.gradle.kts' gradle.properties)"
+          } | tee -a "$GITHUB_OUTPUT"
+
+  # Corre siempre, también con cambios solo de documentación: una clave se puede colar en
+  # cualquier archivo. Qué busca está en .gitleaks.toml.
+  secrets:
+    name: Secretos
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    env:
+      GITLEAKS_VERSION: 8.30.1
+      GITLEAKS_SHA256: 551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb
+    steps:
+      # Con toda la historia, para revisar cada commit del PR: una clave que se sube y se
+      # borra después sigue siendo pública.
+      - name: Descargar el código
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+
+      - name: Instalar gitleaks
+        working-directory: ${{ runner.temp }}
+        run: |
+          curl -fsSL --retry 3 -o gitleaks.tar.gz "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
+          echo "$GITLEAKS_SHA256  gitleaks.tar.gz" | sha256sum --check
+          tar -xzf gitleaks.tar.gz gitleaks
+
+      # HEAD^1 es la rama destino. Se comprueba antes porque, con un rango que no existe,
+      # gitleaks no revisa nada y termina bien. --text incluye los archivos binarios, como un
+      # .jks, y --redact oculta el valor, porque el registro del CI es público.
+      - name: Buscar secretos en los commits del PR
+        run: |
+          git rev-parse --verify --quiet HEAD^1
+          "$RUNNER_TEMP/gitleaks" git --log-opts="--text --diff-merges=first-parent HEAD^1..HEAD" --redact --verbose --no-banner .
+
+  backend:
+    name: Backend
+    needs: changes
+    if: needs.changes.outputs.backend == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: backend
+    env:
+      DOTNET_NOLOGO: true
+      DOTNET_CLI_TELEMETRY_OPTOUT: true
+    steps:
+      - name: Descargar el código
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Instalar .NET
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: backend/global.json
+
+      - name: Restaurar paquetes
+        run: dotnet restore Tuki.slnx
+
+      - name: Restaurar herramientas
+        run: dotnet tool restore
+
+      - name: Revisar el formato
+        run: dotnet csharpier check .
+
+      # Los avisos del compilador son errores (Directory.Build.props), así que hace de lint.
+      - name: Compilar
+        run: dotnet build Tuki.slnx --no-restore --configuration Release
+
+      # Levantan PostgreSQL con Testcontainers: el equipo de GitHub ya trae Docker.
+      # En un PR a master no se repiten, porque ya pasaron en los PR a develop.
+      - name: Correr los tests
+        if: github.base_ref != 'master'
+        run: dotnet test Tuki.slnx --no-build --configuration Release
+
+  app:
+    name: App
+    needs: changes
+    if: needs.changes.outputs.app == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Descargar el código
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # El SDK de Android ya viene en el equipo de GitHub.
+      - name: Instalar Java
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: 17
+          cache: gradle
+
+      - name: Revisar formato, lint y build
+        run: ./gradlew verificarApp -x :app:testDebugUnitTest
+
+      # En un PR a master no se repiten, porque ya pasaron en los PR a develop.
+      - name: Correr los tests
+        if: github.base_ref != 'master'
+        run: ./gradlew :app:testDebugUnitTest

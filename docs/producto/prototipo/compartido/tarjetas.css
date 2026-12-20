@@ -1,0 +1,39 @@
+/* Tarjetas de cuenta, compartidas por Cuentas y Nueva cuenta */
+.tile{container-type:inline-size;min-width:0;position:relative;overflow:hidden;min-height:100px;background:var(--sf);border:0.5px solid var(--bd);padding:10px 12px;display:flex;flex-direction:column;justify-content:space-between;gap:4px}
+.tile .nom{position:relative;z-index:1;font-size:13px;font-weight:500;line-height:1.25;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere}
+/* El monto se achica si la tarjeta es angosta o la cifra es larga: nunca se corta */
+.tile .mon{position:relative;z-index:1;font-size:min(15px,11.5cqi);font-weight:700;white-space:nowrap}
+.tile .mon.largo{font-size:min(13px,9.4cqi)}
+.total{font-size:min(30px,9cqi);font-weight:700;line-height:1.25;white-space:nowrap}
+/* Cada categoría se distingue por su forma y su tono. Solo colores de la paleta de Tuki:
+   --c es el fondo, --a el detalle lima y --m el marco o las costuras */
+.p{--a:#C7F25A;--m:#DDE2D8;--ef:#EAF4CF;--efm:#A9B89A;--ta:#E9ECE3;--bi:#FFFFFF;--pe:#FFFFFF}
+.p.d{--a:#C7F25A;--m:#2C5446;--ef:#24473A;--efm:#6E9183;--ta:#12201C;--bi:#1C332E;--pe:#1C332E}
+[data-g=efectivo]{--c:var(--ef)}
+[data-g=tarjetas]{--c:var(--ta)}
+[data-g=billeteras]{--c:var(--bi)}
+[data-g=personas]{--c:var(--pe)}
+.punto{width:30px;height:30px;border-radius:10px;background:var(--c);border:0.5px solid var(--bd);display:flex;align-items:center;justify-content:center;font-size:17px;flex:none}
+.tile[data-g]{background:var(--c)}
+.tile .marca{color:var(--t2)}
+/* Tarjeta bancaria: chip y señal sin contacto */
+.tarjetas{border-radius:14px}
+.chip1{width:24px;height:18px;border-radius:5px;background:var(--a)}
+.marca{position:absolute;top:10px;right:10px;font-size:18px}
+.tarjetas .marca{transform:rotate(90deg)}
+/* Efectivo: billetera de cuero, con costuras y una correa con broche */
+.tile.efectivo{border-radius:10px 22px 22px 10px;padding:14px 16px}
+.efectivo::before{content:"";position:absolute;inset:5px;border:1px dashed var(--efm);border-radius:6px 17px 17px 6px}
+.efectivo::after{content:"";position:absolute;right:0;top:38px;width:36px;height:26px;border-radius:13px 0 0 13px;background:radial-gradient(circle at 13px 50%,#1B1F1D 0 4px,var(--a) 5px)}
+.efectivo .nom{padding-right:22px}
+/* Billetera digital: un celular */
+.tile.billeteras{border:3px solid var(--m);border-radius:22px;padding-top:14px}
+.billeteras::before{content:"";position:absolute;left:50%;top:0;transform:translateX(-50%);width:38px;height:8px;border-radius:0 0 8px 8px;background:var(--m)}
+.billeteras .nom{padding-right:24px}
+.billeteras .marca{top:14px}
+.personas{border-radius:28px;align-items:center;text-align:center;min-height:120px}
+.personas .nom{max-width:100%}
+.inicial{width:36px;height:36px;border-radius:50%;background:var(--a);color:#1B1F1D;display:flex;align-items:center;justify-content:center;font-weight:600;font-size:14px}
+.rel{font-size:11px;color:var(--t2)}
+.tile.nuevo{border:1px dashed var(--t2);background:none;align-items:center;justify-content:center;color:var(--t2);font-size:12px}
+.tile.nuevo::before,.tile.nuevo::after{content:none}
