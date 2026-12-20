@@ -26,4 +26,62 @@
     <!-- Acciones comunes. -->
     <string name="action_cancel">Cancelar</string>
     <string name="action_close">Cerrar</string>
+    <string name="action_back">Volver</string>
+    <string name="action_retry">Reintentar</string>
+
+    <!-- Bienvenida (sin sesión). -->
+    <string name="welcome_title">Tu dinero claro,\nen un solo lugar</string>
+    <string name="welcome_subtitle">Anota gastos e ingresos y mira cuánto tienes en cada cuenta.</string>
+    <string name="welcome_card_cash">Efectivo</string>
+    <string name="welcome_card_cash_amount">Bs 450,00</string>
+    <string name="welcome_card_wallet">Billetera</string>
+    <string name="welcome_card_wallet_amount">Bs 3.200,40</string>
+    <string name="welcome_card_debit">Débito</string>
+    <string name="welcome_card_debit_amount">Bs 1.850,00</string>
+    <string name="auth_continue_google">Continuar con Google</string>
+    <string name="auth_continue_github">Continuar con GitHub</string>
+    <string name="auth_continue_email">Continuar con correo</string>
+    <string name="auth_provider_google">Google</string>
+    <string name="auth_provider_github">GitHub</string>
+    <string name="auth_provider_notice">En la app, aquí se abre %1$s.</string>
+    <string name="auth_retry_notice">En la app, aquí se vuelve a intentar.</string>
+
+    <!-- Acceso con correo (entrar y crear cuenta). -->
+    <string name="auth_login_title_prefix">Hola de</string>
+    <string name="auth_login_title_highlight">nuevo</string>
+    <string name="auth_login_subtitle">Entra para ver cómo van tus cuentas.</string>
+    <string name="auth_register_title_prefix">Crea tu </string>
+    <string name="auth_register_title_highlight">cuenta</string>
+    <string name="auth_field_name">Nombre</string>
+    <string name="auth_field_name_placeholder">Tu nombre</string>
+    <string name="auth_field_email">Correo</string>
+    <string name="auth_field_email_placeholder">nombre@correo.com</string>
+    <string name="auth_field_password">Contraseña</string>
+    <string name="auth_field_confirm_password">Confirmar contraseña</string>
+    <string name="auth_show_password">Mostrar contraseña</string>
+    <string name="auth_hide_password">Ocultar contraseña</string>
+    <string name="auth_submit_login">Entrar</string>
+    <string name="auth_submit_register">Crear cuenta</string>
+    <string name="auth_or_continue_with">o continúa con</string>
+    <string name="auth_no_account_prompt">¿No tienes cuenta?</string>
+    <string name="auth_switch_to_register">Créala</string>
+    <string name="auth_has_account_prompt">¿Ya tienes cuenta?</string>
+    <string name="auth_switch_to_login">Entra</string>
+
+    <!-- Validación y errores de acceso. -->
+    <string name="auth_error_name_required">Escribe tu nombre.</string>
+    <string name="auth_error_email_invalid">Escribe un correo válido.</string>
+    <string name="auth_error_password_required">Escribe tu contraseña.</string>
+    <string name="auth_password_min_length">Mínimo 8 caracteres.</string>
+    <string name="auth_password_ready">Contraseña lista.</string>
+    <plurals name="auth_password_chars_remaining">
+        <item quantity="one">Falta %1$d carácter.</item>
+        <item quantity="other">Faltan %1$d caracteres.</item>
+    </plurals>
+    <string name="auth_error_password_mismatch">Las contraseñas no coinciden.</string>
+    <string name="auth_error_password_confirm_required">Repite la contraseña.</string>
+    <string name="auth_password_match">Las contraseñas coinciden.</string>
+    <string name="auth_error_credentials">Correo o contraseña incorrectos.</string>
+    <string name="auth_error_no_connection">No hay conexión. Revisa tu internet.</string>
+    <string name="auth_error_email_taken">Ese correo ya tiene una cuenta.</string>
 </resources>
