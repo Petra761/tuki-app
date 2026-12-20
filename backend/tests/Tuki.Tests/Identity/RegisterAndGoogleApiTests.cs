@@ -10,8 +10,9 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Tuki.Tests.Support;
 using DemoDataSeeder = identity::Tuki.Identity.Infrastructure.DemoDataSeeder;
-using GoogleIdentity = identity::Tuki.Identity.Application.GoogleIdentity;
+using IGitHubCodeExchanger = identity::Tuki.Identity.Application.IGitHubCodeExchanger;
 using IGoogleTokenValidator = identity::Tuki.Identity.Application.IGoogleTokenValidator;
+using ProviderIdentity = identity::Tuki.Identity.Application.ProviderIdentity;
 
 namespace Tuki.Tests.Identity;
 
@@ -33,6 +34,8 @@ public sealed class RegisterAndGoogleApiTests(PostgresFixture postgres) : IAsync
             {
                 services.RemoveAll<IGoogleTokenValidator>();
                 services.AddSingleton<IGoogleTokenValidator, FakeGoogleValidator>();
+                services.RemoveAll<IGitHubCodeExchanger>();
+                services.AddSingleton<IGitHubCodeExchanger, FakeGitHubExchanger>();
             })
         );
         _googleClient = _withGoogle.CreateClient();
@@ -200,6 +203,52 @@ public sealed class RegisterAndGoogleApiTests(PostgresFixture postgres) : IAsync
         await ProblemAssert.Is(response, HttpStatusCode.Unauthorized, "invalid_google_token");
     }
 
+    [Fact]
+    public async Task GitHub_with_a_valid_code_creates_the_user_and_returns_the_session()
+    {
+        var response = await _googleClient.PostAsJsonAsync("/api/v1/auth/github", new { code = "codigo-valido" });
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var session = await response.Content.ReadFromJsonAsync<JsonElement>();
+        Assert.Equal("github.nuevo@tuki.test", session.GetProperty("user").GetProperty("email").GetString());
+    }
+
+    [Fact]
+    public async Task GitHub_with_an_invalid_code_is_invalid_github_code_problem()
+    {
+        var response = await _googleClient.PostAsJsonAsync("/api/v1/auth/github", new { code = "codigo-falso" });
+
+        await ProblemAssert.Is(response, HttpStatusCode.Unauthorized, "invalid_github_code");
+    }
+
+    [Fact]
+    public async Task GitHub_without_a_code_is_validation_problem()
+    {
+        var response = await _googleClient.PostAsJsonAsync("/api/v1/auth/github", new { });
+
+        await ProblemAssert.Is(response, HttpStatusCode.BadRequest, "validation_error");
+    }
+
+    [Fact]
+    public async Task GitHub_without_configured_credentials_rejects_every_code()
+    {
+        var response = await _client.PostAsJsonAsync("/api/v1/auth/github", new { code = "cualquiera" });
+
+        await ProblemAssert.Is(response, HttpStatusCode.Unauthorized, "invalid_github_code");
+    }
+
+    private sealed class FakeGitHubExchanger : IGitHubCodeExchanger
+    {
+        public Task<ProviderIdentity?> ExchangeAsync(
+            string code,
+            string? redirectUri,
+            CancellationToken cancellationToken
+        ) =>
+            Task.FromResult<ProviderIdentity?>(
+                code == "codigo-valido" ? new ProviderIdentity("github.nuevo@tuki.test", true, "Gabi Hub") : null
+            );
+    }
+
     private sealed class FakeGoogleValidator : IGoogleTokenValidator
     {
         public const string NewUser = "token-usuario-nuevo";
@@ -207,13 +256,13 @@ public sealed class RegisterAndGoogleApiTests(PostgresFixture postgres) : IAsync
         public const string Ana = "token-ana";
         public const string Unverified = "token-sin-verificar";
 
-        public Task<GoogleIdentity?> ValidateAsync(string idToken, CancellationToken cancellationToken) =>
-            Task.FromResult<GoogleIdentity?>(
+        public Task<ProviderIdentity?> ValidateAsync(string idToken, CancellationToken cancellationToken) =>
+            Task.FromResult<ProviderIdentity?>(
                 idToken switch
                 {
-                    NewUser => new GoogleIdentity(NewUserEmail, true, "Gloria Google"),
-                    Ana => new GoogleIdentity("ana@tuki.test", true, "Ana Rojas"),
-                    Unverified => new GoogleIdentity("ana@tuki.test", false, "Ana Rojas"),
+                    NewUser => new ProviderIdentity(NewUserEmail, true, "Gloria Google"),
+                    Ana => new ProviderIdentity("ana@tuki.test", true, "Ana Rojas"),
+                    Unverified => new ProviderIdentity("ana@tuki.test", false, "Ana Rojas"),
                     _ => null,
                 }
             );

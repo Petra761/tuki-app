@@ -52,6 +52,7 @@ public sealed class GatewayTests(GatewayFixture fixture) : IClassFixture<Gateway
     [Theory]
     [InlineData("/api/v1/auth/login")]
     [InlineData("/api/v1/auth/google")]
+    [InlineData("/api/v1/auth/github")]
     public async Task Auth_routes_do_not_need_a_session(string path)
     {
         var reply = await _client.GetFromJsonAsync<StubReply>(path);

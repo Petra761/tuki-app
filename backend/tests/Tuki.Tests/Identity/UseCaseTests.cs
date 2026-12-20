@@ -144,9 +144,9 @@ internal sealed class FakeTokens : ITokenIssuer
     public IssuedToken Issue(User user) => new($"token-de-{user.Id}", 60);
 }
 
-internal sealed class FakeGoogle(GoogleIdentity? identity) : IGoogleTokenValidator
+internal sealed class FakeGoogle(ProviderIdentity? identity) : IGoogleTokenValidator
 {
-    public Task<GoogleIdentity?> ValidateAsync(string idToken, CancellationToken cancellationToken) =>
+    public Task<ProviderIdentity?> ValidateAsync(string idToken, CancellationToken cancellationToken) =>
         Task.FromResult(idToken == "token-valido" ? identity : null);
 }
 
@@ -211,14 +211,14 @@ public sealed class LoginWithGoogleUseCaseTests
         PasswordHash = "hash:secreta",
     };
 
-    private static LoginWithGoogleUseCase Build(FakeUsers users, GoogleIdentity? identity) =>
+    private static LoginWithGoogleUseCase Build(FakeUsers users, ProviderIdentity? identity) =>
         new(new FakeGoogle(identity), users, new FakeTokens(), TimeProvider.System);
 
     [Fact]
     public async Task An_invalid_token_returns_no_session()
     {
         var users = new FakeUsers(Ana);
-        var google = Build(users, new GoogleIdentity("ana@tuki.test", true, "Ana"));
+        var google = Build(users, new ProviderIdentity("ana@tuki.test", true, "Ana"));
 
         Assert.Null(await google.ExecuteAsync("token-falso", CancellationToken.None));
     }
@@ -227,7 +227,7 @@ public sealed class LoginWithGoogleUseCaseTests
     public async Task An_unverified_email_returns_no_session_even_if_the_user_exists()
     {
         var users = new FakeUsers(Ana);
-        var google = Build(users, new GoogleIdentity("ana@tuki.test", false, "Ana"));
+        var google = Build(users, new ProviderIdentity("ana@tuki.test", false, "Ana"));
 
         Assert.Null(await google.ExecuteAsync("token-valido", CancellationToken.None));
     }
@@ -236,7 +236,7 @@ public sealed class LoginWithGoogleUseCaseTests
     public async Task A_known_email_enters_the_existing_account()
     {
         var users = new FakeUsers(Ana);
-        var google = Build(users, new GoogleIdentity("Ana@Tuki.Test", true, "Ana Google"));
+        var google = Build(users, new ProviderIdentity("Ana@Tuki.Test", true, "Ana Google"));
 
         var session = await google.ExecuteAsync("token-valido", CancellationToken.None);
 
@@ -248,7 +248,7 @@ public sealed class LoginWithGoogleUseCaseTests
     public async Task The_first_time_creates_a_user_without_password_and_its_tenant()
     {
         var users = new FakeUsers(Ana);
-        var google = Build(users, new GoogleIdentity("Carla@Tuki.Test", true, "Carla"));
+        var google = Build(users, new ProviderIdentity("Carla@Tuki.Test", true, "Carla"));
 
         var session = await google.ExecuteAsync("token-valido", CancellationToken.None);
 
@@ -263,11 +263,76 @@ public sealed class LoginWithGoogleUseCaseTests
     public async Task A_missing_name_falls_back_to_the_email_for_the_tenant_name()
     {
         var users = new FakeUsers();
-        var google = Build(users, new GoogleIdentity("sin.nombre@tuki.test", true, null));
+        var google = Build(users, new ProviderIdentity("sin.nombre@tuki.test", true, null));
 
         await google.ExecuteAsync("token-valido", CancellationToken.None);
 
         Assert.Null(users.Added!.Name);
         Assert.Equal("Hogar de sin.nombre", Assert.Single(users.AddedTenants).Name);
+    }
+}
+
+internal sealed class FakeGitHub(ProviderIdentity? identity) : IGitHubCodeExchanger
+{
+    public string? LastRedirectUri { get; private set; }
+
+    public Task<ProviderIdentity?> ExchangeAsync(string code, string? redirectUri, CancellationToken cancellationToken)
+    {
+        LastRedirectUri = redirectUri;
+        return Task.FromResult(code == "codigo-valido" ? identity : null);
+    }
+}
+
+public sealed class LoginWithGitHubUseCaseTests
+{
+    private static readonly User Ana = new()
+    {
+        Id = Guid.NewGuid(),
+        TenantId = Guid.NewGuid(),
+        Email = "ana@tuki.test",
+        PasswordHash = "hash:secreta",
+    };
+
+    [Fact]
+    public async Task An_invalid_code_returns_no_session()
+    {
+        var github = new LoginWithGitHubUseCase(
+            new FakeGitHub(new ProviderIdentity("ana@tuki.test", true, "Ana")),
+            new FakeUsers(Ana),
+            new FakeTokens(),
+            TimeProvider.System
+        );
+
+        Assert.Null(await github.ExecuteAsync("codigo-falso", null, CancellationToken.None));
+    }
+
+    [Fact]
+    public async Task A_known_email_enters_the_existing_account_and_forwards_the_redirect_uri()
+    {
+        var exchanger = new FakeGitHub(new ProviderIdentity("Ana@tuki.test", true, "Ana"));
+        var github = new LoginWithGitHubUseCase(exchanger, new FakeUsers(Ana), new FakeTokens(), TimeProvider.System);
+
+        var session = await github.ExecuteAsync("codigo-valido", "tuki://oauth/github", CancellationToken.None);
+
+        Assert.Equal(Ana.Id, session!.User.Id);
+        Assert.Equal("tuki://oauth/github", exchanger.LastRedirectUri);
+    }
+
+    [Fact]
+    public async Task The_first_time_creates_the_user_and_its_tenant()
+    {
+        var users = new FakeUsers(Ana);
+        var github = new LoginWithGitHubUseCase(
+            new FakeGitHub(new ProviderIdentity("nuevo@tuki.test", true, "Nuevo")),
+            users,
+            new FakeTokens(),
+            TimeProvider.System
+        );
+
+        var session = await github.ExecuteAsync("codigo-valido", null, CancellationToken.None);
+
+        Assert.Equal(users.Added!.Id, session!.User.Id);
+        Assert.Single(users.AddedTenants);
+        Assert.Null(users.Added.PasswordHash);
     }
 }

@@ -107,6 +107,38 @@ curl -X POST localhost:8080/api/v1/auth/register -H "Content-Type: application/j
 
 `POST /api/v1/auth/google` recibe `{"idToken": "..."}`, el ID token que entrega Google a la app. Se valida contra `Google__ClientId` (en `.env`): sin él, o con un token que Google no acepta, responde `401` con `code: invalid_google_token`. La primera vez crea el usuario y su tenant; si el correo ya existe, entra a esa cuenta. Solo se acepta un correo que Google haya verificado.
 
+## Configurar el acceso con Google y GitHub
+
+Sin esta configuración el registro y el login con correo funcionan, pero `POST /auth/google` y `POST /auth/github` rechazan todo con `401`. Los valores van en `backend/.env` (que no se sube); nunca en `appsettings` ni en el chat.
+
+### Google (TK-28)
+
+1. Entra a [Google Cloud Console](https://console.cloud.google.com/) y crea un proyecto llamado `Tuki`.
+2. Ve a **APIs y servicios → Pantalla de consentimiento de OAuth**. Elige **Externo**, completa el nombre de la app y tu correo, y en **Usuarios de prueba** agrega los correos con los que se va a probar (mientras la app esté en modo prueba, solo ellos pueden entrar).
+3. Ve a **Credenciales → Crear credenciales → ID de cliente de OAuth → Aplicación web**. Ponle el nombre `Tuki backend`; no necesita orígenes ni URI de redirección. Copia el **ID de cliente** (termina en `.apps.googleusercontent.com`).
+4. Crea otro ID de cliente, tipo **Android**, con el paquete `bo.tuki.app` y la huella SHA-1 del keystore de depuración de quien prueba la app (`keytool -list -v -keystore ~/.android/debug.keystore -alias androiddebugkey -storepass android -keypass android`). Este no se usa en el backend, pero sin él Google no deja entrar desde la app.
+5. En `backend/.env` pon `Google__ClientId=<el ID de cliente de tipo Web>`.
+6. La app (Credential Manager) debe pedir el token con ese mismo ID de tipo Web como `serverClientId`; si usa otro, el backend lo rechaza porque no fue emitido para él.
+
+El ID de cliente no es un secreto, así que se puede compartir por chat.
+
+### GitHub (TK-66)
+
+1. Entra a [GitHub → Settings → Developer settings → OAuth Apps](https://github.com/settings/developers) y crea una **New OAuth App**.
+2. Nombre `Tuki`, **Homepage URL** la del repositorio y **Authorization callback URL** `tuki://oauth/github` (la dirección a la que GitHub devuelve a la app; la app debe registrar ese esquema).
+3. Crea la app y copia el **Client ID**. Luego pulsa **Generate a new client secret** y cópialo en ese momento: GitHub no lo vuelve a mostrar.
+4. En `backend/.env` pon `GitHub__ClientId=<Client ID>` y `GitHub__ClientSecret=<Client secret>`.
+5. La app abre en el navegador `https://github.com/login/oauth/authorize?client_id=<Client ID>&scope=user:email&redirect_uri=tuki://oauth/github`, recibe el `code` en esa dirección y lo envía a `POST /auth/github` con el cuerpo `{"code": "...", "redirectUri": "tuki://oauth/github"}`.
+
+El Client secret **sí es un secreto**: ponlo tú mismo en el `.env`, no lo pegues en chats ni en tickets. Para el despliegue, va como variable de entorno del servicio Identity.
+
+Se prueban con `curl`, usando un `idToken` o un `code` reales:
+
+```bash
+curl -X POST localhost:8080/api/v1/auth/google -H "Content-Type: application/json" -d '{"idToken":"<idToken de Google>"}'
+curl -X POST localhost:8080/api/v1/auth/github -H "Content-Type: application/json" -d '{"code":"<code de GitHub>"}'
+```
+
 ## Probar las cuentas
 
 Con el mismo token se listan las cuentas. La primera vez que un tenant entra, Finance le crea tres en cero: Efectivo, Tarjeta y Billetera digital.

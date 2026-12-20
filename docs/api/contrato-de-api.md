@@ -42,6 +42,7 @@ Todas las respuestas de error usan ProblemDetails (RFC 9457) con un campo `code`
 | 401 | `unauthorized` | Falta el token, no es válido o venció |
 | 401 | `invalid_credentials` | Correo o contraseña incorrectos |
 | 401 | `invalid_google_token` | Google no validó el token |
+| 401 | `invalid_github_code` | GitHub rechazó el código o la cuenta no tiene correo verificado |
 | 404 | `not_found` | No existe o es de otro tenant |
 | 409 | `duplicate_name` | Cuenta o categoría con un nombre ya usado |
 | 409 | `email_taken` | El correo ya está registrado |
@@ -58,7 +59,7 @@ Las historias de la app están en [Backlog del sprint 3](../producto/backlog.md)
 
 | Historia | Endpoint |
 | -------- | -------- |
-| Acceder a la app | `POST /auth/login`, `POST /auth/register` y `POST /auth/google`; cerrar sesión no tiene endpoint, la app borra el token |
+| Acceder a la app | `POST /auth/login`, `POST /auth/register`, `POST /auth/google` y `POST /auth/github`; cerrar sesión no tiene endpoint, la app borra el token |
 | Gestionar mis cuentas | `GET /accounts`, `POST /accounts`, `GET /accounts/{id}`, `PUT /accounts/{id}` y `POST /accounts/{id}/archive` |
 | Mis categorías | `GET /categories`, `POST /categories`, `PUT /categories/{id}` y `DELETE /categories/{id}` |
 | Registrar y ver mis movimientos | `POST /movements` y `GET /movements?from=&to=`; el saldo de la cuenta se calcula dentro de crear, editar y eliminar |

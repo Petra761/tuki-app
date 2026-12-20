@@ -8,8 +8,12 @@ namespace Tuki.Identity.Api;
 [ApiController]
 [Route("api/v1/auth")]
 [AllowAnonymous]
-public sealed class AuthController(LoginUseCase login, RegisterUseCase register, LoginWithGoogleUseCase loginWithGoogle)
-    : ControllerBase
+public sealed class AuthController(
+    LoginUseCase login,
+    RegisterUseCase register,
+    LoginWithGoogleUseCase loginWithGoogle,
+    LoginWithGitHubUseCase loginWithGitHub
+) : ControllerBase
 {
     [HttpPost("login")]
     public async Task<IActionResult> Login(LoginRequest request, CancellationToken cancellationToken)
@@ -49,6 +53,20 @@ public sealed class AuthController(LoginUseCase login, RegisterUseCase register,
                 StatusCodes.Status401Unauthorized,
                 ErrorCodes.InvalidGoogleToken,
                 "Google no validó el inicio de sesión."
+            )
+            : Ok(SessionResponse.From(session));
+    }
+
+    [HttpPost("github")]
+    public async Task<IActionResult> GitHub(GitHubLoginRequest request, CancellationToken cancellationToken)
+    {
+        var session = await loginWithGitHub.ExecuteAsync(request.Code, request.RedirectUri, cancellationToken);
+
+        return session is null
+            ? this.ProblemWithCode(
+                StatusCodes.Status401Unauthorized,
+                ErrorCodes.InvalidGitHubCode,
+                "GitHub no validó el inicio de sesión."
             )
             : Ok(SessionResponse.From(session));
     }
