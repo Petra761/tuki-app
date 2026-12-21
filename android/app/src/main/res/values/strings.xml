@@ -140,4 +140,32 @@
     <string name="auth_error_credentials">Correo o contraseña incorrectos.</string>
     <string name="auth_error_no_connection">No hay conexión. Revisa tu internet.</string>
     <string name="auth_error_email_taken">Ese correo ya tiene una cuenta.</string>
+
+    <!-- Cuentas (TK-68). Los textos de los montos se formatean desde MoneyCents. -->
+    <string name="currency_symbol">Bs</string>
+    <string name="accounts_add_account">Agregar cuenta</string>
+    <string name="accounts_total_balance">Balance total</string>
+    <string name="accounts_section_cash">Efectivo</string>
+    <string name="accounts_section_cards">Tarjetas</string>
+    <string name="accounts_section_wallets">Billeteras digitales</string>
+    <string name="accounts_section_people">Personas</string>
+    <string name="accounts_no_accounts_section">Sin cuentas</string>
+    <string name="accounts_add">Agregar</string>
+    <string name="accounts_add_person">Persona</string>
+    <string name="accounts_owes_you">Te debe</string>
+    <string name="accounts_you_owe">Le debes</string>
+    <string name="accounts_excluded_from_total">No cuenta en el total</string>
+    <string name="accounts_edit_account">Editar cuenta</string>
+    <string name="accounts_tile_description">%1$s, saldo %2$s. Ver movimientos</string>
+    <string name="accounts_person_tile_description">%1$s, %2$s %3$s. Ver movimientos</string>
+    <string name="accounts_empty_title">Todavía no tienes cuentas</string>
+    <string name="accounts_empty_message">Crea la primera para empezar a registrar tu dinero.</string>
+    <string name="accounts_create_first">Crear cuenta</string>
+    <string name="accounts_error_title">Sin conexión</string>
+    <string name="accounts_error_message">No pudimos cargar tus cuentas. Revisa tu conexión e inténtalo de nuevo.</string>
+    <string name="accounts_error_service_message">El servidor no responde ahora. Intenta de nuevo.</string>
+    <string name="accounts_error_generic_title">No se pudieron cargar tus cuentas</string>
+    <string name="accounts_error_generic_message">Inténtalo de nuevo en unos minutos.</string>
+    <string name="title_new_account">Nueva cuenta</string>
+    <string name="title_edit_account">Editar cuenta</string>
 </resources>
