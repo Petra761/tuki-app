@@ -8,6 +8,10 @@ import androidx.navigation.compose.composable
 import androidx.navigation.toRoute
 import bo.tuki.app.feature.accounts.ui.AccountsRoute
 import bo.tuki.app.feature.accounts.ui.AccountsScreen
+import bo.tuki.app.feature.accounts.ui.EditAccountRoute
+import bo.tuki.app.feature.accounts.ui.EditAccountScreen
+import bo.tuki.app.feature.accounts.ui.NewAccountRoute
+import bo.tuki.app.feature.accounts.ui.NewAccountScreen
 import bo.tuki.app.feature.auth.ui.LoginRoute
 import bo.tuki.app.feature.auth.ui.LoginScreen
 import bo.tuki.app.feature.auth.ui.WelcomeRoute
@@ -48,8 +52,32 @@ fun TukiNavHost(
         }
         composable<HomeRoute> { HomeScreen() }
         composable<MovementsRoute> { MovementsScreen() }
-        composable<AccountsRoute> { AccountsScreen() }
+        composable<AccountsRoute> {
+            AccountsScreen(
+                onOpenNewAccount = { kind ->
+                    navController.navigate(NewAccountRoute(kind?.code)) { launchSingleTop = true }
+                },
+                onEditAccount = { accountId ->
+                    navController.navigate(EditAccountRoute(accountId)) { launchSingleTop = true }
+                },
+                onOpenMovements = {
+                    navController.navigate(MovementsRoute) { launchSingleTop = true }
+                },
+            )
+        }
         composable<MoreRoute> { MoreScreen() }
+        composable<NewAccountRoute> { entry ->
+            NewAccountScreen(
+                kind = entry.toRoute<NewAccountRoute>().kind,
+                onClose = { navController.popBackStack() },
+            )
+        }
+        composable<EditAccountRoute> { entry ->
+            EditAccountScreen(
+                accountId = entry.toRoute<EditAccountRoute>().accountId,
+                onClose = { navController.popBackStack() },
+            )
+        }
         composable<NewMovementRoute> { entry ->
             NewMovementScreen(
                 type = entry.toRoute<NewMovementRoute>().type,
