@@ -42,3 +42,32 @@ internal fun addTileLabel(kind: AccountKind): String = when (kind) {
     AccountKind.PERSON -> stringResource(R.string.accounts_add_person)
     else -> stringResource(R.string.accounts_add)
 }
+
+// En el formulario las etiquetas son singular, como en el prototipo de nueva cuenta.
+@Composable
+internal fun formCategoryLabel(kind: AccountKind): String = when (kind) {
+    AccountKind.CASH -> stringResource(R.string.accounts_section_cash)
+    AccountKind.CARD -> stringResource(R.string.account_category_card)
+    AccountKind.DIGITAL_WALLET -> stringResource(R.string.account_category_wallet)
+    AccountKind.PERSON -> stringResource(R.string.account_category_person)
+}
+
+@Composable
+internal fun namePlaceholder(kind: AccountKind): String = when (kind) {
+    AccountKind.CASH -> stringResource(R.string.account_name_placeholder_cash)
+    AccountKind.CARD -> stringResource(R.string.account_name_placeholder_card)
+    AccountKind.DIGITAL_WALLET -> stringResource(R.string.account_name_placeholder_wallet)
+    AccountKind.PERSON -> stringResource(R.string.account_name_placeholder_person)
+}
+
+@Composable
+internal fun directionPositiveLabel(kind: AccountKind): String = when (kind) {
+    AccountKind.PERSON -> stringResource(R.string.account_direction_owes_me)
+    else -> stringResource(R.string.account_direction_have)
+}
+
+@Composable
+internal fun directionNegativeLabel(kind: AccountKind): String = when (kind) {
+    AccountKind.PERSON -> stringResource(R.string.account_direction_i_owe)
+    else -> stringResource(R.string.account_direction_owe)
+}
