@@ -30,14 +30,26 @@ class AccountInputValidatorTest {
         )
         assertEquals(
             mapOf("initialBalanceCents" to AccountValidationError.AMOUNT_OUT_OF_RANGE.name),
-            AccountInputValidator.validateNew(valid.copy(initialBalanceCents = MoneyCents.MAX_CENTS + 1)),
+            AccountInputValidator.validateNew(
+                valid.copy(
+                    initialBalanceCents =
+                        MoneyCents.MAX_CENTS + 1,
+                ),
+            ),
         )
         assertEquals(
             mapOf("initialBalanceCents" to AccountValidationError.AMOUNT_OUT_OF_RANGE.name),
-            AccountInputValidator.validateNew(valid.copy(initialBalanceCents = -MoneyCents.MAX_CENTS - 1)),
+            AccountInputValidator.validateNew(
+                valid.copy(
+                    initialBalanceCents =
+                        -MoneyCents.MAX_CENTS - 1,
+                ),
+            ),
         )
         assertTrue(
-            AccountInputValidator.validateNew(valid.copy(initialBalanceCents = -MoneyCents.MAX_CENTS))
+            AccountInputValidator.validateNew(
+                valid.copy(initialBalanceCents = -MoneyCents.MAX_CENTS),
+            )
                 .isEmpty(),
         )
     }

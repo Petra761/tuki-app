@@ -7,11 +7,7 @@ import kotlin.math.abs
 object MoneyCents {
     const val MAX_CENTS: Long = 9_999_999_999
 
-    fun format(
-        cents: Long,
-        currencySymbol: String,
-        showPositiveSign: Boolean = false,
-    ): String {
+    fun format(cents: Long, currencySymbol: String, showPositiveSign: Boolean = false): String {
         val negative = cents < 0
         val absolute = abs(cents)
         val whole = absolute / 100
@@ -38,6 +34,7 @@ object MoneyCents {
                 sign = -1L
                 working = working.drop(1)
             }
+
             working.startsWith('+') -> working = working.drop(1)
         }
 

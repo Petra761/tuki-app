@@ -8,11 +8,7 @@ data class NewAccountInput(
     val includeInTotal: Boolean,
 )
 
-data class UpdateAccountInput(
-    val name: String,
-    val kind: AccountKind,
-    val includeInTotal: Boolean,
-)
+data class UpdateAccountInput(val name: String, val kind: AccountKind, val includeInTotal: Boolean)
 
 // Contrato de datos de la feature. La implementación usa Retrofit; las pruebas usan un fake.
 interface AccountsRepository {

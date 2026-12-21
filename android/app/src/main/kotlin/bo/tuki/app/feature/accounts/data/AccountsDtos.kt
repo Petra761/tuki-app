@@ -41,11 +41,7 @@ data class CreateAccountRequestDto(
 )
 
 @Serializable
-data class UpdateAccountRequestDto(
-    val name: String,
-    val kind: String,
-    val includeInTotal: Boolean,
-)
+data class UpdateAccountRequestDto(val name: String, val kind: String, val includeInTotal: Boolean)
 
 @Serializable
 data class TotalBalanceDto(val totalBalanceCents: Long)

@@ -42,7 +42,8 @@ class AccountsRepositoryImplTest {
 
     @Test
     fun `lista y mapea cuentas con el tipo correcto`() = runBlocking {
-        val dto = sampleDto(kind = "digital_wallet", balanceCents = -62_000L, includeInTotal = false)
+        val dto =
+            sampleDto(kind = "digital_wallet", balanceCents = -62_000L, includeInTotal = false)
         val repository = AccountsRepositoryImpl(
             FakeAccountsApi(listHandler = { Response.success(AccountListDto(listOf(dto))) }),
             json,
@@ -180,7 +181,10 @@ class AccountsRepositoryImplTest {
         val withCode = AccountsRepositoryImpl(
             FakeAccountsApi(
                 listHandler = {
-                    errorResponse<AccountListDto>(503, """{"status":503,"code":"service_unavailable"}""")
+                    errorResponse<AccountListDto>(
+                        503,
+                        """{"status":503,"code":"service_unavailable"}""",
+                    )
                 },
             ),
             json,
@@ -210,7 +214,9 @@ class AccountsRepositoryImplTest {
         )
         val unknownCode = AccountsRepositoryImpl(
             FakeAccountsApi(
-                listHandler = { errorResponse<AccountListDto>(418, """{"status":418,"code":"otro"}""") },
+                listHandler = {
+                    errorResponse<AccountListDto>(418, """{"status":418,"code":"otro"}""")
+                },
             ),
             json,
         )
@@ -255,11 +261,16 @@ class AccountsRepositoryImplTest {
         val totalHandler: suspend () -> Response<TotalBalanceDto> = {
             Response.success(TotalBalanceDto(0L))
         },
-        val getHandler: suspend (String) -> Response<AccountDto> = { Response.success(sampleDto()) },
+        val getHandler: suspend (
+            String,
+        ) -> Response<AccountDto> = { Response.success(sampleDto()) },
         val createHandler: suspend (CreateAccountRequestDto) -> Response<AccountDto> = {
             Response.success(sampleDto())
         },
-        val updateHandler: suspend (String, UpdateAccountRequestDto) -> Response<AccountDto> = { _, _ ->
+        val updateHandler: suspend (
+            String,
+            UpdateAccountRequestDto,
+        ) -> Response<AccountDto> = { _, _ ->
             Response.success(sampleDto())
         },
         val archiveHandler: suspend (String) -> Response<Unit> = { Response.success(Unit) },

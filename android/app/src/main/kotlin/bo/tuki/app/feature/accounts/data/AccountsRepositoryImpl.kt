@@ -14,10 +14,8 @@ import retrofit2.Response
 
 // Implementación de AccountsRepository contra el Gateway (/api/v1/accounts y
 // /api/v1/summary/balance). Los errores se traducen desde ProblemDetails.code.
-class AccountsRepositoryImpl(
-    private val accountsApi: AccountsApi,
-    private val json: Json,
-) : AccountsRepository {
+class AccountsRepositoryImpl(private val accountsApi: AccountsApi, private val json: Json) :
+    AccountsRepository {
     override suspend fun listAccounts(): AccountsResult<List<Account>> =
         request({ accountsApi.listAccounts() }) { list ->
             list?.items?.map { it.toDomain() }
@@ -29,32 +27,30 @@ class AccountsRepositoryImpl(
     override suspend fun getAccount(accountId: String): AccountsResult<Account> =
         request({ accountsApi.getAccount(accountId) }) { it?.toDomain() }
 
-    override suspend fun createAccount(input: NewAccountInput): AccountsResult<Account> =
-        request({
-            accountsApi.createAccount(
-                request = CreateAccountRequestDto(
-                    name = input.name,
-                    kind = input.kind.code,
-                    initialBalanceCents = input.initialBalanceCents,
-                    includeInTotal = input.includeInTotal,
-                ),
-            )
-        }) { it?.toDomain() }
+    override suspend fun createAccount(input: NewAccountInput): AccountsResult<Account> = request({
+        accountsApi.createAccount(
+            request = CreateAccountRequestDto(
+                name = input.name,
+                kind = input.kind.code,
+                initialBalanceCents = input.initialBalanceCents,
+                includeInTotal = input.includeInTotal,
+            ),
+        )
+    }) { it?.toDomain() }
 
     override suspend fun updateAccount(
         accountId: String,
         input: UpdateAccountInput,
-    ): AccountsResult<Account> =
-        request({
-            accountsApi.updateAccount(
-                accountId = accountId,
-                request = UpdateAccountRequestDto(
-                    name = input.name,
-                    kind = input.kind.code,
-                    includeInTotal = input.includeInTotal,
-                ),
-            )
-        }) { it?.toDomain() }
+    ): AccountsResult<Account> = request({
+        accountsApi.updateAccount(
+            accountId = accountId,
+            request = UpdateAccountRequestDto(
+                name = input.name,
+                kind = input.kind.code,
+                includeInTotal = input.includeInTotal,
+            ),
+        )
+    }) { it?.toDomain() }
 
     override suspend fun archiveAccount(accountId: String): AccountsResult<Unit> =
         request({ accountsApi.archiveAccount(accountId) }) { Unit }
@@ -62,26 +58,25 @@ class AccountsRepositoryImpl(
     private suspend fun <T, R> request(
         call: suspend () -> Response<T>,
         mapBody: (T?) -> R?,
-    ): AccountsResult<R> =
-        try {
-            val response = call()
-            if (response.isSuccessful) {
-                val value = mapBody(response.body())
-                if (value != null) {
-                    AccountsResult.Success(value)
-                } else {
-                    AccountsResult.Failure(AccountsError.Unknown)
-                }
+    ): AccountsResult<R> = try {
+        val response = call()
+        if (response.isSuccessful) {
+            val value = mapBody(response.body())
+            if (value != null) {
+                AccountsResult.Success(value)
             } else {
-                AccountsResult.Failure(mapHttpError(response))
+                AccountsResult.Failure(AccountsError.Unknown)
             }
-        } catch (cancelled: CancellationException) {
-            throw cancelled
-        } catch (_: IOException) {
-            AccountsResult.Failure(AccountsError.Network)
-        } catch (_: Exception) {
-            AccountsResult.Failure(AccountsError.Unknown)
+        } else {
+            AccountsResult.Failure(mapHttpError(response))
         }
+    } catch (cancelled: CancellationException) {
+        throw cancelled
+    } catch (_: IOException) {
+        AccountsResult.Failure(AccountsError.Network)
+    } catch (_: Exception) {
+        AccountsResult.Failure(AccountsError.Unknown)
+    }
 
     private fun <T> mapHttpError(response: Response<T>): AccountsError {
         val rawError = runCatching { response.errorBody()?.string() }.getOrNull()
@@ -91,10 +86,15 @@ class AccountsRepositoryImpl(
             CODE_VALIDATION_ERROR -> AccountsError.Validation(
                 problem.errors.mapValues { (_, messages) -> messages.firstOrNull().orEmpty() },
             )
+
             CODE_DUPLICATE_NAME -> AccountsError.DuplicateName
+
             CODE_NOT_FOUND -> AccountsError.NotFound
+
             CODE_UNAUTHORIZED -> AccountsError.Unauthorized
+
             CODE_SERVICE_UNAVAILABLE -> AccountsError.ServiceUnavailable
+
             else -> when (response.code()) {
                 400 -> AccountsError.Validation(emptyMap())
                 401 -> AccountsError.Unauthorized
