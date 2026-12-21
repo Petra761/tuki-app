@@ -99,4 +99,64 @@
     <string name="action_logout">Cerrar sesión</string>
     <string name="logout_dialog_title">¿Cerrar sesión?</string>
     <string name="logout_dialog_message">Tendrás que iniciar sesión otra vez para ver tus datos.</string>
+
+    <!-- TK-72: catálogo de categorías -->
+    <string name="cat_title">Mis categorías</string>
+    <string name="cat_new">Nueva categoría</string>
+    <string name="cat_edit">Editar categoría</string>
+    <string name="cat_empty">Sin categorías</string>
+    <string name="cat_start">Crea tu primera categoría para clasificar tus movimientos.</string>
+    <string name="cat_expense">Gastos</string>
+    <string name="cat_income">Ingresos</string>
+    <string name="cat_name">Nombre</string>
+    <string name="cat_icon">Ícono</string>
+    <string name="cat_save">Guardar</string>
+    <string name="cat_delete">Eliminar categoría</string>
+    <string name="cat_discard">Descartar cambios</string>
+    <string name="cat_discard_text">Si sales ahora, perderás los cambios sin guardar.</string>
+    <string name="cat_delete_text">¿Quieres eliminar «%1$s»? Esta acción no se puede deshacer.</string>
+    <string name="cat_blocked">Esta categoría tiene movimientos</string>
+    <string name="cat_blocked_text">No se puede eliminar porque tiene movimientos asociados.</string>
+    <string name="cat_invalid">Escribe un nombre de 1 a 30 caracteres y selecciona un ícono.</string>
+    <string name="cat_duplicate">Ya existe una categoría con ese nombre para este tipo.</string>
+    <string name="cat_missing">La categoría ya no está disponible. Cierra el formulario para actualizar la lista.</string>
+    <string name="cat_network">Sin conexión. Revisa tu internet y vuelve a intentarlo.</string>
+    <string name="cat_error">No se pudo completar la operación. Vuelve a intentarlo.</string>
+    <string name="cat_progress">Procesando…</string>
+    <string name="cat_slow">Está tardando más de lo habitual…</string>
+    <string name="cat_ok">Entendido</string>
+    <string name="cat_type">Tipo</string>
+    <string name="cat_limit">%1$d/30</string>
+    <string name="cat_icon_soup">Comida</string>
+    <string name="cat_icon_coffee">Café</string>
+    <string name="cat_icon_shopping_cart">Compras del mercado</string>
+    <string name="cat_icon_bus">Transporte</string>
+    <string name="cat_icon_car">Auto</string>
+    <string name="cat_icon_home">Casa</string>
+    <string name="cat_icon_bulb">Luz</string>
+    <string name="cat_icon_wifi">Internet</string>
+    <string name="cat_icon_heart">Salud</string>
+    <string name="cat_icon_school">Estudio</string>
+    <string name="cat_icon_gift">Regalo</string>
+    <string name="cat_icon_shirt">Ropa</string>
+    <string name="cat_icon_movie">Cine</string>
+    <string name="cat_icon_plane">Viajes</string>
+    <string name="cat_icon_ball_football">Deporte</string>
+    <string name="cat_icon_paw">Mascotas</string>
+    <string name="cat_icon_tool">Reparaciones</string>
+    <string name="cat_icon_shopping_bag">Bolsa</string>
+    <string name="cat_icon_cash">Dinero</string>
+    <string name="cat_icon_briefcase">Trabajo</string>
+    <string name="cat_icon_bike">Bicicleta</string>
+    <string name="cat_icon_device_laptop">Computadora</string>
+    <string name="cat_icon_pig_money">Ahorro</string>
+    <string name="cat_icon_dots">Otros</string>
+    <plurals name="cat_month">
+        <item quantity="one">%1$d movimiento este mes</item>
+        <item quantity="other">%1$d movimientos este mes</item>
+    </plurals>
+    <plurals name="cat_used">
+        <item quantity="one">No se puede eliminar porque tiene %1$d movimiento asociado.</item>
+        <item quantity="other">No se puede eliminar porque tiene %1$d movimientos asociados.</item>
+    </plurals>
 </resources>
