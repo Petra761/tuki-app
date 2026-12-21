@@ -55,6 +55,7 @@ internal fun AccountTile(
     onOpen: () -> Unit,
     onEdit: () -> Unit,
     modifier: Modifier = Modifier,
+    preview: Boolean = false,
 ) {
     val colors = TukiTheme.colors
     val kind = account.kind
@@ -133,7 +134,15 @@ internal fun AccountTile(
                 },
             )
             .border(width = borderWidth, color = borderColor, shape = shape)
-            .clickable(onClickLabel = description) { onOpen() }
+            .then(
+                if (preview) {
+                    Modifier
+                } else {
+                    Modifier.clickable(onClickLabel = description) {
+                        onOpen()
+                    }
+                },
+            )
             .padding(12.dp),
     ) {
         when (kind) {
@@ -149,14 +158,14 @@ internal fun AccountTile(
                 amount = amount,
                 amountColor = amountColor,
                 relation = relation,
-                onEdit = onEdit,
+                onEdit = if (preview) null else onEdit,
             )
         } else {
             AccountContent(
                 account = account,
                 amount = amount,
                 amountColor = amountColor,
-                onEdit = onEdit,
+                onEdit = if (preview) null else onEdit,
                 nameEndPadding = if (kind == AccountKind.CASH) 22.dp else 0.dp,
                 nameTopPadding = if (
                     kind == AccountKind.CARD || kind == AccountKind.DIGITAL_WALLET
@@ -175,7 +184,7 @@ private fun AccountContent(
     account: Account,
     amount: String,
     amountColor: Color,
-    onEdit: () -> Unit,
+    onEdit: (() -> Unit)?,
     nameEndPadding: Dp,
     nameTopPadding: Dp,
 ) {
@@ -205,10 +214,12 @@ private fun AccountContent(
                 color = amountColor,
                 modifier = Modifier.weight(1f),
             )
-            EditAccountButton(
-                onClick = onEdit,
-                contentDescription = stringResource(R.string.accounts_edit_account),
-            )
+            if (onEdit != null) {
+                EditAccountButton(
+                    onClick = onEdit,
+                    contentDescription = stringResource(R.string.accounts_edit_account),
+                )
+            }
         }
     }
 }
@@ -219,7 +230,7 @@ private fun PersonContent(
     amount: String,
     amountColor: Color,
     relation: String,
-    onEdit: () -> Unit,
+    onEdit: (() -> Unit)?,
 ) {
     val colors = TukiTheme.colors
     Box(modifier = Modifier.fillMaxSize()) {
@@ -270,11 +281,13 @@ private fun PersonContent(
                 )
             }
         }
-        EditAccountButton(
-            onClick = onEdit,
-            contentDescription = stringResource(R.string.accounts_edit_account),
-            modifier = Modifier.align(Alignment.TopEnd),
-        )
+        if (onEdit != null) {
+            EditAccountButton(
+                onClick = onEdit,
+                contentDescription = stringResource(R.string.accounts_edit_account),
+                modifier = Modifier.align(Alignment.TopEnd),
+            )
+        }
     }
 }
 
