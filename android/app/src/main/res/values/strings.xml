@@ -102,8 +102,17 @@
 
     <!-- Más y perfil en ajustes (TK-85). -->
     <string name="more_section_options">Opciones</string>
+    <string name="more_section_coming_soon">Próximamente</string>
     <string name="more_option_categories">Categorías</string>
     <string name="more_option_settings">Ajustes</string>
+    <string name="more_option_budgets">Presupuestos</string>
+    <string name="more_option_shortcuts">Atajos</string>
+    <string name="more_option_tags">Marcadores</string>
+    <string name="more_option_account_types">Tipos de cuenta</string>
+    <string name="more_option_security">Seguridad</string>
+    <string name="more_option_help">Ayuda</string>
+    <string name="more_coming_soon_notice">%1$s llega en una versión posterior.</string>
+    <string name="more_coming_soon_cd">%1$s, próximamente</string>
     <string name="more_profile_cd">Ver mi perfil, %1$s</string>
     <string name="more_profile_error">No pudimos cargar tu perfil. Toca para reintentar.</string>
     <string name="profile_title">Perfil y ajustes</string>

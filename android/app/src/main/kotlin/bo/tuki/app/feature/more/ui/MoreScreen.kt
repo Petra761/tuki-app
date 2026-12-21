@@ -32,12 +32,18 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -65,6 +71,7 @@ fun MoreScreen(
     val colors = TukiTheme.colors
     val profileState by viewModel.profileState.collectAsState()
     var showLogoutDialog by rememberSaveable { mutableStateOf(false) }
+    var selectedComingSoonLabelRes by rememberSaveable { mutableStateOf<Int?>(null) }
 
     Column(modifier = modifier.fillMaxSize()) {
         TukiTabHeader(title = stringResource(R.string.title_more))
@@ -84,17 +91,7 @@ fun MoreScreen(
 
             Spacer(modifier = Modifier.height(16.dp))
 
-            Text(
-                text = stringResource(R.string.more_section_options),
-                modifier = Modifier
-                    .padding(bottom = 8.dp)
-                    .semantics { heading() },
-                style = MaterialTheme.typography.bodySmall.copy(
-                    fontSize = 13.sp,
-                    fontWeight = FontWeight.SemiBold,
-                ),
-                color = colors.text,
-            )
+            MoreSectionTitle(title = stringResource(R.string.more_section_options))
 
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -115,28 +112,68 @@ fun MoreScreen(
                 // Mantiene el ancho de cuadrícula de 3 columnas del prototipo.
                 Spacer(modifier = Modifier.weight(1f))
             }
-        }
 
-        TextButton(
-            onClick = { showLogoutDialog = true },
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 12.dp)
-                .defaultMinSize(minHeight = 48.dp),
-        ) {
-            Icon(
-                painter = painterResource(R.drawable.ic_logout),
-                contentDescription = null,
-                modifier = Modifier.size(20.dp),
-                tint = colors.expenseOnHighlight,
-            )
-            Spacer(modifier = Modifier.width(8.dp))
+            Spacer(modifier = Modifier.height(16.dp))
+
+            MoreSectionTitle(title = stringResource(R.string.more_section_coming_soon))
+
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                COMING_SOON_ROWS.forEach { row ->
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        row.forEach { option ->
+                            val label = stringResource(option.labelRes)
+                            MoreOptionTile(
+                                iconRes = option.iconRes,
+                                label = label,
+                                comingSoon = true,
+                                onClick = { selectedComingSoonLabelRes = option.labelRes },
+                                modifier = Modifier.weight(1f),
+                            )
+                        }
+                    }
+                }
+            }
+
+            Spacer(modifier = Modifier.height(8.dp))
+
+            TextButton(
+                onClick = { showLogoutDialog = true },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .defaultMinSize(minHeight = 48.dp),
+            ) {
+                Icon(
+                    painter = painterResource(R.drawable.ic_logout),
+                    contentDescription = null,
+                    modifier = Modifier.size(20.dp),
+                    tint = colors.expenseOnHighlight,
+                )
+                Spacer(modifier = Modifier.width(8.dp))
+                Text(
+                    text = stringResource(R.string.action_logout),
+                    style = MaterialTheme.typography.labelLarge.copy(
+                        fontWeight = FontWeight.SemiBold,
+                    ),
+                    color = colors.expenseOnHighlight,
+                )
+            }
+
+            val noticeText = selectedComingSoonLabelRes?.let { labelRes ->
+                stringResource(R.string.more_coming_soon_notice, stringResource(labelRes))
+            }.orEmpty()
             Text(
-                text = stringResource(R.string.action_logout),
-                style = MaterialTheme.typography.labelLarge.copy(
-                    fontWeight = FontWeight.SemiBold,
-                ),
-                color = colors.expenseOnHighlight,
+                text = noticeText,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .defaultMinSize(minHeight = 20.dp)
+                    .padding(bottom = 16.dp)
+                    .semantics { liveRegion = LiveRegionMode.Polite },
+                style = MaterialTheme.typography.bodySmall,
+                color = colors.textSecondary,
+                textAlign = TextAlign.Center,
             )
         }
     }
@@ -283,37 +320,96 @@ private fun MoreProfileCard(state: ProfileUiState, onClick: () -> Unit, onRetry:
     }
 }
 
+private data class ComingSoonOption(val iconRes: Int, val labelRes: Int)
+
+private val COMING_SOON_ROWS = listOf(
+    listOf(
+        ComingSoonOption(R.drawable.ic_chart_pie, R.string.more_option_budgets),
+        ComingSoonOption(R.drawable.ic_bolt, R.string.more_option_shortcuts),
+        ComingSoonOption(R.drawable.ic_tag, R.string.more_option_tags),
+    ),
+    listOf(
+        ComingSoonOption(R.drawable.ic_stack_2, R.string.more_option_account_types),
+        ComingSoonOption(R.drawable.ic_shield_check, R.string.more_option_security),
+        ComingSoonOption(R.drawable.ic_help_circle, R.string.more_option_help),
+    ),
+)
+
+@Composable
+private fun MoreSectionTitle(title: String) {
+    Text(
+        text = title,
+        modifier = Modifier
+            .padding(bottom = 8.dp)
+            .semantics { heading() },
+        style = MaterialTheme.typography.bodySmall.copy(
+            fontSize = 13.sp,
+            fontWeight = FontWeight.SemiBold,
+        ),
+        color = TukiTheme.colors.text,
+    )
+}
+
 @Composable
 private fun MoreOptionTile(
     iconRes: Int,
     label: String,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    comingSoon: Boolean = false,
 ) {
     val colors = TukiTheme.colors
     val tileShape = RoundedCornerShape(22.dp)
+    val contentColor = if (comingSoon) colors.textSecondary else colors.text
+    val accessibilityLabel = if (comingSoon) {
+        stringResource(R.string.more_coming_soon_cd, label)
+    } else {
+        label
+    }
+
+    val tileModifier = if (comingSoon) {
+        val dashColor = colors.textSecondary
+        Modifier
+            .size(60.dp)
+            .drawBehind {
+                val strokeWidth = 1.dp.toPx()
+                val dash = 4.dp.toPx()
+                val corner = 22.dp.toPx()
+                drawRoundRect(
+                    color = dashColor,
+                    cornerRadius = CornerRadius(corner, corner),
+                    style = Stroke(
+                        width = strokeWidth,
+                        pathEffect = PathEffect.dashPathEffect(floatArrayOf(dash, dash), 0f),
+                    ),
+                )
+            }
+    } else {
+        Modifier
+            .size(60.dp)
+            .background(color = colors.surface, shape = tileShape)
+            .border(width = 0.5.dp, color = colors.border, shape = tileShape)
+    }
 
     Column(
         modifier = modifier
             .defaultMinSize(minHeight = 88.dp)
             .clip(RoundedCornerShape(16.dp))
             .clickable(role = Role.Button, onClick = onClick)
+            .semantics { contentDescription = accessibilityLabel }
             .padding(vertical = 4.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
         Box(
-            modifier = Modifier
-                .size(60.dp)
-                .background(color = colors.surface, shape = tileShape)
-                .border(width = 0.5.dp, color = colors.border, shape = tileShape),
+            modifier = tileModifier,
             contentAlignment = Alignment.Center,
         ) {
             Icon(
                 painter = painterResource(iconRes),
                 contentDescription = null,
                 modifier = Modifier.size(26.dp),
-                tint = colors.text,
+                tint = contentColor,
             )
         }
         Text(
@@ -322,7 +418,7 @@ private fun MoreOptionTile(
                 fontWeight = FontWeight.Medium,
                 lineHeight = 15.sp,
             ),
-            color = colors.text,
+            color = contentColor,
             textAlign = TextAlign.Center,
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,
