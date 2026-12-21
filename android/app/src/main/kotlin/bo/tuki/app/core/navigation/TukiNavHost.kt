@@ -22,6 +22,7 @@ import bo.tuki.app.feature.movements.ui.MovementsRoute
 import bo.tuki.app.feature.movements.ui.MovementsScreen
 import bo.tuki.app.feature.movements.ui.NewMovementRoute
 import bo.tuki.app.feature.movements.ui.NewMovementScreen
+import bo.tuki.app.navigateToTab
 
 // Mapa de pantallas de la app. Cada módulo agrega aquí sus rutas; las rutas son
 // objetos @Serializable que viven junto a su pantalla, en feature/<nombre>/ui.
@@ -48,7 +49,11 @@ fun TukiNavHost(
                 onBack = { navController.popBackStack() },
             )
         }
-        composable<HomeRoute> { HomeScreen() }
+        composable<HomeRoute> {
+            HomeScreen(
+                onSeeAll = { navController.navigateToTab(TopLevelDestination.MOVEMENTS) },
+            )
+        }
         composable<MovementsRoute> { MovementsScreen() }
         composable<AccountsRoute> { AccountsScreen() }
         composable<MoreRoute> {
