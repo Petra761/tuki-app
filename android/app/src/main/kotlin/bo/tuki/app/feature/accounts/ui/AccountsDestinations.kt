@@ -3,8 +3,7 @@ package bo.tuki.app.feature.accounts.ui
 import bo.tuki.app.feature.accounts.domain.AccountKind
 import kotlinx.serialization.Serializable
 
-// Rutas de la pestaña Cuentas y de sus formularios. Las pantallas de crear y editar
-// son provisionales hasta el bloque del formulario.
+// Rutas de la pestaña Cuentas y de sus formularios a pantalla completa.
 @Serializable
 data object AccountsRoute
 
