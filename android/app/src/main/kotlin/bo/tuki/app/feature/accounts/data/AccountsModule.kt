@@ -7,10 +7,12 @@ import bo.tuki.app.feature.accounts.domain.GetAccountUseCase
 import bo.tuki.app.feature.accounts.domain.GetTotalBalanceUseCase
 import bo.tuki.app.feature.accounts.domain.ListAccountsUseCase
 import bo.tuki.app.feature.accounts.domain.UpdateAccountUseCase
+import bo.tuki.app.feature.accounts.ui.AccountsViewModel
+import org.koin.core.module.dsl.viewModel
 import org.koin.dsl.module
 import retrofit2.Retrofit
 
-// Dependencias de gestión de cuentas. Las pantallas y sus ViewModels llegan en TK-68.
+// Dependencias de gestión de cuentas: API, repositorio, casos de uso y la lista.
 val accountsModule = module {
     single<AccountsApi> { get<Retrofit>().create(AccountsApi::class.java) }
     single<AccountsRepository> { AccountsRepositoryImpl(accountsApi = get(), json = get()) }
@@ -20,4 +22,5 @@ val accountsModule = module {
     factory { CreateAccountUseCase(accountsRepository = get()) }
     factory { UpdateAccountUseCase(accountsRepository = get()) }
     factory { ArchiveAccountUseCase(accountsRepository = get()) }
+    viewModel { AccountsViewModel(listAccountsUseCase = get(), getTotalBalanceUseCase = get()) }
 }
