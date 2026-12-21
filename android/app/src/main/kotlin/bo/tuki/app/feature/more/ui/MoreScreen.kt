@@ -36,15 +36,28 @@ import org.koin.androidx.compose.koinViewModel
 @Serializable
 data object MoreRoute
 
-// Pantalla Más: por ahora incluye el cierre de sesión con confirmación (TK-62 / TK-64).
-// El perfil de ajustes llega con TK-85.
 @Composable
-fun MoreScreen(modifier: Modifier = Modifier, viewModel: MoreViewModel = koinViewModel()) {
+fun MoreScreen(
+    modifier: Modifier = Modifier,
+    viewModel: MoreViewModel = koinViewModel(),
+    onCategories: () -> Unit = {},
+) {
     val colors = TukiTheme.colors
     var showLogoutDialog by rememberSaveable { mutableStateOf(false) }
 
     Column(modifier = modifier.fillMaxSize()) {
         TukiTabHeader(title = stringResource(R.string.title_more))
+
+        TextButton(
+            onClick = onCategories,
+            modifier = Modifier.fillMaxWidth().padding(
+                horizontal = 16.dp,
+            ).defaultMinSize(minHeight = 52.dp),
+        ) {
+            Icon(painterResource(R.drawable.ic_category), null, tint = colors.text)
+            Spacer(Modifier.width(12.dp))
+            Text(stringResource(R.string.cat_title), Modifier.weight(1f), color = colors.text)
+        }
 
         Spacer(modifier = Modifier.weight(1f))
 

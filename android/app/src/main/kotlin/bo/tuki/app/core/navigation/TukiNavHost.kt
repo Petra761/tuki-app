@@ -12,6 +12,8 @@ import bo.tuki.app.feature.auth.ui.LoginRoute
 import bo.tuki.app.feature.auth.ui.LoginScreen
 import bo.tuki.app.feature.auth.ui.WelcomeRoute
 import bo.tuki.app.feature.auth.ui.WelcomeScreen
+import bo.tuki.app.feature.categories.ui.CategoriesRoute
+import bo.tuki.app.feature.categories.ui.CategoriesScreen
 import bo.tuki.app.feature.home.ui.HomeRoute
 import bo.tuki.app.feature.home.ui.HomeScreen
 import bo.tuki.app.feature.more.ui.MoreRoute
@@ -49,7 +51,16 @@ fun TukiNavHost(
         composable<HomeRoute> { HomeScreen() }
         composable<MovementsRoute> { MovementsScreen() }
         composable<AccountsRoute> { AccountsScreen() }
-        composable<MoreRoute> { MoreScreen() }
+        composable<MoreRoute> {
+            MoreScreen(
+                onCategories = {
+                    navController.navigate(CategoriesRoute) { launchSingleTop = true }
+                },
+            )
+        }
+        composable<CategoriesRoute> {
+            CategoriesScreen(onBack = { navController.popBackStack() })
+        }
         composable<NewMovementRoute> { entry ->
             NewMovementScreen(
                 type = entry.toRoute<NewMovementRoute>().type,
