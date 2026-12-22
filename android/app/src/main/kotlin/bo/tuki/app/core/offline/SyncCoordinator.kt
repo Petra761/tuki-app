@@ -92,19 +92,25 @@ class SyncCoordinator(
     }
 
     // Guarda un cambio en la cola local para subirlo cuando el usuario pulse "Sincronizar ahora".
-    suspend fun enqueue(operation: SyncOperationDto) = withContext(Dispatchers.IO) {
-        pendingDao.enqueue(
-            PendingOperationEntity(
-                operationId = operation.operationId,
-                entityType = operation.entityType,
-                action = operation.action,
-                entityId = operation.entityId,
-                payloadJson = json.encodeToString(operation),
-                createdAtMillis = clock(),
-            ),
-        )
-        runtimeError.value = null
-    }
+    // `change` lo aplica a las tablas en la misma transacción: si se guardaran por separado, un
+    // snapshot que llegue entre los dos pasos borraría el dato sin ver que está pendiente.
+    suspend fun enqueue(operation: SyncOperationDto, change: suspend () -> Unit = {}) =
+        withContext(Dispatchers.IO) {
+            database.withTransaction {
+                change()
+                pendingDao.enqueue(
+                    PendingOperationEntity(
+                        operationId = operation.operationId,
+                        entityType = operation.entityType,
+                        action = operation.action,
+                        entityId = operation.entityId,
+                        payloadJson = json.encodeToString(operation),
+                        createdAtMillis = clock(),
+                    ),
+                )
+            }
+            runtimeError.value = null
+        }
 
     fun newId(): String = UUID.randomUUID().toString()
 
@@ -211,12 +217,16 @@ class SyncCoordinator(
         snapshot: SyncSnapshotDto,
         lastError: String?,
     ) {
-        movementDao.clear()
-        categoryDao.clear()
-        accountDao.clear()
-        accountDao.upsertAll(snapshot.accounts.map { it.toEntity() })
-        categoryDao.upsertAll(snapshot.categories.map { it.toEntity() })
-        movementDao.upsertAll(snapshot.movements.map { it.toEntity() })
+        // Lo guardado mientras viajaba la petición no está en el snapshot: reemplazar las tablas
+        // lo borraría de la pantalla. Se conserva lo local hasta la siguiente sincronización.
+        if (pendingDao.count() == 0) {
+            movementDao.clear()
+            categoryDao.clear()
+            accountDao.clear()
+            accountDao.upsertAll(snapshot.accounts.map { it.toEntity() })
+            categoryDao.upsertAll(snapshot.categories.map { it.toEntity() })
+            movementDao.upsertAll(snapshot.movements.map { it.toEntity() })
+        }
         val previous = metaDao.get()
         metaDao.save(
             SyncMetaEntity(

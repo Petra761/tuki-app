@@ -78,10 +78,6 @@ internal class OfflineFirstCategories(
             icon = draft.icon,
             monthMovementCount = current?.monthMovementCount ?: 0,
         )
-        categoryDao.upsert(entity)
-        if (!isCreate) {
-            movementDao.updateCategorySnapshot(id, entity.name, entity.icon)
-        }
         syncCoordinator.enqueue(
             SyncOperationDto(
                 operationId = syncCoordinator.newId(),
@@ -92,7 +88,10 @@ internal class OfflineFirstCategories(
                 type = if (isCreate) entity.type else null,
                 icon = entity.icon,
             ),
-        )
+        ) {
+            categoryDao.upsert(entity)
+            movementDao.updateCategorySnapshot(id, entity.name, entity.icon)
+        }
         Category(
             id = entity.id,
             name = entity.name,
@@ -107,7 +106,6 @@ internal class OfflineFirstCategories(
         if (usage > 0) {
             throw CategoryFailure(CategoryError.IN_USE, count = usage)
         }
-        categoryDao.deleteById(id)
         syncCoordinator.enqueue(
             SyncOperationDto(
                 operationId = syncCoordinator.newId(),
@@ -115,7 +113,7 @@ internal class OfflineFirstCategories(
                 action = "delete",
                 entityId = id,
             ),
-        )
+        ) { categoryDao.deleteById(id) }
     }
 
     private companion object {

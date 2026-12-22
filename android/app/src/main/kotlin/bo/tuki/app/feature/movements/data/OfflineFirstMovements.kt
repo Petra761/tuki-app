@@ -63,7 +63,6 @@ internal class OfflineFirstMovements(
 
     override suspend fun delete(id: String) = withContext(Dispatchers.IO) {
         if (movementDao.findById(id) == null) return@withContext
-        movementDao.deleteById(id)
         syncCoordinator.enqueue(
             SyncOperationDto(
                 operationId = syncCoordinator.newId(),
@@ -71,7 +70,7 @@ internal class OfflineFirstMovements(
                 action = "delete",
                 entityId = id,
             ),
-        )
+        ) { movementDao.deleteById(id) }
     }
 
     // Pasa lo elegido a la fila y deja el cambio en cola. Conserva el tipo y el momento de
@@ -99,7 +98,6 @@ internal class OfflineFirstMovements(
         // Guardar sin haber cambiado nada no deja un pendiente de más.
         if (entity == base) return SaveMovementResult.Saved(entity.id)
 
-        movementDao.upsert(entity)
         syncCoordinator.enqueue(
             SyncOperationDto(
                 operationId = syncCoordinator.newId(),
@@ -113,7 +111,7 @@ internal class OfflineFirstMovements(
                 accountId = entity.accountId,
                 categoryId = entity.categoryId,
             ),
-        )
+        ) { movementDao.upsert(entity) }
         return SaveMovementResult.Saved(entity.id)
     }
 

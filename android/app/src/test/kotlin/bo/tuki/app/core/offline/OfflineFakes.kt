@@ -72,7 +72,11 @@ internal class MemorySessionStorage : SessionStorage {
     }
 }
 
-internal class FakeSyncApi(private val forceStatus: Int = 200) : SyncApi {
+// `beforeResponse` corre con la petición en vuelo, como un cambio guardado mientras sincroniza.
+internal class FakeSyncApi(
+    private val forceStatus: Int = 200,
+    private val beforeResponse: suspend () -> Unit = {},
+) : SyncApi {
     private val emptySnapshot = SyncSnapshotDto(
         serverTime = "2026-12-22T06:00:00Z",
         accounts = emptyList(),
@@ -80,14 +84,18 @@ internal class FakeSyncApi(private val forceStatus: Int = 200) : SyncApi {
         movements = emptyList(),
     )
 
-    override suspend fun getSnapshot(): Response<SyncSnapshotDto> = if (forceStatus == 200) {
-        Response.success(emptySnapshot)
-    } else {
-        Response.error(forceStatus, "{}".toResponseBody("application/json".toMediaType()))
+    override suspend fun getSnapshot(): Response<SyncSnapshotDto> {
+        beforeResponse()
+        return if (forceStatus == 200) {
+            Response.success(emptySnapshot)
+        } else {
+            Response.error(forceStatus, "{}".toResponseBody("application/json".toMediaType()))
+        }
     }
 
-    override suspend fun applyBatch(request: SyncBatchRequestDto): Response<SyncBatchResponseDto> =
-        if (forceStatus == 200) {
+    override suspend fun applyBatch(request: SyncBatchRequestDto): Response<SyncBatchResponseDto> {
+        beforeResponse()
+        return if (forceStatus == 200) {
             Response.success(
                 SyncBatchResponseDto(
                     results = request.operations.map {
@@ -99,4 +107,5 @@ internal class FakeSyncApi(private val forceStatus: Int = 200) : SyncApi {
         } else {
             Response.error(forceStatus, "{}".toResponseBody("application/json".toMediaType()))
         }
+    }
 }

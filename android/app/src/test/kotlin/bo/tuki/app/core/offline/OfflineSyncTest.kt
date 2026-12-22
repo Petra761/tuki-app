@@ -240,6 +240,61 @@ class OfflineSyncTest {
         assertEquals(0, okCoordinator.currentPendingCount())
     }
 
+    @Test
+    fun `un cambio guardado mientras sincroniza no se pisa y sube en la siguiente`() = runBlocking {
+        lateinit var repo: OfflineFirstCategories
+        var savedDuringSync = false
+        val coordinator = buildCoordinator(
+            FakeSyncApi(
+                beforeResponse = {
+                    if (!savedDuringSync) {
+                        savedDuringSync = true
+                        repo.save(CategoryDraft(null, "Café", MovementType.EXPENSE, "coffee"))
+                    }
+                },
+            ),
+        )
+        repo = OfflineFirstCategories(
+            database.categoryDao(),
+            database.accountDao(),
+            database.movementDao(),
+            coordinator,
+        )
+        repo.save(CategoryDraft(null, "Pan", MovementType.EXPENSE, "soup"))
+
+        assertEquals(SyncActionResult.Success, coordinator.syncNow())
+        assertTrue(database.categoryDao().getAll().any { it.name == "Café" })
+        assertEquals(listOf("Café"), database.queuedOperations().map { it.name })
+
+        // Ya sin cambios nuevos, la copia del servidor vuelve a mandar.
+        assertEquals(SyncActionResult.Success, coordinator.syncNow())
+        assertEquals(0, coordinator.currentPendingCount())
+        assertTrue(database.categoryDao().getAll().isEmpty())
+    }
+
+    @Test
+    fun `una descarga no pisa lo que se guardo mientras llegaba`() = runBlocking {
+        lateinit var repo: OfflineFirstCategories
+        val coordinator = buildCoordinator(
+            FakeSyncApi(
+                beforeResponse = {
+                    repo.save(CategoryDraft(null, "Café", MovementType.EXPENSE, "coffee"))
+                },
+            ),
+        )
+        repo = OfflineFirstCategories(
+            database.categoryDao(),
+            database.accountDao(),
+            database.movementDao(),
+            coordinator,
+        )
+
+        coordinator.pullSnapshotIfClean()
+
+        assertEquals(listOf("Café"), database.categoryDao().getAll().map { it.name })
+        assertEquals(1, coordinator.currentPendingCount())
+    }
+
     private fun buildCoordinator(api: SyncApi): SyncCoordinator {
         val storage = MemorySessionStorage()
         val session = SessionManager(storage = storage, clock = { 1_000L })

@@ -53,7 +53,6 @@ internal class OfflineFirstAccounts(
             archived = false,
             createdAt = Instant.now().toString(),
         )
-        accountDao.upsert(entity)
         syncCoordinator.enqueue(
             operation(entity.id, "create").copy(
                 name = entity.name,
@@ -61,7 +60,7 @@ internal class OfflineFirstAccounts(
                 initialBalanceCents = entity.initialBalanceCents,
                 includeInTotal = entity.includeInTotal,
             ),
-        )
+        ) { accountDao.upsert(entity) }
         findAccount(entity.id)
     }
 
@@ -74,29 +73,30 @@ internal class OfflineFirstAccounts(
         if (nameIsTaken(input.name, exceptId = accountId)) {
             return@local AccountsResult.Failure(AccountsError.DuplicateName)
         }
-        accountDao.upsert(
-            current.copy(
-                name = input.name,
-                kind = input.kind.code,
-                includeInTotal = input.includeInTotal,
-            ),
+        val entity = current.copy(
+            name = input.name,
+            kind = input.kind.code,
+            includeInTotal = input.includeInTotal,
         )
-        movementDao.updateAccountSnapshot(accountId, input.name)
         syncCoordinator.enqueue(
             operation(accountId, "update").copy(
-                name = input.name,
-                kind = input.kind.code,
-                includeInTotal = input.includeInTotal,
+                name = entity.name,
+                kind = entity.kind,
+                includeInTotal = entity.includeInTotal,
             ),
-        )
+        ) {
+            accountDao.upsert(entity)
+            movementDao.updateAccountSnapshot(accountId, entity.name)
+        }
         findAccount(accountId)
     }
 
     override suspend fun archiveAccount(accountId: String): AccountsResult<Unit> = local {
         val current = accountDao.findById(accountId)
             ?: return@local AccountsResult.Failure(AccountsError.NotFound)
-        accountDao.upsert(current.copy(archived = true))
-        syncCoordinator.enqueue(operation(accountId, "archive"))
+        syncCoordinator.enqueue(operation(accountId, "archive")) {
+            accountDao.upsert(current.copy(archived = true))
+        }
         AccountsResult.Success(Unit)
     }
 
