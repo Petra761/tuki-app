@@ -11,6 +11,9 @@ interface AccountDao {
     @Query("SELECT * FROM accounts ORDER BY createdAt ASC")
     suspend fun getAll(): List<AccountEntity>
 
+    @Query("SELECT * FROM accounts WHERE id = :id LIMIT 1")
+    suspend fun findById(id: String): AccountEntity?
+
     @Query("SELECT * FROM accounts WHERE archived = 0 ORDER BY name ASC")
     suspend fun getActive(): List<AccountEntity>
 
@@ -58,6 +61,9 @@ interface MovementDao {
     )
     suspend fun updateCategorySnapshot(categoryId: String, name: String, icon: String)
 
+    @Query("UPDATE movements SET accountName = :name WHERE accountId = :accountId")
+    suspend fun updateAccountSnapshot(accountId: String, name: String)
+
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun upsertAll(items: List<MovementEntity>)
 
@@ -85,7 +91,7 @@ interface ProfileDao {
 
 @Dao
 interface PendingOperationDao {
-    @Query("SELECT * FROM pending_operations ORDER BY createdAtMillis ASC")
+    @Query("SELECT * FROM pending_operations ORDER BY createdAtMillis ASC, rowid ASC")
     suspend fun getAll(): List<PendingOperationEntity>
 
     @Query("SELECT COUNT(*) FROM pending_operations")

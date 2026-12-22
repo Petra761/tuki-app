@@ -4,6 +4,7 @@ import bo.tuki.app.core.offline.AccountDao
 import bo.tuki.app.core.offline.MovementDao
 import bo.tuki.app.core.offline.ProfileDao
 import bo.tuki.app.core.offline.SyncCoordinator
+import bo.tuki.app.core.offline.balancesByAccount
 import bo.tuki.app.feature.home.domain.CategoryTotal
 import bo.tuki.app.feature.home.domain.Dashboard
 import bo.tuki.app.feature.home.domain.HomeRepository
@@ -39,21 +40,10 @@ internal class OfflineFirstHome(
         val activeAccounts = accounts.filter { !it.archived }
         val activeIds = activeAccounts.map { it.id }.toSet()
 
-        val netByAccount = mutableMapOf<String, Long>()
-        movements.forEach { movement ->
-            val signed = if (movement.type ==
-                "income"
-            ) {
-                movement.amountCents
-            } else {
-                -movement.amountCents
-            }
-            netByAccount[movement.accountId] = (netByAccount[movement.accountId] ?: 0L) + signed
-        }
-
+        val balances = balancesByAccount(accounts, movements)
         val totalBalanceCents = activeAccounts
             .filter { it.includeInTotal }
-            .sumOf { it.initialBalanceCents + (netByAccount[it.id] ?: 0L) }
+            .sumOf { balances.getValue(it.id) }
 
         val activeMovements = movements.filter { it.accountId in activeIds }
         val monthMovements = activeMovements.filter {

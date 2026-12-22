@@ -33,6 +33,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import bo.tuki.app.R
 import bo.tuki.app.core.designsystem.TukiShapes
 import bo.tuki.app.core.designsystem.TukiTheme
@@ -41,7 +42,7 @@ import bo.tuki.app.feature.accounts.domain.AccountKind
 import bo.tuki.app.feature.accounts.domain.MoneyCents
 import org.koin.androidx.compose.koinViewModel
 
-// Pantalla Cuentas: balance del backend y cuatro secciones fijas con tarjetas en dos
+// Pantalla Cuentas: balance total y cuatro secciones fijas con tarjetas en dos
 // columnas. El botón `+` vive en esta cabecera, no en el FAB global.
 @Composable
 fun AccountsScreen(
@@ -54,6 +55,10 @@ fun AccountsScreen(
 ) {
     val state by viewModel.uiState.collectAsState()
     val error = state.error
+    LifecycleResumeEffect(viewModel) {
+        viewModel.load()
+        onPauseOrDispose {}
+    }
 
     Column(modifier = modifier.fillMaxSize()) {
         AccountsHeader(onAdd = { onOpenNewAccount(null) }, onOpenSync = onOpenSync)

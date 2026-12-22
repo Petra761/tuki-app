@@ -7,13 +7,15 @@ import bo.tuki.app.feature.accounts.domain.AccountsResult
 import bo.tuki.app.feature.accounts.domain.GetTotalBalanceUseCase
 import bo.tuki.app.feature.accounts.domain.ListAccountsUseCase
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-// Carga la lista y el balance total por separado: el balance lo calcula el backend.
+// Carga las cuentas y el balance total. Se vuelve a cargar cada vez que se muestra la
+// pestaña, porque un movimiento o una cuenta nueva cambian los saldos.
 class AccountsViewModel(
     private val listAccountsUseCase: ListAccountsUseCase,
     private val getTotalBalanceUseCase: GetTotalBalanceUseCase,
@@ -25,15 +27,18 @@ class AccountsViewModel(
     private val _uiState = MutableStateFlow(AccountsUiState())
     val uiState: StateFlow<AccountsUiState> = _uiState.asStateFlow()
 
+    private var request: Job? = null
+
     init {
         load()
     }
 
     fun load() {
-        if (_uiState.value.isLoading) return
-        _uiState.update { it.copy(isLoading = true, error = null) }
+        if (request?.isActive == true) return
+        // Con cuentas ya en pantalla se actualiza sin mostrar otra vez el esqueleto.
+        _uiState.update { it.copy(isLoading = it.accounts.isEmpty(), error = null) }
 
-        scope.launch {
+        request = scope.launch {
             val accountsResult = listAccountsUseCase()
             val balanceResult = getTotalBalanceUseCase()
             val failure = listOf(accountsResult, balanceResult)

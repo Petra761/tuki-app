@@ -58,6 +58,20 @@ class AccountsViewModelTest {
     }
 
     @Test
+    fun `volver a la pestaña trae los saldos nuevos`() {
+        var balance = 1_000L
+        withViewModel(
+            listHandler = { AccountsResult.Success(listOf(sampleAccount())) },
+            balanceHandler = { AccountsResult.Success(balance) },
+        ) { vm ->
+            balance = 400L
+            vm.load()
+
+            assertEquals(400L, vm.uiState.value.totalBalanceCents)
+        }
+    }
+
+    @Test
     fun `todas las secciones empiezan abiertas y se pliegan`() = withViewModel { vm ->
         assertTrue(AccountKind.entries.all(vm.uiState.value::isExpanded))
 

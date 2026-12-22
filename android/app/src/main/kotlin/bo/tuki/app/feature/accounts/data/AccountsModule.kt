@@ -17,7 +17,9 @@ import retrofit2.Retrofit
 // Dependencias de gestión de cuentas: API, repositorio, casos de uso y la lista.
 val accountsModule = module {
     single<AccountsApi> { get<Retrofit>().create(AccountsApi::class.java) }
-    single<AccountsRepository> { AccountsRepositoryImpl(accountsApi = get(), json = get()) }
+    single<AccountsRepository> {
+        OfflineFirstAccounts(accountDao = get(), movementDao = get(), syncCoordinator = get())
+    }
     factory { ListAccountsUseCase(accountsRepository = get()) }
     factory { GetTotalBalanceUseCase(accountsRepository = get()) }
     factory { GetAccountUseCase(accountsRepository = get()) }
