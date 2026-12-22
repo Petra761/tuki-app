@@ -53,6 +53,17 @@ interface MovementDao {
     @Query("SELECT * FROM movements ORDER BY date DESC, createdAt DESC, id DESC")
     suspend fun getAll(): List<MovementEntity>
 
+    // Sin cuenta pedida, deja fuera los movimientos de las archivadas.
+    @Query(
+        "SELECT movements.* FROM movements " +
+            "INNER JOIN accounts ON accounts.id = movements.accountId " +
+            "WHERE movements.date BETWEEN :from AND :to " +
+            "AND ((:accountId IS NULL AND accounts.archived = 0) " +
+            "OR movements.accountId = :accountId) " +
+            "ORDER BY movements.date DESC, movements.createdAt DESC, movements.id DESC",
+    )
+    fun observeBetween(from: String, to: String, accountId: String?): Flow<List<MovementEntity>>
+
     @Query("SELECT COUNT(*) FROM movements WHERE categoryId = :categoryId")
     suspend fun countByCategory(categoryId: String): Int
 
