@@ -5,12 +5,14 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isSelected
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTextInput
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.rememberNavController
 import bo.tuki.app.core.designsystem.TukiTheme
@@ -164,6 +166,42 @@ class MovementsFlowTest {
         waitForText("Eliminar movimiento")
         click("Volver")
         waitForText("Últimos movimientos")
+    }
+
+    @Test
+    fun calendarSearchAndFiltersFindTheSameMovement() {
+        openAppWithData()
+        registerFood("40")
+        openTab(TopLevelDestination.MOVEMENTS)
+        waitForText("− Bs 40,00")
+
+        click("Vista de calendario")
+        compose.waitUntilAtLeastOneExists(
+            hasContentDescription("Hoy, con gastos") and isSelected(),
+            TIMEOUT_MS,
+        )
+        waitForText("Comida")
+
+        click("Filtrar")
+        waitForText("Categorías de gasto")
+        compose.onNodeWithText("Transporte").performScrollTo().performClick()
+        compose.onNodeWithText("Listo").performClick()
+        waitForText("Balance de Transporte")
+        waitForText("Nada que mostrar con este filtro.")
+        compose.onNodeWithText("Transporte").performClick()
+        waitForText("Comida")
+
+        click("Buscar")
+        compose.onNodeWithContentDescription("Buscar por nota o categoría")
+            .performTextInput("cómi")
+        waitForText("− Bs 40,00")
+        compose.onNode(hasText("Comida") and hasClickAction()).performClick()
+        waitForText("Eliminar movimiento")
+        click("Volver")
+        click("Borrar la búsqueda")
+        waitForText("Busca en todos tus meses por nota o categoría.")
+        click("Cerrar el buscador")
+        compose.waitUntilAtLeastOneExists(hasContentDescription("Buscar"), TIMEOUT_MS)
     }
 
     private fun registerFood(digits: String) {

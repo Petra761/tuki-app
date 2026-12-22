@@ -4,13 +4,16 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import bo.tuki.app.feature.accounts.domain.AccountsResult
 import bo.tuki.app.feature.accounts.domain.ListAccountsUseCase
-import bo.tuki.app.feature.movements.domain.MonthOverview
+import bo.tuki.app.feature.categories.domain.Category
+import bo.tuki.app.feature.categories.domain.ManageCategories
 import bo.tuki.app.feature.movements.domain.MovementType
 import bo.tuki.app.feature.movements.domain.MovementsRepository
 import bo.tuki.app.feature.movements.domain.monthOverview
+import bo.tuki.app.feature.movements.domain.searchMovements
 import bo.tuki.app.feature.movements.domain.todayInBolivia
 import java.time.LocalDate
 import java.time.YearMonth
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -19,29 +22,19 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-// Filtro por cuenta, que llega al tocar una cuenta en la pestaña Cuentas.
-data class AccountFilter(val id: String, val name: String)
-
-data class MovementsUiState(
-    val today: LocalDate,
-    val month: YearMonth = YearMonth.from(today),
-    val type: MovementType? = null,
-    val account: AccountFilter? = null,
-    // Nulo mientras carga.
-    val overview: MonthOverview? = null,
-    val loadFailed: Boolean = false,
-) {
-    val canGoForward: Boolean get() = month < YearMonth.from(today)
-}
+// "Desde siempre" para el buscador: anterior a cualquier movimiento real.
+private val FIRST_DAY: LocalDate = LocalDate.of(1900, 1, 1)
 
 // La lista sale de la base local y se actualiza sola al registrar o sincronizar.
 class MovementsViewModel(
     private val initialAccountId: String?,
     private val listAccounts: ListAccountsUseCase,
+    private val manageCategories: ManageCategories,
     private val repository: MovementsRepository,
     private val today: () -> LocalDate = ::todayInBolivia,
     private val coroutineScope: CoroutineScope? = null,
@@ -70,6 +63,7 @@ class MovementsViewModel(
                     _uiState.update { state ->
                         state.copy(account = account?.let { AccountFilter(it.id, it.name) })
                     }
+                    launch { observeSearch() }
                     observeMonth()
                 }
             }
@@ -84,9 +78,44 @@ class MovementsViewModel(
     fun onNextMonth() =
         _uiState.update { if (it.canGoForward) it.copy(month = it.month.plusMonths(1)) else it }
 
-    fun onTypeSelected(type: MovementType?) = _uiState.update { it.copy(type = type) }
+    fun onMonthSelected(month: YearMonth) =
+        _uiState.update { if (month <= YearMonth.from(it.today)) it.copy(month = month) else it }
 
-    fun onAccountFilterRemoved() = _uiState.update { it.copy(account = null) }
+    fun onViewSelected(view: MovementsView) = _uiState.update { it.copy(view = view) }
+
+    fun onDaySelected(day: LocalDate) =
+        _uiState.update { if (day <= it.today) it.copy(pickedDay = day) else it }
+
+    fun onSearchOpened() = _uiState.update { it.copy(query = "") }
+
+    fun onQueryChanged(query: String) = _uiState.update { it.copy(query = query) }
+
+    fun onSearchClosed() = _uiState.update { it.copy(query = null, results = emptyList()) }
+
+    // Se piden al abrir la hoja porque pueden haber cambiado en Cuentas o en Más.
+    fun onFiltersOpened() {
+        scope.launch {
+            val accounts = (listAccounts() as? AccountsResult.Success)?.value.orEmpty()
+            val options = FilterOptions(
+                accounts = accounts.map { AccountFilter(it.id, it.name) },
+                categories = loadCategories(),
+            )
+            _uiState.update { it.copy(filterOptions = options) }
+        }
+    }
+
+    fun onAccountFilterSelected(account: AccountFilter?) =
+        _uiState.update { it.copy(account = account) }
+
+    fun onCategoryToggled(category: CategoryFilter) = _uiState.update { state ->
+        val others = state.categories.filter { it.id != category.id }
+        val isNew = others.size == state.categories.size
+        state.copy(categories = if (isNew) others + category else others)
+    }
+
+    fun onFiltersCleared() = _uiState.update { it.copy(account = null, categories = emptyList()) }
+
+    fun onTypeSelected(type: MovementType?) = _uiState.update { it.copy(type = type) }
 
     private suspend fun observeMonth() {
         // Se trae también el mes anterior para comparar los gastos.
@@ -96,12 +125,38 @@ class MovementsViewModel(
                 repository.observe(month.minusMonths(1).atDay(1), month.atEndOfMonth(), accountId)
                     .map { month to it }
             }
-        val type = _uiState.map { it.type }.distinctUntilChanged()
-        combine(movements, type) { (month, rows), selected ->
-            month to monthOverview(rows, month, selected)
+        val filters = _uiState.map { it.type to it.categoryIds }.distinctUntilChanged()
+        combine(movements, filters) { (month, rows), (type, categoryIds) ->
+            month to monthOverview(rows, month, type, categoryIds)
         }.collect { (month, overview) ->
             // Al cambiar de mes rápido, un resultado viejo no pisa al del mes en pantalla.
             _uiState.update { if (it.month == month) it.copy(overview = overview) else it }
         }
+    }
+
+    // Busca en todos los meses y solo mientras el buscador está abierto.
+    private suspend fun observeSearch() {
+        val movements = _uiState.map { it.isSearching to it.account?.id }
+            .distinctUntilChanged()
+            .flatMapLatest { (isSearching, accountId) ->
+                if (isSearching) {
+                    repository.observe(FIRST_DAY, today(), accountId)
+                } else {
+                    flowOf(emptyList())
+                }
+            }
+        val search = _uiState.map { Triple(it.query.orEmpty(), it.type, it.categoryIds) }
+            .distinctUntilChanged()
+        combine(movements, search) { rows, (query, type, categoryIds) ->
+            searchMovements(rows, query, type, categoryIds)
+        }.collect { results -> _uiState.update { it.copy(results = results) } }
+    }
+
+    private suspend fun loadCategories(): List<Category> = try {
+        manageCategories.list()
+    } catch (cancelled: CancellationException) {
+        throw cancelled
+    } catch (_: Exception) {
+        emptyList()
     }
 }

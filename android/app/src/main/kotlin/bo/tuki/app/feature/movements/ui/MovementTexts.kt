@@ -13,6 +13,7 @@ private val spanish: Locale = Locale.forLanguageTag("es")
 private val shortDay = DateTimeFormatter.ofPattern("EEE d MMM", spanish)
 private val shortDayWithYear = DateTimeFormatter.ofPattern("EEE d MMM yyyy", spanish)
 private val monthAndYear = DateTimeFormatter.ofPattern("LLLL yyyy", spanish)
+private val fullMonth = DateTimeFormatter.ofPattern("LLLL", spanish)
 private val shortMonth = DateTimeFormatter.ofPattern("LLL", spanish)
 
 // "Hoy", "Ayer" o "mié 9 dic"; con el año si no es el actual.
@@ -31,6 +32,13 @@ internal fun shortDate(date: LocalDate, today: LocalDate): String {
 
 internal fun monthLabel(month: YearMonth): String =
     month.format(monthAndYear).replaceFirstChar { it.titlecase(spanish) }
+
+// "Dic 2026", para pantallas angostas.
+internal fun compactMonthLabel(month: YearMonth): String =
+    "${shortMonthLabel(month).replaceFirstChar { it.titlecase(spanish) }} ${month.year}"
+
+internal fun monthName(month: YearMonth): String =
+    month.format(fullMonth).replaceFirstChar { it.titlecase(spanish) }
 
 internal fun shortMonthLabel(month: YearMonth): String = month.format(shortMonth).replace(".", "")
 

@@ -1,5 +1,6 @@
 package bo.tuki.app.feature.movements.ui
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -7,36 +8,34 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.ui.Alignment
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import bo.tuki.app.R
 import bo.tuki.app.core.designsystem.TukiTheme
-import bo.tuki.app.core.offline.SyncStatusPill
 import bo.tuki.app.feature.movements.domain.MonthOverview
 import bo.tuki.app.feature.movements.domain.MovementDay
 import java.time.LocalDate
-import java.time.YearMonth
 import kotlinx.serialization.Serializable
 import org.koin.androidx.compose.koinViewModel
 import org.koin.core.parameter.parametersOf
@@ -45,8 +44,11 @@ import org.koin.core.parameter.parametersOf
 @Serializable
 data class MovementsRoute(val accountId: String? = null)
 
-// Movimientos de un mes, con su resumen. El mes y los filtros quedan fijos; el resumen se
-// va con el desplazamiento para dar más espacio a la lista.
+private enum class MovementsSheet { NONE, MONTH, FILTERS }
+
+// Movimientos de un mes, en lista o en calendario, con su resumen; o los de todos los meses
+// al buscar. La cabecera y los filtros quedan fijos; el resumen se va con el desplazamiento
+// para dar más espacio al contenido.
 @Composable
 fun MovementsScreen(
     modifier: Modifier = Modifier,
@@ -56,103 +58,164 @@ fun MovementsScreen(
     viewModel: MovementsViewModel = koinViewModel { parametersOf(accountId) },
 ) {
     val state by viewModel.uiState.collectAsState()
+    var sheet by rememberSaveable { mutableStateOf(MovementsSheet.NONE) }
+    // Cada lista guarda su posición: cerrar el buscador vuelve a donde estaba el mes.
+    val monthList = rememberLazyListState()
+    val searchList = rememberLazyListState()
     LifecycleResumeEffect(viewModel) {
         viewModel.refreshToday()
         onPauseOrDispose {}
     }
+    BackHandler(enabled = state.isSearching, onBack = viewModel::onSearchClosed)
 
     Column(modifier.fillMaxSize()) {
-        MonthBar(
-            month = state.month,
-            canGoForward = state.canGoForward,
-            onPrevious = viewModel::onPreviousMonth,
-            onNext = viewModel::onNextMonth,
-            onOpenSync = onOpenSync,
-        )
-        val overview = state.overview
+        val query = state.query
+        if (query != null) {
+            SearchBar(
+                query = query,
+                onQueryChanged = {
+                    viewModel.onQueryChanged(it)
+                    searchList.requestScrollToItem(0)
+                },
+                onClose = viewModel::onSearchClosed,
+            )
+        } else {
+            MonthBar(
+                state = state,
+                onPrevious = viewModel::onPreviousMonth,
+                onNext = viewModel::onNextMonth,
+                onPickMonth = { sheet = MovementsSheet.MONTH },
+                onSearch = viewModel::onSearchOpened,
+                onFilter = {
+                    viewModel.onFiltersOpened()
+                    sheet = MovementsSheet.FILTERS
+                },
+                onOpenSync = onOpenSync,
+            )
+        }
         when {
             state.loadFailed -> MovementsError(onRetry = viewModel::load)
-
-            overview == null -> MovementsSkeleton()
-
-            else -> LazyColumn(
-                modifier = Modifier.fillMaxSize(),
-                // El botón `+` no debe tapar el último movimiento.
-                contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 96.dp),
-            ) {
-                item(key = "summary") { MonthSummaryCard(overview, state.month, state.account) }
-                stickyHeader(key = "filters") {
-                    MovementFilters(
-                        type = state.type,
-                        account = state.account,
-                        onTypeSelected = viewModel::onTypeSelected,
-                        onAccountRemoved = viewModel::onAccountFilterRemoved,
-                    )
-                }
-                monthContent(overview, state.today, onOpenMovement)
-            }
+            state.overview == null -> MovementsSkeleton()
+            else -> MovementsContent(state, viewModel, monthList, searchList, onOpenMovement)
         }
     }
-}
 
-private fun LazyListScope.monthContent(
-    overview: MonthOverview,
-    today: LocalDate,
-    onOpenMovement: (String) -> Unit,
-) {
-    when {
-        !overview.hasMovements -> item(key = "empty") { EmptyMonth() }
+    when (sheet) {
+        MovementsSheet.NONE -> Unit
 
-        overview.days.isEmpty() -> item(key = "empty-filter") { EmptyFilter() }
+        MovementsSheet.MONTH -> MonthSheet(
+            month = state.month,
+            today = state.today,
+            onSelect = viewModel::onMonthSelected,
+            onDismiss = { sheet = MovementsSheet.NONE },
+        )
 
-        else -> overview.days.forEach { day ->
-            item(key = "day-${day.date}") { DayHeader(day, today) }
-            items(day.movements, key = { it.id }) { movement ->
-                HorizontalDivider(thickness = 0.5.dp, color = TukiTheme.colors.border)
-                MovementRow(movement, onClick = { onOpenMovement(movement.id) })
-            }
-        }
+        MovementsSheet.FILTERS -> FilterSheet(
+            state = state,
+            onAccountSelected = viewModel::onAccountFilterSelected,
+            onCategoryToggled = viewModel::onCategoryToggled,
+            onClear = viewModel::onFiltersCleared,
+            onDismiss = { sheet = MovementsSheet.NONE },
+        )
     }
 }
 
 @Composable
-private fun MonthBar(
-    month: YearMonth,
-    canGoForward: Boolean,
-    onPrevious: () -> Unit,
-    onNext: () -> Unit,
-    onOpenSync: () -> Unit,
+private fun MovementsContent(
+    state: MovementsUiState,
+    viewModel: MovementsViewModel,
+    monthList: LazyListState,
+    searchList: LazyListState,
+    onOpenMovement: (String) -> Unit,
 ) {
-    val colors = TukiTheme.colors
-    Row(
-        modifier = Modifier.fillMaxWidth().padding(start = 4.dp, top = 8.dp, end = 16.dp),
-        verticalAlignment = Alignment.CenterVertically,
+    val overview = state.overview ?: return
+    LazyColumn(
+        modifier = Modifier.fillMaxSize().imePadding(),
+        state = if (state.isSearching) searchList else monthList,
+        // El botón `+` no debe tapar el último movimiento.
+        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 96.dp),
     ) {
-        Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
-            IconButton(onClick = onPrevious) {
-                Icon(
-                    painter = painterResource(R.drawable.ic_chevron_left),
-                    contentDescription = stringResource(R.string.movements_previous_month),
-                    modifier = Modifier.size(20.dp),
-                )
-            }
-            Text(
-                text = monthLabel(month),
-                modifier = Modifier.weight(1f, fill = false).semantics { heading() },
-                style = MaterialTheme.typography.titleMedium,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-            IconButton(onClick = onNext, enabled = canGoForward) {
-                Icon(
-                    painter = painterResource(R.drawable.ic_chevron_right),
-                    contentDescription = stringResource(R.string.movements_next_month),
-                    modifier = Modifier.size(20.dp),
-                    tint = if (canGoForward) colors.text else colors.track,
-                )
-            }
+        if (!state.isSearching) {
+            item(key = "summary") { MonthSummaryCard(overview, state) }
         }
-        SyncStatusPill(onClick = onOpenSync)
+        stickyHeader(key = "filters") {
+            MovementFilters(
+                state = state,
+                onTypeSelected = viewModel::onTypeSelected,
+                onViewSelected = viewModel::onViewSelected,
+                onAccountRemoved = { viewModel.onAccountFilterSelected(null) },
+                onCategoryToggled = viewModel::onCategoryToggled,
+            )
+        }
+        when {
+            state.isSearching -> if (state.results.isEmpty()) {
+                item(key = "search-message") { SearchMessage(state.query.orEmpty()) }
+            } else {
+                dayList(state.results, state.today, onOpenMovement)
+            }
+
+            !overview.hasMovements -> item(key = "empty") {
+                if (state.categories.isEmpty()) EmptyMonth() else EmptyFilter()
+            }
+
+            state.view == MovementsView.CALENDAR -> calendarContent(
+                state = state,
+                overview = overview,
+                onDaySelected = viewModel::onDaySelected,
+                onOpenMovement = onOpenMovement,
+            )
+
+            overview.days.isEmpty() -> item(key = "empty-filter") { EmptyFilter() }
+
+            else -> dayList(overview.days, state.today, onOpenMovement)
+        }
+    }
+}
+
+private fun LazyListScope.dayList(
+    days: List<MovementDay>,
+    today: LocalDate,
+    onOpenMovement: (String) -> Unit,
+) = days.forEach { day ->
+    item(key = "day-${day.date}") { DayHeader(day, today) }
+    movementRows(day, onOpenMovement)
+}
+
+private fun LazyListScope.movementRows(day: MovementDay, onOpenMovement: (String) -> Unit) =
+    items(day.movements, key = { it.id }) { movement ->
+        HorizontalDivider(thickness = 0.5.dp, color = TukiTheme.colors.border)
+        MovementRow(movement, onClick = { onOpenMovement(movement.id) })
+    }
+
+// La cuadrícula y, debajo, los movimientos del día elegido.
+private fun LazyListScope.calendarContent(
+    state: MovementsUiState,
+    overview: MonthOverview,
+    onDaySelected: (LocalDate) -> Unit,
+    onOpenMovement: (String) -> Unit,
+) {
+    val selected = overview.days.firstOrNull { it.date == state.selectedDay }
+        ?: MovementDay(state.selectedDay, emptyList())
+    item(key = "calendar") {
+        MonthCalendar(
+            month = state.month,
+            days = overview.days,
+            selectedDay = state.selectedDay,
+            today = state.today,
+            onDaySelected = onDaySelected,
+        )
+    }
+    item(key = "selected-day") { DayHeader(selected, state.today) }
+    if (selected.movements.isEmpty()) {
+        item(key = "empty-day") {
+            Text(
+                text = stringResource(R.string.movements_empty_day),
+                modifier = Modifier.padding(vertical = 12.dp),
+                color = TukiTheme.colors.textSecondary,
+            )
+        }
+    } else {
+        movementRows(selected, onOpenMovement)
     }
 }
 
@@ -171,10 +234,12 @@ private fun DayHeader(day: MovementDay, today: LocalDate) {
             style = MaterialTheme.typography.bodyMedium,
             fontWeight = FontWeight.Medium,
         )
-        Text(
-            text = moneyText(day.netCents, withPlus = true),
-            style = MaterialTheme.typography.bodySmall,
-            color = TukiTheme.colors.textSecondary,
-        )
+        if (day.movements.isNotEmpty()) {
+            Text(
+                text = moneyText(day.netCents, withPlus = true),
+                style = MaterialTheme.typography.bodySmall,
+                color = TukiTheme.colors.textSecondary,
+            )
+        }
     }
 }

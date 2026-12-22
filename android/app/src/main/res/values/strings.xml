@@ -373,4 +373,39 @@
     <string name="movements_empty_filter">Nada que mostrar con este filtro.</string>
     <string name="movements_error_title">Sin conexión</string>
     <string name="movements_error_message">No pudimos cargar tus movimientos. Revisa tu conexión e inténtalo de nuevo.</string>
+
+    <!-- Calendario, búsqueda y filtros de Movimientos (TK-76). -->
+    <string-array name="movements_weekdays">
+        <item>L</item>
+        <item>M</item>
+        <item>M</item>
+        <item>J</item>
+        <item>V</item>
+        <item>S</item>
+        <item>D</item>
+    </string-array>
+    <string name="movements_view_list">Vista de lista</string>
+    <string name="movements_view_calendar">Vista de calendario</string>
+    <string name="movements_day_expenses">con gastos</string>
+    <string name="movements_day_income">con ingresos</string>
+    <string name="movements_empty_day">Sin movimientos este día</string>
+    <string name="movements_pick_month">Elegir mes</string>
+    <string name="movements_previous_year">Año anterior</string>
+    <string name="movements_next_year">Año siguiente</string>
+    <string name="movements_search">Buscar</string>
+    <string name="movements_search_hint">Buscar por nota o categoría</string>
+    <string name="movements_search_clear">Borrar la búsqueda</string>
+    <string name="movements_search_close">Cerrar el buscador</string>
+    <string name="movements_search_start">Busca en todos tus meses por nota o categoría.</string>
+    <string name="movements_search_empty_title">Sin resultados</string>
+    <string name="movements_search_empty_message">Prueba con otra palabra o quita algún filtro.</string>
+    <string name="movements_filter">Filtrar</string>
+    <string name="movements_filter_active">Filtrar. Filtros activos: %1$d</string>
+    <string name="movements_filter_all_accounts">Todas</string>
+    <string name="movements_filter_expense_categories">Categorías de gasto</string>
+    <string name="movements_filter_income_categories">Categorías de ingreso</string>
+    <string name="movements_filter_clear">Quitar filtros</string>
+    <string name="movements_filter_done">Listo</string>
+    <string name="movements_remove_category_filter">Quitar el filtro de la categoría %1$s</string>
+    <string name="movements_category_count">%1$d categorías</string>
 </resources>

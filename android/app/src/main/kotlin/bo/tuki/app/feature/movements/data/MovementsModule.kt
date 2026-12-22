@@ -22,6 +22,7 @@ val movementsModule = module {
         MovementsViewModel(
             initialAccountId = parameters.getOrNull(),
             listAccounts = get(),
+            manageCategories = get(),
             repository = get(),
         )
     }
