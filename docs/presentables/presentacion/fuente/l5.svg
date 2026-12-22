@@ -1,0 +1,9 @@
+<svg class="dibujo" viewBox="0 0 1920 1080" aria-hidden="true">
+    <path class="mancha" fill="{{c:mancha}}" d="M900 560C840 330 990 130 1260 100c220-24 330 50 460 100 130 50 200 120 200 120v760H880c80-150 80-340 20-520Z"/>
+    <g class="asoma"><g transform="translate(1690 520) scale(-1 1)"><use href="#torso"/>
+        <path d="M-172 262C-212 330-226 400-210 480" stroke="{{c:acento}}" stroke-width="88" stroke-linecap="round" fill="none"/>
+        <path d="M176 262C190 330 206 392 244 386 284 378 306 330 326 262" stroke="{{c:acento-medio}}" stroke-width="86" stroke-linecap="round" stroke-linejoin="round" fill="none"/><use href="#correas"/>
+        <g class="cabecea"><use href="#craneo"/><use href="#cara-feliz"/></g></g></g>
+    <path fill="{{c:primario}}" d="M760 1080c90-110 260-140 470-130 240 10 420 20 690-40v170Z"/><path fill="{{c:primario-medio}}" d="M960 1080c160-60 420-66 960-30v30Z"/>
+    <use class="sale" style="--d:.5s" href="#hojas" transform="translate(850 1010) scale(-.8 .8)"/><use class="sale" style="--d:.6s" href="#hojas" transform="translate(1840 1000) scale(.8)"/>
+</svg>

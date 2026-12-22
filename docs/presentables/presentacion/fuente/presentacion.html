@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="es" translate="no">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="google" content="notranslate">
+<title>Presentación de la app</title>
+<style>
+@font-face { font-family: Rubik; src: {{letra}}; font-weight: 300 900; }
+
+/* === COLORES: los roles de app.json === */
+:root {
+    --fondo: #FFFFFF; --texto: {{c:texto}}; --texto2: {{c:texto-suave}};
+    --suave: cubic-bezier(.2, .85, .25, 1); --rebote: cubic-bezier(.3, 1.45, .5, 1);
+}
+* { box-sizing: border-box; margin: 0; }
+body { height: 100vh; overflow: hidden; background: var(--fondo); color: var(--texto); font-family: Rubik, sans-serif; font-feature-settings: "tnum"; }
+button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+.ico { width: 1em; height: 1em; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+.oculto { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* === ESCENARIO: 1920 x 1080, escalado entero a la pantalla === */
+#escena { position: fixed; left: 50%; top: 50%; width: 1920px; height: 1080px; margin: -540px 0 0 -960px; scale: var(--escala, 1); }
+.lamina { position: absolute; inset: 0; display: none; }
+.lamina.activa { display: block; }
+.logo { position: absolute; left: 112px; top: 84px; width: 84px; }
+.logo svg { display: block; width: 100%; height: auto; }
+
+/* === TEXTO === */
+h1 { font-size: 132px; font-weight: 700; line-height: 1.02; letter-spacing: -.035em; text-wrap: balance; }
+.texto { position: absolute; left: 112px; top: 300px; width: 900px; }
+.texto p { margin-top: 36px; width: 720px; font-size: 38px; line-height: 1.4; color: var(--texto2); text-wrap: pretty; }
+[data-ver] { opacity: 0; visibility: hidden; }
+[data-paso="0"] [data-ver="0"], [data-paso="1"] [data-ver="1"] { opacity: 1; visibility: visible; }
+
+/* === DIBUJOS: cada pieza cambia de lugar según el paso === */
+.dibujo { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+svg text { font-family: Rubik, sans-serif; }
+.num { font-size: 30px; font-weight: 800; } .mini { font-size: 19px; font-weight: 600; } .mon { font-size: 28px; font-weight: 800; }
+.rt { font-size: 21px; font-weight: 700; letter-spacing: .08em; } .rn { font-size: 18px; font-weight: 500; } .rb { font-size: 20px; font-weight: 800; }
+.nt { font-size: 34px; font-weight: 500; fill: #5A4310; } .nb { font-size: 44px; font-weight: 800; fill: #5A4310; }
+.mq { font-size: 16px; font-weight: 600; } .mm { font-size: 27px; font-weight: 800; }
+
+/* Un celular con una pantalla real de la app (sin la barra de estado) */
+.tel { position: absolute; padding: 12px; border-radius: 58px; background: {{c:marco}}; }
+.tel img { display: block; width: 100%; border-radius: 47px; }
+
+/* 1. Portada */
+#l1 .marca { display: flex; align-items: center; gap: 28px; font-size: 150px; font-weight: 700; letter-spacing: -.04em; line-height: 1; }
+#l1 .marca svg { width: 170px; height: auto; display: block; }
+#l1 .texto { top: 330px; width: 780px; }
+#l1 .texto p { margin-top: 44px; width: 720px; font-size: 62px; line-height: 1.16; font-weight: 500; color: var(--texto); letter-spacing: -.015em; }
+
+/* 2. El problema */
+.cosa { translate: var(--x) var(--y); }
+[data-paso="1"] .cosa { translate: 1700px 540px; scale: .1; opacity: 0; }
+[data-paso="1"] .quien { translate: -180px 0; }
+[data-paso="0"] .feliz, [data-paso="1"] .duda, .agarra { opacity: 0; }
+[data-paso="1"] .agarra { opacity: 1; }
+.cabecea { transform-box: view-box; rotate: 3deg; }
+[data-paso="1"] .cabecea { rotate: -3deg; }
+#l2 .tel { left: 1518px; top: 120px; width: 372px; translate: 0 1000px; }
+#l2[data-paso="1"] .tel { translate: 0 0; }
+.ficha { position: absolute; left: 1190px; top: 880px; display: flex; align-items: center; gap: 26px; padding: 22px 40px 22px 28px; border-radius: 44px; background: #fff; border: 4px solid {{c:tinta}}; }
+.ficha svg { width: 130px; height: auto; }
+.ficha span { display: block; font-size: 32px; font-weight: 500; }
+.ficha b { display: block; font-size: 48px; line-height: 1.15; font-weight: 800; color: {{c:alerta}}; white-space: nowrap; }
+
+/* 3. La app */
+#l3 .texto { width: 720px; top: 250px; }
+#l3 h1 { font-size: 112px; }
+#l3 ul { margin: 64px 0 0; padding: 0; list-style: none; display: grid; gap: 30px; }
+#l3 li { display: flex; align-items: center; gap: 28px; font-size: 40px; font-weight: 500; }
+#l3 li .ico { width: 80px; height: 80px; padding: 20px; border-radius: 26px; background: {{c:tinta}}; color: {{c:primario-sobre-tinta}}; }
+#l3 .tel { width: 342px; }
+
+/* 4. Cómo está hecha */
+#l4 .texto { top: 212px; width: 1500px; }
+#l4 h1 { font-size: 92px; }
+#l4 .texto p { margin-top: 22px; width: 1500px; font-size: 34px; }
+#l4 .tel { left: 150px; top: 430px; width: 262px; border-radius: 44px; padding: 9px; }
+#l4 .tel img { border-radius: 35px; }
+.cable { fill: none; stroke: {{c:primario-oscuro}}; stroke-width: 9; stroke-linecap: round; }
+.paquetes { fill: {{c:acento}}; }
+.et { font-size: 30px; font-weight: 600; text-anchor: middle; fill: {{c:texto}}; }
+.corte, [data-paso="1"] .enlace { opacity: 0; }
+[data-paso="1"] .corte { opacity: 1; }
+[data-paso="1"] .nube { opacity: .22; }
+[data-paso="1"] .nube .paquetes { opacity: 0; }
+.sello { position: absolute; display: flex; align-items: center; gap: 14px; padding: 12px 22px; border-radius: 30px; background: #fff; border: 3px solid {{c:tinta}}; font-size: 26px; font-weight: 600; white-space: nowrap; }
+.sello svg { height: 40px; width: 40px; }
+.guardado { left: 330px; top: 860px; background: {{c:primario}}; color: {{c:sobre-primario}}; }
+
+/* 5. Cierre */
+#l5 .texto { width: 700px; top: 290px; }
+#l5 h1 { font-size: 124px; }
+#l5 .texto p { width: 640px; }
+.equipo { position: absolute; left: 112px; bottom: 92px; width: 640px; font-size: 30px; line-height: 1.45; color: var(--texto2); }
+.equipo b { display: block; color: var(--texto); font-weight: 600; }
+.cartel { position: absolute; left: 850px; top: 190px; width: 560px; padding: 52px 52px 42px; border-radius: 56px; background: #fff; border: 14px solid {{c:tinta}}; text-align: center; font-size: 30px; font-weight: 600; }
+.cartel svg { display: block; width: 100%; height: auto; margin-bottom: 24px; }
+
+/* === CELULAR: flota encima de la presentación === */
+#velo { position: fixed; inset: 0; z-index: 5; background: {{c:velo}}; opacity: 0; pointer-events: none; }
+.foco #velo { opacity: 1; }
+#celular { position: fixed; z-index: 6; left: var(--x, 0); top: var(--y, 0); height: var(--alto); aspect-ratio: var(--ancho-foto, 1080) / var(--alto-foto, 2400); box-sizing: content-box; padding: calc(var(--alto) * .014); border-radius: calc(var(--alto) * .068); background: {{c:marco}};  --alto: 74vh; }
+#celular[hidden] { display: none; }
+.foco #celular { --alto: 93vh; }
+#pantalla { position: relative; width: 100%; height: 100%; overflow: hidden; border-radius: calc(var(--alto) * .055); background: {{c:tinta}}; }
+/* Si la ventana capturada trae barra de título, sobra por arriba y se recorta sola. */
+#pantalla video { width: 100%; height: 100%; object-fit: cover; object-position: bottom; display: none; }
+.conectado #pantalla video { display: block; }
+#asa { position: absolute; inset: 0; border-radius: inherit; cursor: grab; touch-action: none; -webkit-user-select: none; user-select: none; }
+#asa.moviendo { cursor: grabbing; }
+.foco #asa { cursor: default; }
+#espera { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 24px; padding: 20px; text-align: center; color: {{c:sobre-oscuro}}; pointer-events: none; }
+#espera svg { width: 38%; height: auto; }
+#espera p { font-size: clamp(13px, 1.9vh, 20px); line-height: 1.4; color: #9DB0A6; }
+.conectado #espera { display: none; }
+#conectar { pointer-events: auto; min-height: 48px; padding: 0 24px; border-radius: 26px; background: {{c:primario}}; color: {{c:sobre-primario}}; font-size: clamp(14px, 2vh, 20px); font-weight: 700; }
+#controles { position: absolute; left: 50%; bottom: calc(100% + 10px); translate: -50% 0; display: flex; gap: 4px; padding: 5px; border-radius: 28px; background: {{c:marco}}; color: {{c:sobre-oscuro}}; opacity: 0; }
+#celular.abajo #controles { bottom: auto; top: calc(100% + 10px); }
+.foco #controles { display: none; }
+#celular:hover #controles, #controles:focus-within { opacity: 1; }
+#controles::after { content: ""; position: absolute; inset: -12px 0; z-index: -1; }
+#controles button { min-height: 40px; padding: 0 14px; border-radius: 20px; font-size: 14px; font-weight: 500; white-space: nowrap; }
+#controles button:hover { background: {{c:oscuro}}; }
+button:focus-visible { outline: 3px solid {{c:primario-tinta}}; outline-offset: 3px; }
+#aviso { position: fixed; left: 50%; bottom: 32px; z-index: 9; translate: -50% 0; padding: 14px 24px; border-radius: 28px; background: {{c:tinta}}; color: {{c:sobre-oscuro}}; font-size: 18px; font-weight: 500; }
+#aviso:empty { display: none; }
+
+/* === MOVIMIENTO: solo si la persona no pidió reducirlo === */
+@media (prefers-reduced-motion: no-preference) {
+    [data-ver] { transition: opacity .35s, translate .6s var(--suave), visibility 0s .35s; translate: 0 30px; }
+    [data-paso="0"] [data-ver="0"], [data-paso="1"] [data-ver="1"] { translate: 0 0; transition-delay: .25s, .25s, 0s; }
+    .sube { animation: subir .7s var(--suave) var(--d, 0s) backwards; }
+    .agarra5 { animation: subir .3s .95s backwards; }
+    .mancha { transform-box: fill-box; transform-origin: 60% 60%; animation: crecer .8s var(--suave) backwards; }
+    .sale { transform-box: fill-box; transform-origin: 50% 100%; animation: brotar .7s var(--rebote) var(--d, .3s) backwards; }
+    .cartera { animation: llegar .8s var(--suave) .1s backwards; }
+    .asoma { animation: asomar .8s var(--rebote) .5s backwards; }
+    .cosa { transition: translate .75s cubic-bezier(.5, 0, .3, 1), scale .75s cubic-bezier(.6, 0, .6, 1), opacity .2s .55s; transition-delay: calc(var(--i) * 45ms), calc(var(--i) * 45ms), calc(var(--i) * 45ms + 540ms); }
+    .cosa > * { animation: aparecer .5s var(--rebote) calc(var(--i) * 80ms + .3s) backwards; }
+    .quien { transition: translate .9s var(--suave) .2s; }
+    .duda, .feliz { transition: opacity .2s .35s; }
+    [data-paso="1"] .agarra { transition: opacity .15s .85s; }
+    .cabecea { transition: rotate .7s var(--rebote) .35s; }
+    .rasca { transform-box: fill-box; transform-origin: 60% 100%; animation: rascar .45s ease-in-out infinite alternate; }
+    #l2 .tel { transition: translate .9s var(--suave) .15s; }
+    .ficha[data-ver] { transition: opacity .3s, scale .5s var(--rebote), visibility 0s; scale: .6; translate: 0 0; }
+    [data-paso="1"] .ficha[data-ver] { scale: 1; transition-delay: 1.15s, 1.15s, 1.15s; }
+    .flota use { animation: flotar 3.2s ease-in-out infinite alternate; }
+    .cosa .flota use { animation: none; } .cosa .flota { animation: aparecer .5s var(--rebote) calc(var(--i) * 80ms + .3s) backwards, flotar 3.2s ease-in-out infinite alternate; }
+    .f2 { --t: 2.6s; } .f3 { --t: 3.8s; }
+    .hoja { animation: mecer 3.4s ease-in-out infinite alternate; } .h2 { animation-delay: -1.2s; } .h3 { animation-delay: -2.3s; }
+    .franja { animation: abrir .9s var(--suave) backwards; }
+    #l3 .tel { animation: subirTel .9s var(--suave) var(--d) backwards; }
+    .nube, .enlace, .corte { transition: opacity .4s; }
+    .paquetes circle { animation: viajar 1.8s linear infinite; }
+    .quieto * { animation-play-state: paused !important; }
+    @keyframes subir { from { opacity: 0; transform: translateY(40px); } }
+    @keyframes crecer { from { transform: scale(.7); opacity: 0; } }
+    @keyframes brotar { from { transform: scale(0); } }
+    @keyframes llegar { from { transform: translateY(500px); } }
+    @keyframes asomar { from { transform: translateY(420px); } }
+    @keyframes aparecer { from { scale: 0; } }
+    @keyframes rascar { from { transform: rotate(-3deg); } to { transform: rotate(4deg); } }
+    @keyframes flotar { from { transform: translateY(-10px) rotate(-2deg); } to { transform: translateY(10px) rotate(2.5deg); } }
+    @keyframes mecer { from { transform: rotate(-3deg); } to { transform: rotate(3deg); } }
+    @keyframes abrir { from { transform: translateY(500px); } }
+    @keyframes subirTel { from { transform: translateY(1000px); } }
+    @keyframes viajar { from { offset-distance: 0%; } to { offset-distance: 100%; } }
+    #velo { transition: opacity .35s; }
+    #celular.animado { transition: left .5s var(--suave), top .5s var(--suave), height .5s var(--suave), padding .5s var(--suave), border-radius .5s var(--suave); }
+    #controles { transition: opacity .2s; }
+}
+@media print { #celular, #velo, #aviso { display: none; } }
+</style>
+</head>
+<body>
+
+{{archivo:piezas.svg}}
+
+<main id="escena">
+    <!-- === 1. PORTADA === -->
+    <section class="lamina" id="l1" data-paso="0">
+        {{archivo:l1.svg}}
+        <div class="texto">
+            <h1 class="marca sube">{{logo}}{{nombre}}</h1>
+            <p class="sube" style="--d:.15s">Tu dinero claro, en un solo lugar.</p>
+        </div>
+    </section>
+
+    <!-- === 2. EL PROBLEMA (paso 0) Y LA RESPUESTA (paso 1), con datos de la cuenta de demostración === -->
+    <section class="lamina" id="l2" data-paso="0" data-pasos="2">
+        {{archivo:l2.svg}}
+        <div class="logo">{{logo}}</div>
+        <div class="texto" data-ver="0">
+            <h1 class="sube">¿En qué se te fue la plata?</h1>
+            <p class="sube" style="--d:.15s">Efectivo, tarjeta, QR y un amigo que te debe. Todo por separado.</p>
+        </div>
+        <div class="texto" data-ver="1">
+            <h1>En zapatillas.</h1>
+            <p>Abres {{nombre}} y lo ves: cuánto tienes y en qué gastaste más este mes.</p>
+        </div>
+        <div class="tel"><img src="{{foto:inicio}}" alt="Inicio de {{nombre}}: balance total de Bs 1.588,50 y gastos por categoría"></div>
+        <svg class="dibujo encima" viewBox="0 0 1920 1080" aria-hidden="true"><g class="agarra"><use href="#dedos" transform="translate(1532 726) rotate(-90) scale(.94)"/></g></svg>
+        <div class="ficha" data-ver="1"><svg viewBox="-104 -56 216 114" aria-hidden="true"><use href="#zapatilla"/></svg><div><span>Zapatillas</span><b>− Bs 210,00</b></div></div>
+    </section>
+
+    <!-- === 3. TUKI: de aquí se pasa a la demostración en vivo === -->
+    <section class="lamina" id="l3" data-paso="0">
+        <svg class="dibujo" viewBox="0 0 1920 1080" aria-hidden="true"><g class="franja"><path fill="{{c:primario}}" d="M700 1080c70-190 190-330 420-360 260-34 480 40 800-90v450Z"/><path fill="{{c:primario-medio}}" d="M860 1080c220-90 560-90 1060-60v60Z"/></g></svg>
+        <div class="logo">{{logo}}</div>
+        <div class="texto">
+            <h1 class="sube">Todo en un solo lugar.</h1>
+            <ul>
+                <li class="sube" style="--d:.25s">{{icono:pencil}}Anota lo que gastas y recibes</li>
+                <li class="sube" style="--d:.4s">{{icono:chart_pie}}Mira en qué se te va</li>
+                <li class="sube" style="--d:.55s">{{icono:wallet}}Separa cada cuenta</li>
+            </ul>
+        </div>
+        <div class="tel" style="left:822px;top:270px;--d:.25s"><img src="{{foto:registrar}}" alt="Registrar un gasto"></div>
+        <div class="tel" style="left:1524px;top:270px;--d:.55s"><img src="{{foto:cuentas}}" alt="Cuentas con su saldo"></div>
+        <div class="tel" style="left:1150px;top:150px;width:388px;--d:.4s"><img src="{{foto:inicio}}" alt="Inicio con el gráfico de gastos"></div>
+    </section>
+
+    <!-- === 4. CÓMO ESTÁ HECHA: con conexión (paso 0) y sin conexión (paso 1) === -->
+    <section class="lamina" id="l4" data-paso="0" data-pasos="2">
+        {{archivo:l4.svg}}
+        <div class="logo">{{logo}}</div>
+        <div class="texto" data-ver="0">
+            <h1 class="sube">Así funciona por dentro.</h1>
+            <p class="sube" style="--d:.15s">Una app Android y un servidor dividido en partes, cada una con su tarea.</p>
+        </div>
+        <div class="texto" data-ver="1">
+            <h1>¿Sin internet? Igual anotas.</h1>
+            <p>Queda guardado en el celular y lo envías con un toque cuando vuelve la señal.</p>
+        </div>
+        <div class="tel"><img src="{{foto:sin-red}}" alt="Registrar un gasto sin conexión"></div>
+        <div class="sello" data-ver="0" style="left:330px;top:860px">{{tec:kotlin}}Kotlin</div>
+        <div class="sello guardado" data-ver="1">{{icono:check}}Guardado en el celular</div>
+        <div class="sello" data-ver="0" style="left:826px;top:900px">{{tec:dotnet}}.NET</div>
+        <div class="sello" data-ver="0" style="left:1600px;top:362px">{{tec:postgresql}}PostgreSQL</div>
+    </section>
+
+    <!-- === 5. CIERRE === -->
+    <section class="lamina" id="l5" data-paso="0">
+        {{archivo:l5.svg}}
+        <div class="logo">{{logo}}</div>
+        <div class="texto">
+            <h1 class="sube">Pruébala ahora.</h1>
+            <p class="sube" style="--d:.15s">Escanea el código y descárgala en tu Android.</p>
+        </div>
+        <div class="equipo sube" style="--d:.3s"><b>Equipo {{nombre}}</b>{{equipo}}</div>
+        <div class="cartel sube" style="--d:.2s">{{qr:descarga}}Android 8 o superior</div>
+        <svg class="dibujo encima" viewBox="0 0 1920 1080" aria-hidden="true"><g class="agarra5"><use href="#dedos" transform="translate(1414 748) rotate(90) scale(1.05)"/></g></svg>
+    </section>
+</main>
+
+<div id="velo"></div>
+
+<aside id="celular" aria-label="Celular en vivo" hidden>
+    <div id="pantalla">
+        <video muted autoplay playsinline></video>
+        <button id="asa" type="button" aria-label="Celular. Usa las flechas para moverlo."></button>
+        <div id="espera">{{logo}}<button id="conectar" type="button">Conectar celular</button><p>Elige la ventana “{{nombre}}”</p></div>
+    </div>
+    <div id="controles">
+        <button type="button" data-accion="foco">Enfocar</button>
+        <button type="button" data-accion="lado">Cambiar de lado</button>
+        <button type="button" data-accion="ventana">Ventana flotante</button>
+        <button type="button" data-accion="ocultar">Ocultar</button>
+    </div>
+</aside>
+<div id="aviso" role="status"></div>
+
+<script>
+const raiz = document.documentElement;
+const $ = (selector) => document.querySelector(selector);
+const sinMovimiento = matchMedia('(prefers-reduced-motion: reduce)');
+
+/* === LÁMINAS: cada una puede tener varios pasos (data-pasos) === */
+const recorrido = [...document.querySelectorAll('.lamina')].flatMap((lamina) =>
+    Array.from({ length: Number(lamina.dataset.pasos ?? 1) }, (_, paso) => ({ lamina, paso })));
+let actual = -1;
+
+function irA(indice) {
+    const nuevo = Math.max(0, Math.min(recorrido.length - 1, indice));
+    if (nuevo === actual) return;
+    const { lamina, paso } = recorrido[nuevo];
+    lamina.dataset.paso = paso;
+    recorrido.forEach((r) => r.lamina.classList.toggle('activa', r.lamina === lamina));
+    actual = nuevo;
+    history.replaceState(null, '', `#${nuevo + 1}`); // al recargar, sigue en la misma
+}
+const mover = (delta) => irA(actual + delta);
+
+const escalar = () => raiz.style.setProperty('--escala', Math.min(innerWidth / 1920, innerHeight / 1080));
+
+/* === CELULAR === */
+const celular = $('#celular');
+const asa = $('#asa');
+const video = $('#pantalla video');
+let lugar = null; // dónde estaba antes de enfocar
+
+function avisar(texto) {
+    $('#aviso').textContent = texto;
+    clearTimeout(avisar.reloj);
+    avisar.reloj = setTimeout(() => { $('#aviso').textContent = ''; }, 5000);
+}
+
+function ubicar(x, y) {
+    const maxX = Math.max(0, innerWidth - celular.offsetWidth);
+    const maxY = Math.max(0, innerHeight - celular.offsetHeight);
+    const top = Math.max(0, Math.min(y, maxY));
+    celular.style.setProperty('--x', `${Math.max(0, Math.min(x, maxX))}px`);
+    celular.style.setProperty('--y', `${top}px`);
+    celular.classList.toggle('abajo', top < 64);
+}
+const posicion = () => ({ x: celular.offsetLeft, y: celular.offsetTop });
+const animado = (si) => celular.classList.toggle('animado', si);
+
+function alLado(derecha) {
+    const margen = innerWidth * 0.04;
+    ubicar(derecha ? innerWidth - celular.offsetWidth - margen : margen, (innerHeight - celular.offsetHeight) / 2);
+}
+
+function mostrar(si) {
+    if (!si && raiz.classList.contains('foco')) enfocar(false);
+    celular.hidden = !si;
+    if (si && !celular.style.getPropertyValue('--x')) alLado(true);
+}
+
+function enfocar(si) {
+    if (si === raiz.classList.contains('foco')) return;
+    if (si) { mostrar(true); lugar = posicion(); }
+    // El alto cambia con una transición: se calcula el destino con el tamaño final.
+    animado(false);
+    const antes = posicion();
+    raiz.classList.toggle('foco', si);
+    const destino = si
+        ? { x: (innerWidth - celular.offsetWidth) / 2, y: (innerHeight - celular.offsetHeight) / 2 }
+        : lugar;
+    if (sinMovimiento.matches) { ubicar(destino.x, destino.y); return; }
+    raiz.classList.toggle('foco', !si);
+    celular.style.setProperty('--x', `${antes.x}px`);
+    celular.style.setProperty('--y', `${antes.y}px`);
+    void celular.offsetWidth; // fija el punto de partida
+    animado(true);
+    raiz.classList.toggle('foco', si);
+    celular.style.setProperty('--x', `${destino.x}px`);
+    celular.style.setProperty('--y', `${destino.y}px`);
+    celular.classList.toggle('abajo', destino.y < 64);
+}
+const alternarFoco = () => enfocar(!raiz.classList.contains('foco'));
+
+async function conectar() {
+    if (!navigator.mediaDevices?.getDisplayMedia) {
+        avisar('Este navegador no puede mostrar el celular. Usa Edge o Chrome.');
+        return;
+    }
+    try {
+        const opciones = {
+            video: { displaySurface: 'window', frameRate: { ideal: 60 }, cursor: 'never' },
+            audio: false,
+            monitorTypeSurfaces: 'exclude',
+            selfBrowserSurface: 'exclude',
+        };
+        // Que al elegir la ventana no salte al frente y tape la presentación.
+        if (window.CaptureController) {
+            opciones.controller = new CaptureController();
+            opciones.controller.setFocusBehavior?.('focus-capturing-application');
+        }
+        const senal = await navigator.mediaDevices.getDisplayMedia(opciones);
+        video.srcObject?.getTracks().forEach((pista) => pista.stop());
+        video.srcObject = senal;
+        await video.play();
+        raiz.classList.add('conectado');
+        senal.getVideoTracks()[0].addEventListener('ended', () => {
+            if (video.srcObject !== senal) return;
+            raiz.classList.remove('conectado');
+            avisar('Se cortó la señal del celular. Pulsa C para volver a conectarlo.');
+        });
+    } catch (error) {
+        if (error.name !== 'NotAllowedError') avisar(`No se pudo conectar: ${error.message}`);
+    }
+}
+
+async function sacarVentana() {
+    if (!raiz.classList.contains('conectado')) { avisar('Primero conecta el celular.'); return; }
+    try {
+        if (document.pictureInPictureElement) await document.exitPictureInPicture();
+        else await video.requestPictureInPicture();
+    } catch (error) { avisar(`No se pudo abrir la ventana: ${error.message}`); }
+}
+video.addEventListener('enterpictureinpicture', () => mostrar(false));
+video.addEventListener('leavepictureinpicture', () => mostrar(true));
+
+/* Arrastrar */
+let tomado = null;
+asa.addEventListener('pointerdown', (e) => {
+    if (e.button !== 0 || raiz.classList.contains('foco')) return;
+    e.preventDefault(); // no tomar el teclado: las flechas siguen pasando láminas
+    tomado = { x: e.clientX - celular.offsetLeft, y: e.clientY - celular.offsetTop };
+    animado(false);
+    asa.setPointerCapture(e.pointerId);
+});
+asa.addEventListener('pointermove', (e) => {
+    if (!asa.hasPointerCapture(e.pointerId)) return;
+    asa.classList.add('moviendo');
+    ubicar(e.clientX - tomado.x, e.clientY - tomado.y);
+});
+asa.addEventListener('lostpointercapture', () => asa.classList.remove('moviendo'));
+asa.addEventListener('dblclick', alternarFoco);
+asa.addEventListener('keydown', (e) => {
+    const paso = { ArrowLeft: [-15, 0], ArrowRight: [15, 0], ArrowUp: [0, -15], ArrowDown: [0, 15] }[e.key];
+    if (!paso || raiz.classList.contains('foco')) return;
+    e.preventDefault();
+    e.stopPropagation();
+    ubicar(celular.offsetLeft + paso[0], celular.offsetTop + paso[1]);
+});
+
+const cambiarLado = () => {
+    if (celular.hidden || raiz.classList.contains('foco')) return;
+    animado(true);
+    alLado(celular.offsetLeft + celular.offsetWidth / 2 < innerWidth / 2);
+};
+const acciones = { foco: alternarFoco, lado: cambiarLado, ventana: sacarVentana, ocultar: () => mostrar(false) };
+$('#controles').addEventListener('click', (e) => {
+    const boton = e.target.closest('button');
+    if (!boton) return;
+    acciones[boton.dataset.accion]();
+    if (e.detail > 0) boton.blur();
+});
+$('#conectar').addEventListener('click', conectar);
+
+/* === TECLADO === */
+const teclas = {
+    ArrowRight: () => mover(1), PageDown: () => mover(1), ' ': () => mover(1),
+    ArrowLeft: () => mover(-1), PageUp: () => mover(-1),
+    p: () => mostrar(celular.hidden), f: alternarFoco, l: cambiarLado, v: sacarVentana,
+    c: () => { mostrar(true); conectar(); },
+    m: () => raiz.classList.toggle('quieto'), // pausa las animaciones continuas
+    Home: () => irA(0), End: () => irA(recorrido.length - 1),
+    Escape: () => enfocar(false),
+};
+addEventListener('keydown', (e) => {
+    if (e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
+    if (e.key === ' ' && e.target.closest('button')) return;
+    const accion = teclas[e.key.length === 1 ? e.key.toLowerCase() : e.key];
+    if (accion) { e.preventDefault(); accion(); }
+});
+addEventListener('resize', () => {
+    escalar();
+    if (celular.hidden) return;
+    animado(false);
+    if (raiz.classList.contains('foco')) {
+        ubicar((innerWidth - celular.offsetWidth) / 2, (innerHeight - celular.offsetHeight) / 2);
+    } else {
+        ubicar(celular.offsetLeft, celular.offsetTop);
+    }
+});
+escalar();
+irA((Number(location.hash.slice(1)) || 1) - 1);
+</script>
+</body>
+</html>

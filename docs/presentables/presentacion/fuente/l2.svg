@@ -1,0 +1,28 @@
+<svg class="dibujo" viewBox="0 0 1920 1080" aria-hidden="true">
+    <path class="mancha" fill="{{c:mancha}}" d="M1010 520C990 280 1130 110 1360 80c220-26 310 70 440 110 80 26 120 70 120 70v640H1010c40-130 10-250 0-380Z"/>
+    <use href="#maceta" x="1832" y="880"/>
+    <g class="quien"><g transform="translate(1400 440)">
+        <use href="#torso"/>
+        <g class="cabecea"><use href="#craneo"/><g class="duda"><use href="#cara-duda"/></g><g class="feliz"><use href="#cara-feliz"/></g></g>
+        <g class="duda"><path d="M176 262C222 316 246 372 240 392 226 330 196 232 150 120" stroke="{{c:acento-medio}}" stroke-width="86" stroke-linecap="round" stroke-linejoin="round" fill="none"/></g><g class="feliz"><path d="M176 262C190 330 206 392 244 386 284 378 306 330 326 292" stroke="{{c:acento-medio}}" stroke-width="86" stroke-linecap="round" stroke-linejoin="round" fill="none"/></g>
+        <path d="M-172 262C-212 330-226 384-200 400-176 412-130 404-84 396" stroke="{{c:acento}}" stroke-width="88" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+        <use href="#correas"/>
+        <path d="M-92 352l12 88" stroke="{{c:acento-sombra}}" stroke-width="22" stroke-linecap="round"/><use href="#mano" transform="translate(-72 396) rotate(-4)"/>
+        <!-- duda: mano en la frente -->
+        <g class="duda"><path d="M190 118C206 180 232 260 250 330" stroke="{{c:acento-borde}}" stroke-width="5" stroke-linecap="round" fill="none"/>
+            <path d="M104 126l84-34" stroke="{{c:acento-sombra}}" stroke-width="24" stroke-linecap="round"/>
+            <g class="rasca"><path fill="#D39A6D" d="M112 104C92 70 84 34 82 4 74-20 58-44 46-62c-7-12 8-24 18-13l24 30C82-66 76-88 72-106c-3-14 16-19 21-5l18 56c0-20-1-40-1-58 0-14 20-15 22-1l6 60 6-40c3-13 21-10 20 4-2 40 2 90 16 170Z"/><path d="M88-45l16 28M111-55l8 32M138-54l-2 30" stroke="#9A6140" stroke-width="4" stroke-linecap="round"/></g>
+        </g>
+    </g></g>
+    <!-- escritorio -->
+    <path fill="{{c:primario}}" d="M998 900h922v180H998Z"/><path fill="{{c:primario-medio}}" d="M998 912h922v22H998Z"/><rect x="976" y="878" width="980" height="38" rx="14" fill="{{c:tinta}}"/><rect x="976" y="878" width="980" height="14" rx="7" fill="{{c:oscuro}}"/>
+    <g class="cosa" style="--x:1140px;--y:830px;--i:0"><use href="#taza"/></g>
+    <g class="cosa" style="--x:1640px;--y:872px;--i:1"><use href="#billetera-vacia"/></g>
+    <g class="cosa" style="--x:1086px;--y:612px;--i:2"><g class="flota"><use href="#nota" transform="rotate(-9)"/></g></g>
+    <g class="cosa" style="--x:1140px;--y:330px;--i:3"><g class="flota f2"><use href="#tarjeta" transform="rotate(-14) scale(.86)"/></g></g>
+    <g class="cosa" style="--x:1384px;--y:150px;--i:4"><g class="flota f3"><use href="#billete" transform="rotate(7)"/></g></g>
+    <g class="cosa" style="--x:1706px;--y:262px;--i:5"><g class="flota"><use href="#movilqr" transform="rotate(9) scale(.92)"/></g></g>
+    <g class="cosa" style="--x:1796px;--y:590px;--i:6"><g class="flota f2"><use href="#recibo" transform="rotate(8) scale(.98)"/></g></g>
+    <g class="cosa" style="--x:1226px;--y:190px;--i:7"><g class="flota"><use href="#moneda"/></g></g>
+    <g class="cosa" style="--x:1590px;--y:92px;--i:8"><g class="flota f3"><use href="#moneda"/></g></g>
+</svg>
