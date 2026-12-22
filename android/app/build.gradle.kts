@@ -24,10 +24,24 @@ android {
         applicationId = "bo.tuki.app"
         minSdk = 26
         targetSdk = 36
-        versionCode = 1
-        versionName = "0.1.0"
+        versionCode = 2
+        versionName = "0.2.0"
         buildConfigField("String", "GOOGLE_WEB_CLIENT_ID", googleWebClientId())
         buildConfigField("String", "GITHUB_CLIENT_ID", githubClientId())
+    }
+
+    // Sin la clave (en el CI o en otra PC) el release compila igual, pero queda sin firmar.
+    // Ver docs/proceso/publicar-la-app.md.
+    val keystorePath = providers.gradleProperty("tuki.signing.storeFile").orNull
+    if (!keystorePath.isNullOrBlank()) {
+        signingConfigs {
+            create("release") {
+                storeFile = file(keystorePath)
+                storePassword = providers.gradleProperty("tuki.signing.storePassword").orNull
+                keyAlias = providers.gradleProperty("tuki.signing.keyAlias").orNull
+                keyPassword = providers.gradleProperty("tuki.signing.keyPassword").orNull
+            }
+        }
     }
 
     buildTypes {
@@ -36,6 +50,7 @@ android {
         }
         release {
             buildConfigField("String", "API_BASE_URL", apiUrl("tuki.apiUrl.release"))
+            signingConfig = signingConfigs.findByName("release")
         }
     }
 
