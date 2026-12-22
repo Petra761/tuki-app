@@ -127,7 +127,7 @@ fun TukiApp(
 
 // Cambiar de pestaña no apila pantallas: vuelve a la pestaña guardando y recuperando el
 // estado de cada una, y "atrás" desde cualquier pestaña regresa a Inicio.
-private fun NavHostController.navigateToTab(destination: TopLevelDestination) {
+internal fun NavHostController.navigateToTab(destination: TopLevelDestination) {
     navigate(destination.route) {
         popUpTo(graph.findStartDestination().id) { saveState = true }
         launchSingleTop = true
