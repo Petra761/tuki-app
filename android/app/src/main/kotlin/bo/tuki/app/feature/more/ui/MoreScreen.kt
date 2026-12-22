@@ -27,6 +27,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -52,9 +53,13 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import bo.tuki.app.R
+import bo.tuki.app.core.designsystem.BottomBarFollowsScroll
 import bo.tuki.app.core.designsystem.TukiShapes
 import bo.tuki.app.core.designsystem.TukiTabHeader
 import bo.tuki.app.core.designsystem.TukiTheme
+import bo.tuki.app.core.designsystem.bottomBarHeight
+import bo.tuki.app.core.offline.RejectedChange
+import bo.tuki.app.core.offline.RejectedChanges
 import bo.tuki.app.core.offline.SyncCoordinator
 import bo.tuki.app.core.offline.SyncStatusPill
 import kotlinx.coroutines.launch
@@ -74,13 +79,20 @@ fun MoreScreen(
     onCategories: () -> Unit = {},
     onProfile: () -> Unit = {},
     onReLogin: () -> Unit = {},
+    rejectedChanges: RejectedChanges = koinInject(),
+    onFixMovement: (RejectedChange) -> Unit = {},
 ) {
     val colors = TukiTheme.colors
     val profileState by viewModel.profileState.collectAsState()
     val syncState by syncCoordinator.uiState.collectAsState()
+    val rejected by remember(rejectedChanges) { rejectedChanges.observe() }
+        .collectAsState(initial = emptyList())
     val scope = rememberCoroutineScope()
     var showLogoutDialog by rememberSaveable { mutableStateOf(false) }
     var selectedComingSoonLabelRes by rememberSaveable { mutableStateOf<Int?>(null) }
+
+    val scroll = rememberScrollState()
+    BottomBarFollowsScroll { scroll.canScrollForward }
 
     Column(modifier = modifier.fillMaxSize()) {
         TukiTabHeader(
@@ -92,8 +104,9 @@ fun MoreScreen(
             modifier = Modifier
                 .weight(1f)
                 .fillMaxWidth()
-                .verticalScroll(rememberScrollState())
-                .padding(horizontal = 16.dp),
+                .verticalScroll(scroll)
+                .padding(horizontal = 16.dp)
+                .padding(bottom = bottomBarHeight),
         ) {
             MoreProfileCard(
                 state = profileState,
@@ -113,6 +126,16 @@ fun MoreScreen(
                 },
                 onReLogin = onReLogin,
             )
+
+            if (rejected.isNotEmpty()) {
+                MoreRejectedCard(
+                    changes = rejected,
+                    onFixMovement = onFixMovement,
+                    onRename = { change, name -> rejectedChanges.rename(change.id, name) },
+                    onDiscard = { scope.launch { rejectedChanges.discard(it.id) } },
+                    modifier = Modifier.padding(top = 12.dp),
+                )
+            }
 
             Spacer(modifier = Modifier.height(16.dp))
 
@@ -205,7 +228,7 @@ fun MoreScreen(
 
     if (showLogoutDialog) {
         LogoutConfirmationDialog(
-            pendingChanges = syncState.pendingCount,
+            pendingChanges = syncState.pendingCount + syncState.rejectedCount,
             onDismiss = { showLogoutDialog = false },
             onConfirm = {
                 showLogoutDialog = false

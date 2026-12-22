@@ -2,6 +2,8 @@ package bo.tuki.app.feature.movements.ui
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import bo.tuki.app.core.offline.RejectedChanges
+import bo.tuki.app.core.offline.SyncOperationDto
 import bo.tuki.app.feature.accounts.domain.AccountKind
 import bo.tuki.app.feature.accounts.domain.AccountsResult
 import bo.tuki.app.feature.accounts.domain.ListAccountsUseCase
@@ -27,10 +29,13 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-// Formulario para registrar un gasto o un ingreso o, con `movementId`, para editarlo.
+// Formulario para registrar un gasto o un ingreso, para editarlo con `movementId` o, con
+// `rejectedId`, para corregir uno que el servidor no aceptó.
 class MovementFormViewModel(
     typeName: String,
     private val movementId: String? = null,
+    private val rejectedId: String? = null,
+    private val rejectedChanges: RejectedChanges? = null,
     private val listAccounts: ListAccountsUseCase,
     private val manageCategories: ManageCategories,
     private val repository: MovementsRepository,
@@ -50,6 +55,9 @@ class MovementFormViewModel(
     )
     val uiState: StateFlow<MovementFormUiState> = _uiState.asStateFlow()
 
+    // El movimiento que se guarda. Al corregir, el que ya existía si el cambio era una edición.
+    private var savedId: String? = movementId
+
     init {
         load()
     }
@@ -60,6 +68,9 @@ class MovementFormViewModel(
             val accounts = (listAccounts() as? AccountsResult.Success)?.value
             val categories = loadCategories()
             val original = movementId?.let { repository.observeById(it).first() }
+            val draft = rejectedId?.let { rejectedChanges?.find(it)?.operation }
+            savedId =
+                movementId ?: draft?.entityId?.takeIf { repository.observeById(it).first() != null }
             val isMissing = movementId != null && original == null
             _uiState.update { state ->
                 if (accounts == null || categories == null) {
@@ -67,11 +78,18 @@ class MovementFormViewModel(
                 } else {
                     val byDefault = accounts.firstOrNull { it.kind == AccountKind.CASH }
                         ?: accounts.firstOrNull()
-                    state.startingFrom(original).copy(
+                    val previousAccount = original?.accountId
+                        ?: draft?.accountId?.takeIf { id -> accounts.any { it.id == id } }
+                    val start = when {
+                        original != null -> state.startingFrom(original)
+                        draft != null -> state.startingFrom(draft, categories)
+                        else -> state
+                    }
+                    start.copy(
                         isLoading = false,
                         accounts = accounts,
                         allCategories = categories,
-                        accountId = state.accountId ?: original?.accountId ?: byDefault?.id,
+                        accountId = state.accountId ?: previousAccount ?: byDefault?.id,
                         error = MovementError.NOT_FOUND.takeIf { isMissing },
                     )
                 }
@@ -125,9 +143,24 @@ class MovementFormViewModel(
         }
     }
 
+    // Lo que se había escrito, sin la categoría si ya no está.
+    private fun MovementFormUiState.startingFrom(
+        draft: SyncOperationDto,
+        categories: List<Category>,
+    ): MovementFormUiState {
+        val cents = draft.amountCents ?: 0L
+        return copy(
+            amount = AmountInput.of(cents),
+            isRefund = cents < 0,
+            date = draft.date?.let(LocalDate::parse)?.coerceAtMost(today) ?: today,
+            categoryId = draft.categoryId?.takeIf { id -> categories.any { it.id == id } },
+            note = draft.note.orEmpty(),
+        )
+    }
+
     // Al editar carga lo guardado, salvo que ya se haya cargado antes de un reintento.
-    private fun MovementFormUiState.startingFrom(movement: Movement?): MovementFormUiState =
-        if (movement == null || original != null) {
+    private fun MovementFormUiState.startingFrom(movement: Movement): MovementFormUiState =
+        if (original != null) {
             this
         } else {
             copy(
@@ -147,7 +180,9 @@ class MovementFormViewModel(
     }
 
     private suspend fun save(input: MovementInput): MovementError? = try {
-        (saveMovement(input, movementId) as? SaveMovementResult.Rejected)?.error
+        val error = (saveMovement(input, savedId) as? SaveMovementResult.Rejected)?.error
+        if (error == null && rejectedId != null) rejectedChanges?.discard(rejectedId)
+        error
     } catch (cancelled: CancellationException) {
         throw cancelled
     } catch (_: Exception) {

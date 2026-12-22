@@ -29,10 +29,12 @@ val movementsModule = module {
     viewModel { (movementId: String) ->
         MovementDetailViewModel(movementId = movementId, repository = get())
     }
-    viewModel { (typeName: String, movementId: String?) ->
+    viewModel { (typeName: String, movementId: String?, rejectedId: String?) ->
         MovementFormViewModel(
             typeName = typeName,
             movementId = movementId,
+            rejectedId = rejectedId,
+            rejectedChanges = get(),
             listAccounts = get(),
             manageCategories = get(),
             repository = get(),

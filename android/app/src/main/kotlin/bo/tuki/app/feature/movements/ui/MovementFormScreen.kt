@@ -50,7 +50,7 @@ import org.koin.core.parameter.parametersOf
 // Lleva el nombre y no el enum: Navigation lo busca por el nombre de su clase, que
 // cambia al minificar, y evitarlo pediría una anotación de Android en `domain`.
 @Serializable
-data class NewMovementRoute(val typeName: String) {
+data class NewMovementRoute(val typeName: String, val rejectedId: String? = null) {
     constructor(type: MovementType) : this(type.name)
 }
 
@@ -69,7 +69,10 @@ fun MovementFormScreen(
     onClose: () -> Unit,
     modifier: Modifier = Modifier,
     movementId: String? = null,
-    viewModel: MovementFormViewModel = koinViewModel { parametersOf(typeName, movementId) },
+    rejectedId: String? = null,
+    viewModel: MovementFormViewModel = koinViewModel {
+        parametersOf(typeName, movementId, rejectedId)
+    },
 ) {
     val state by viewModel.uiState.collectAsState()
     var sheet by rememberSaveable { mutableStateOf(OpenSheet.NONE) }
