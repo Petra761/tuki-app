@@ -20,8 +20,6 @@
     <string name="register_movement_title">Registrar</string>
     <string name="movement_expense">Gasto</string>
     <string name="movement_income">Ingreso</string>
-    <string name="title_new_expense">Nuevo gasto</string>
-    <string name="title_new_income">Nuevo ingreso</string>
 
     <!-- Acciones comunes. -->
     <string name="action_cancel">Cancelar</string>
@@ -301,4 +299,40 @@
     <string name="account_error_unknown">No se pudo guardar. Intenta de nuevo.</string>
     <string name="account_preview_generic">Tu cuenta</string>
     <string name="account_preview_person">Nombre</string>
+
+    <!-- Registrar un movimiento (TK-76). -->
+    <string name="movement_close">Cerrar sin guardar</string>
+    <string name="movement_type_label">Tipo de movimiento</string>
+    <string name="movement_amount_hint">Escribe el monto</string>
+    <string name="movement_amount_cd">Monto: %1$s</string>
+    <string name="movement_balance_after">%1$s quedará en %2$s</string>
+    <string name="movement_account">Cuenta</string>
+    <string name="movement_account_cd">Cuenta: %1$s. Cambiar</string>
+    <string name="movement_choose_account">Elegir cuenta</string>
+    <string name="movement_no_accounts">Crea una cuenta en la pestaña Cuentas para poder registrar.</string>
+    <string name="movement_no_categories">No tienes categorías de este tipo. Créalas en Más.</string>
+    <string name="movement_date">Fecha</string>
+    <string name="movement_date_cd">Fecha: %1$s. Cambiar</string>
+    <string name="movement_other_date">Otra fecha</string>
+    <string name="movement_use_date">Usar esa fecha</string>
+    <string name="movement_note">Nota (opcional)</string>
+    <string name="movement_refund_expense">Reembolso</string>
+    <string name="movement_refund_income">Devolución</string>
+    <string name="movement_key_comma">Coma decimal</string>
+    <string name="movement_key_delete">Borrar</string>
+    <string name="movement_save">Guardar</string>
+    <string name="movement_missing_amount">Escribe un monto mayor que 0.</string>
+    <string name="movement_missing_account">Elige una cuenta.</string>
+    <string name="movement_missing_category">Elige una categoría.</string>
+    <string name="movement_error_amount">El monto no puede ser 0 ni pasar de Bs 99.999.999,99.</string>
+    <string name="movement_error_note">La nota admite hasta 100 caracteres.</string>
+    <string name="movement_error_date">La fecha no puede ser futura.</string>
+    <string name="movement_error_account">Esa cuenta ya no está disponible. Elige otra.</string>
+    <string name="movement_error_category">Esa categoría ya no está disponible. Elige otra.</string>
+    <string name="movement_error_unknown">No se pudo guardar. Intenta de nuevo.</string>
+    <string name="movement_load_error">No pudimos cargar tus cuentas y categorías. Revisa tu conexión.</string>
+    <string name="movement_discard_title">¿Descartar este movimiento?</string>
+    <string name="movement_discard_message">Lo que escribiste no se guardará.</string>
+    <string name="movement_discard_dismiss">Seguir editando</string>
+    <string name="movement_discard_confirm">Descartar</string>
 </resources>

@@ -111,7 +111,7 @@ fun TukiNavHost(
         }
         composable<NewMovementRoute> { entry ->
             NewMovementScreen(
-                type = entry.toRoute<NewMovementRoute>().type,
+                typeName = entry.toRoute<NewMovementRoute>().typeName,
                 onClose = { navController.popBackStack() },
             )
         }

@@ -1,15 +1,50 @@
 package bo.tuki.app.feature.movements.ui
 
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
 import bo.tuki.app.R
-import bo.tuki.app.core.designsystem.TukiFormHeader
+import bo.tuki.app.core.designsystem.TukiShapes
+import bo.tuki.app.core.designsystem.TukiTheme
+import bo.tuki.app.feature.movements.domain.MovementError
 import bo.tuki.app.feature.movements.domain.MovementType
 import kotlinx.serialization.Serializable
+import org.koin.androidx.compose.koinViewModel
+import org.koin.core.parameter.parametersOf
 
 // Ruta para registrar un movimiento, con el tipo elegido en la hoja del botón `+`.
 // Lleva el nombre y no el enum: Navigation lo busca por el nombre de su clase, que
@@ -17,19 +52,205 @@ import kotlinx.serialization.Serializable
 @Serializable
 data class NewMovementRoute(val typeName: String) {
     constructor(type: MovementType) : this(type.name)
-
-    val type: MovementType get() = MovementType.valueOf(typeName)
 }
 
-// Pantalla provisional: solo la cabecera. El formulario llega con TK-76 (gasto) y
-// TK-77 (ingreso). Ocupa toda la pantalla, sin barra inferior.
+private enum class OpenSheet { NONE, ACCOUNT, DATE }
+
+// Registrar un gasto o un ingreso. Ocupa toda la pantalla, sin barra inferior. El teclado y
+// Guardar quedan fijos; en pantallas bajas se desplaza lo de arriba.
 @Composable
-fun NewMovementScreen(type: MovementType, onClose: () -> Unit, modifier: Modifier = Modifier) {
-    val title = when (type) {
-        MovementType.EXPENSE -> R.string.title_new_expense
-        MovementType.INCOME -> R.string.title_new_income
+fun NewMovementScreen(
+    typeName: String,
+    onClose: () -> Unit,
+    modifier: Modifier = Modifier,
+    viewModel: MovementFormViewModel = koinViewModel { parametersOf(typeName) },
+) {
+    val state by viewModel.uiState.collectAsState()
+    var sheet by rememberSaveable { mutableStateOf(OpenSheet.NONE) }
+    var askDiscard by rememberSaveable { mutableStateOf(false) }
+    var noteFocused by rememberSaveable { mutableStateOf(false) }
+    val requestClose = { if (state.hasContent) askDiscard = true else onClose() }
+
+    LaunchedEffect(state.isSaved) { if (state.isSaved) onClose() }
+    BackHandler(onBack = requestClose)
+
+    Column(modifier.fillMaxSize().navigationBarsPadding().imePadding()) {
+        FormTopBar(state.type, onTypeChanged = viewModel::onTypeChanged, onClose = requestClose)
+        Column(
+            modifier = Modifier
+                .weight(1f)
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = 16.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            AmountHeader(state)
+            AccountAndDateChips(
+                state = state,
+                onAccount = { sheet = OpenSheet.ACCOUNT },
+                onDate = { sheet = OpenSheet.DATE },
+            )
+            if (state.loadFailed) {
+                LoadFailed(onRetry = viewModel::load)
+            } else if (!state.isLoading) {
+                CategoryGrid(state, onSelect = viewModel::onCategorySelected)
+            }
+            NoteRow(
+                state = state,
+                onNoteChanged = viewModel::onNoteChanged,
+                onFocusChanged = { noteFocused = it },
+                onRefund = viewModel::onRefundToggled,
+            )
+        }
+        Column(Modifier.padding(start = 16.dp, end = 16.dp, bottom = 12.dp)) {
+            // Mientras se escribe la nota está abierto el teclado del sistema.
+            if (!noteFocused) AmountKeypad(onChange = viewModel::onAmountChanged)
+            SaveButton(state, onSave = viewModel::onSave)
+            FormNotice(state)
+        }
     }
-    Column(modifier = modifier.fillMaxSize().navigationBarsPadding()) {
-        TukiFormHeader(title = stringResource(title), onClose = onClose)
+
+    when (sheet) {
+        OpenSheet.NONE -> Unit
+
+        OpenSheet.ACCOUNT -> AccountSheet(
+            state = state,
+            onSelect = viewModel::onAccountSelected,
+            onDismiss = { sheet = OpenSheet.NONE },
+        )
+
+        OpenSheet.DATE -> DateSheet(
+            state = state,
+            onSelect = viewModel::onDateSelected,
+            onDismiss = { sheet = OpenSheet.NONE },
+        )
     }
+    if (askDiscard) DiscardDialog(onKeep = { askDiscard = false }, onDiscard = onClose)
+}
+
+@Composable
+private fun FormTopBar(
+    type: MovementType,
+    onTypeChanged: (MovementType) -> Unit,
+    onClose: () -> Unit,
+) {
+    Row(
+        modifier = Modifier.fillMaxWidth().padding(start = 4.dp, top = 8.dp, end = 56.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        IconButton(onClick = onClose) {
+            Icon(painterResource(R.drawable.ic_close), stringResource(R.string.movement_close))
+        }
+        MovementTypeSelector(type, onTypeChanged, Modifier.weight(1f))
+    }
+}
+
+@Composable
+private fun LoadFailed(onRetry: () -> Unit) {
+    Text(
+        text = stringResource(R.string.movement_load_error),
+        modifier = Modifier.padding(top = 20.dp),
+        color = TukiTheme.colors.textSecondary,
+        textAlign = TextAlign.Center,
+    )
+    TextButton(onClick = onRetry) {
+        Text(stringResource(R.string.action_retry), color = TukiTheme.colors.text)
+    }
+}
+
+// Se ve apagado mientras falten datos, pero se puede tocar: así dice qué falta.
+@Composable
+private fun SaveButton(state: MovementFormUiState, onSave: () -> Unit) {
+    val colors = TukiTheme.colors
+    val ready = state.firstMissing == null
+    Button(
+        onClick = onSave,
+        modifier = Modifier.fillMaxWidth().padding(top = 6.dp).heightIn(min = 52.dp),
+        shape = TukiShapes.pill,
+        colors = ButtonDefaults.buttonColors(
+            containerColor = if (ready) colors.lime else colors.segmentTrack,
+            contentColor = if (ready) colors.textOnLime else colors.textSecondary,
+        ),
+    ) {
+        Text(stringResource(R.string.movement_save), fontWeight = FontWeight.Bold)
+    }
+}
+
+@Composable
+private fun FormNotice(state: MovementFormUiState) {
+    val text = when (state.missing) {
+        MissingField.AMOUNT -> R.string.movement_missing_amount
+
+        MissingField.ACCOUNT -> if (state.accounts.isEmpty()) {
+            R.string.movement_no_accounts
+        } else {
+            R.string.movement_missing_account
+        }
+
+        MissingField.CATEGORY -> R.string.movement_missing_category
+
+        null -> when (state.error) {
+            MovementError.INVALID_AMOUNT -> R.string.movement_error_amount
+            MovementError.NOTE_TOO_LONG -> R.string.movement_error_note
+            MovementError.FUTURE_DATE -> R.string.movement_error_date
+            MovementError.ACCOUNT_NOT_AVAILABLE -> R.string.movement_error_account
+            MovementError.CATEGORY_NOT_AVAILABLE -> R.string.movement_error_category
+            MovementError.UNKNOWN -> R.string.movement_error_unknown
+            null -> null
+        }
+    }
+    // El espacio queda reservado para que el aviso no mueva el teclado.
+    Text(
+        text = text?.let { stringResource(it) }.orEmpty(),
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(top = 6.dp)
+            .heightIn(min = 18.dp)
+            .semantics { liveRegion = LiveRegionMode.Polite },
+        style = MaterialTheme.typography.bodySmall,
+        fontWeight = FontWeight.SemiBold,
+        color = TukiTheme.colors.expenseOnHighlight,
+        textAlign = TextAlign.Center,
+    )
+}
+
+@Composable
+private fun DiscardDialog(onKeep: () -> Unit, onDiscard: () -> Unit) {
+    val colors = TukiTheme.colors
+    AlertDialog(
+        onDismissRequest = onKeep,
+        shape = TukiShapes.dialog,
+        containerColor = colors.background,
+        title = {
+            Text(
+                text = stringResource(R.string.movement_discard_title),
+                style = MaterialTheme.typography.titleMedium,
+                color = colors.text,
+            )
+        },
+        text = {
+            Text(
+                text = stringResource(R.string.movement_discard_message),
+                style = MaterialTheme.typography.bodyMedium,
+                color = colors.textSecondary,
+            )
+        },
+        dismissButton = {
+            TextButton(onClick = onKeep) {
+                Text(stringResource(R.string.movement_discard_dismiss), color = colors.text)
+            }
+        },
+        confirmButton = {
+            Button(
+                onClick = onDiscard,
+                shape = TukiShapes.pill,
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = colors.lime,
+                    contentColor = colors.textOnLime,
+                ),
+            ) {
+                Text(stringResource(R.string.movement_discard_confirm))
+            }
+        },
+    )
 }
