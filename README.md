@@ -1,7 +1,7 @@
 <div align="center">
-  <h1>TUKI</h1>
+  <img src="./docs/assets/marca/hero.png" alt="Tuki" width="640" />
 
-  <p><strong>Aplicación Android de finanzas personales con cuentas, ingresos y gastos, y un backend multitenant.</strong></p>
+  <p><strong>App Android de finanzas personales que funciona sin internet, con un servidor propio que guarda la copia.</strong></p>
 
   <p>
     <a href="https://kotlinlang.org/docs/home.html"><img src="./docs/assets/tech/kotlin.svg" alt="Documentación de Kotlin" height="64" /></a>
@@ -13,56 +13,117 @@
 
 ---
 
-## Estado
+## Qué hace
 
-El proyecto está en construcción: por ahora el repositorio contiene la base de trabajo (reglas, documentación y herramientas de agentes). El código de la app y del backend llega con los tickets del sprint 1, y esta portada se completará con los comandos para levantarlo.
+- Registra gastos e ingresos por categoría, en bolivianos.
+- Separa el dinero en cuentas: efectivo, tarjeta, billetera digital y personas que deben o a quienes se les debe.
+- Muestra el balance y en qué se gastó cada mes, con lista, calendario, buscador y filtros.
+- Guarda todo en el celular y lo sincroniza con un toque cuando hay internet.
+
+**Para usarla:** [descarga el APK](https://github.com/Petra761/tuki-app/releases/latest/download/tuki.apk) en un celular con Android 8 o superior.
 
 ---
 
-## Qué hace
+## Levantarlo
 
-Metas de la primera entrega:
+Necesitas el SDK de .NET 10, Docker, el SDK de Android (lo instala Android Studio) y un celular con la depuración USB activada.
 
-- Inicio de sesión.
-- Registro de ingresos y gastos.
-- Datos separados por tenant: cada usuario ve solo lo suyo.
-- Cuentas, categorías y pantalla de inicio, si el plazo lo permite.
+### Servidor
+
+Desde la carpeta `backend/`. Copia las variables de entorno, que son obligatorias; el ejemplo trae valores para desarrollo:
+
+```bash
+cp .env.example .env
+```
+
+Levanta PostgreSQL:
+
+```bash
+docker compose up -d --wait
+```
+
+Arranca cada servicio en su propia terminal:
+
+```bash
+dotnet run --project src/Tuki.Gateway
+```
+
+```bash
+dotnet run --project src/Tuki.Identity
+```
+
+```bash
+dotnet run --project src/Tuki.Finance
+```
+
+Comprueba que `http://localhost:8080/api/v1/health` responde `{"status":"ok"}`. Los usuarios de prueba y el acceso con Google y GitHub están en la [guía del backend](./backend/README.md).
+
+### App
+
+Desde la raíz, con el celular conectado por USB. El primer comando hace que el celular llegue al servidor de tu PC:
+
+```bash
+adb reverse tcp:8080 tcp:8080
+```
+
+```bash
+./gradlew :app:installDebug
+```
+
+Si ya tienes la app publicada, desinstálala antes: su firma es distinta.
+
+### Revisar todo
+
+Formato, lint, build y pruebas de la app y del servidor, desde la raíz:
+
+```bash
+./gradlew verificar
+```
 
 ---
 
 ## Cómo funciona
 
-La app Android habla con un Gateway que valida la sesión y reparte las peticiones a dos servicios.
+La app lee y guarda en el celular; al sincronizar, el Gateway revisa la sesión y pasa el pedido al servicio que corresponde.
 
 ```mermaid
 flowchart LR
-    App[App Android] -->|HTTPS + JWT| GW[Tuki.Gateway]
+    App[App Android] <--> Local[(Base local)]
+    App -->|HTTPS + JWT| GW[Tuki.Gateway]
     GW --> ID[Tuki.Identity]
     GW --> FI[Tuki.Finance]
-    ID --> DBI[(PostgreSQL identidad)]
-    FI --> DBF[(PostgreSQL finanzas)]
+    ID --> DB[(PostgreSQL)]
+    FI --> DB
 ```
 
 ---
 
 ## Dónde está
 
-- `android/`: app Android (Kotlin y Compose).
-- `backend/`: Gateway, Identity y Finance en .NET 10.
-- `docs/`: proceso del equipo, arquitectura y producto.
-- `agentes/`: skills y subagentes compartidos para las herramientas de código con agentes.
+- `android/`: app Android, en Kotlin y Compose.
+- `backend/`: Gateway, Identity y Finance, en .NET 10.
+- `docs/`: arquitectura, diagramas, proceso del equipo, informe y presentación.
+- `agentes/`: skills y subagentes para las herramientas de código con agentes.
+
+---
+
+## Despliegue
+
+- **Servidor:** en Render, que lo actualiza con cada cambio en `master`. [Comprobar su estado](https://tuki-gateway.onrender.com/api/v1/health); si estaba inactivo, tarda cerca de un minuto en responder.
+- **App:** el APK firmado se publica en [GitHub Releases](https://github.com/Petra761/tuki-app/releases/latest).
 
 ---
 
 ## Más detalle
 
-- [Guía de contribución](./CONTRIBUTING.md)
+- [Informe del proyecto](./docs/presentables/informe/informe-del-proyecto-tuki.md) y [presentación](./docs/presentables/presentacion/README.md)
 - [Arquitectura](./docs/arquitectura/arquitectura.md)
-- [Flujo de trabajo con git](./docs/proceso/git-y-commits.md)
-- [Historias de usuario y tickets](./docs/producto/historias-de-usuario.md)
+- [Guía del backend](./backend/README.md)
+- [Contrato de la API](./docs/api/contrato-de-api.md)
+- [Guía de contribución](./CONTRIBUTING.md)
 
 ---
 
 <div align="center">
-  <p>Proyecto universitario del equipo Tuki</p>
+  <p>Equipo Tuki · Tarija, Bolivia</p>
 </div>
