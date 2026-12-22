@@ -41,6 +41,11 @@ android {
         compose = true
         buildConfig = true
     }
+
+    // Robolectric necesita los recursos para componer pantallas en la JVM.
+    testOptions {
+        unitTests.isIncludeAndroidResources = true
+    }
 }
 
 dependencies {
@@ -64,6 +69,10 @@ dependencies {
     implementation(libs.retrofit.kotlinx.serialization)
     debugImplementation(libs.androidx.compose.ui.tooling)
     testImplementation(libs.junit)
+    testImplementation(platform(libs.androidx.compose.bom))
+    testImplementation(libs.androidx.compose.ui.test.junit4)
+    testImplementation(libs.robolectric)
+    debugImplementation(libs.androidx.compose.ui.test.manifest)
 }
 
 // URL del Gateway desde local.properties (si se define localmente) o gradle.properties.

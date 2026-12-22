@@ -19,7 +19,6 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.NavDestination.Companion.hierarchy
-import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
@@ -72,6 +71,9 @@ fun TukiApp(
                 popUpTo(navController.graph.id) { inclusive = true }
                 launchSingleTop = true
             }
+            // Las pilas guardadas de las pestañas conservan los ViewModels de esta cuenta:
+            // se descartan para que la siguiente sesión no los recupere.
+            TopLevelDestination.entries.forEach { navController.clearBackStack(it.route) }
         }
     }
 
@@ -126,10 +128,12 @@ fun TukiApp(
 }
 
 // Cambiar de pestaña no apila pantallas: vuelve a la pestaña guardando y recuperando el
-// estado de cada una, y "atrás" desde cualquier pestaña regresa a Inicio.
+// estado de cada una, y "atrás" desde cualquier pestaña regresa a Inicio. Se apunta a
+// HomeRoute y no al destino inicial del grafo, que sin sesión es la bienvenida y ya no
+// está en la pila después de entrar.
 internal fun NavHostController.navigateToTab(destination: TopLevelDestination) {
     navigate(destination.route) {
-        popUpTo(graph.findStartDestination().id) { saveState = true }
+        popUpTo<HomeRoute> { saveState = true }
         launchSingleTop = true
         restoreState = true
     }
