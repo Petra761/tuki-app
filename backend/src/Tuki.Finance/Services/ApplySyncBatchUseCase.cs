@@ -54,7 +54,7 @@ public sealed record SyncOperationOutcome(
 public sealed record SyncBatchOutcome(IReadOnlyList<SyncOperationOutcome> Results, SyncSnapshot Snapshot);
 
 /// <summary>
-/// Aplica un lote de cambios offline en orden (cuentas, categorías, movimientos).
+/// Aplica un lote de cambios offline en el orden en que se hicieron en la app.
 /// Las creaciones son idempotentes por EntityId para evitar duplicados al reintentar.
 /// </summary>
 public sealed class ApplySyncBatchUseCase(
@@ -75,15 +75,10 @@ public sealed class ApplySyncBatchUseCase(
     {
         await seeder.EnsureSeededAsync(cancellationToken);
 
-        var ordered = operations
-            .Select((op, index) => (op, index))
-            .OrderBy(item => EntityOrder(item.op.EntityType))
-            .ThenBy(item => item.index)
-            .Select(item => item.op)
-            .ToList();
-
-        var results = new List<SyncOperationOutcome>(ordered.Count);
-        foreach (var operation in ordered)
+        // En el orden de la app, que es el que la persona vio funcionar: un gasto registrado
+        // antes de archivar su cuenta tiene que llegar antes que el archivado.
+        var results = new List<SyncOperationOutcome>(operations.Count);
+        foreach (var operation in operations)
         {
             var outcome = operation.EntityType switch
             {
@@ -98,15 +93,6 @@ public sealed class ApplySyncBatchUseCase(
         var snapshot = await getSnapshot.ExecuteAsync(cancellationToken);
         return new SyncBatchOutcome(results, snapshot);
     }
-
-    private static int EntityOrder(SyncEntityType entityType) =>
-        entityType switch
-        {
-            SyncEntityType.Account => 0,
-            SyncEntityType.Category => 1,
-            SyncEntityType.Movement => 2,
-            _ => 3,
-        };
 
     private async Task<SyncOperationOutcome> ApplyAccountAsync(
         SyncOperationInput op,
