@@ -8,12 +8,14 @@ import bo.tuki.app.feature.accounts.domain.ListAccountsUseCase
 import bo.tuki.app.feature.categories.domain.Category
 import bo.tuki.app.feature.categories.domain.ManageCategories
 import bo.tuki.app.feature.movements.domain.AmountInput
+import bo.tuki.app.feature.movements.domain.Movement
 import bo.tuki.app.feature.movements.domain.MovementError
 import bo.tuki.app.feature.movements.domain.MovementInput
 import bo.tuki.app.feature.movements.domain.MovementType
+import bo.tuki.app.feature.movements.domain.MovementsRepository
 import bo.tuki.app.feature.movements.domain.NOTE_MAX_LENGTH
-import bo.tuki.app.feature.movements.domain.RegisterMovementUseCase
 import bo.tuki.app.feature.movements.domain.SaveMovementResult
+import bo.tuki.app.feature.movements.domain.SaveMovementUseCase
 import bo.tuki.app.feature.movements.domain.todayInBolivia
 import java.time.LocalDate
 import kotlinx.coroutines.CancellationException
@@ -21,15 +23,18 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-// Formulario para registrar un gasto o un ingreso.
+// Formulario para registrar un gasto o un ingreso o, con `movementId`, para editarlo.
 class MovementFormViewModel(
     typeName: String,
+    private val movementId: String? = null,
     private val listAccounts: ListAccountsUseCase,
     private val manageCategories: ManageCategories,
-    private val registerMovement: RegisterMovementUseCase,
+    private val repository: MovementsRepository,
+    private val saveMovement: SaveMovementUseCase,
     today: LocalDate = todayInBolivia(),
     private val coroutineScope: CoroutineScope? = null,
 ) : ViewModel() {
@@ -37,7 +42,11 @@ class MovementFormViewModel(
         get() = coroutineScope ?: viewModelScope
 
     private val _uiState = MutableStateFlow(
-        MovementFormUiState(type = MovementType.valueOf(typeName), today = today),
+        MovementFormUiState(
+            type = MovementType.valueOf(typeName),
+            today = today,
+            isEditing = movementId != null,
+        ),
     )
     val uiState: StateFlow<MovementFormUiState> = _uiState.asStateFlow()
 
@@ -50,17 +59,20 @@ class MovementFormViewModel(
         scope.launch {
             val accounts = (listAccounts() as? AccountsResult.Success)?.value
             val categories = loadCategories()
+            val original = movementId?.let { repository.observeById(it).first() }
+            val isMissing = movementId != null && original == null
             _uiState.update { state ->
                 if (accounts == null || categories == null) {
                     state.copy(isLoading = false, loadFailed = true)
                 } else {
                     val byDefault = accounts.firstOrNull { it.kind == AccountKind.CASH }
                         ?: accounts.firstOrNull()
-                    state.copy(
+                    state.startingFrom(original).copy(
                         isLoading = false,
                         accounts = accounts,
                         allCategories = categories,
-                        accountId = state.accountId ?: byDefault?.id,
+                        accountId = state.accountId ?: original?.accountId ?: byDefault?.id,
+                        error = MovementError.NOT_FOUND.takeIf { isMissing },
                     )
                 }
             }
@@ -68,7 +80,7 @@ class MovementFormViewModel(
     }
 
     fun onTypeChanged(type: MovementType) {
-        if (type == _uiState.value.type) return
+        if (type == _uiState.value.type || movementId != null) return
         change { it.copy(type = type, categoryId = null, isRefund = false) }
     }
 
@@ -89,6 +101,10 @@ class MovementFormViewModel(
     fun onSave() {
         val state = _uiState.value
         if (state.isSaving || state.isSaved || state.isLoading) return
+        if (state.isEditing && state.original == null) {
+            _uiState.update { it.copy(error = MovementError.NOT_FOUND) }
+            return
+        }
         val missing = state.firstMissing
         if (missing != null) {
             _uiState.update { it.copy(missing = missing) }
@@ -109,13 +125,29 @@ class MovementFormViewModel(
         }
     }
 
+    // Al editar carga lo guardado, salvo que ya se haya cargado antes de un reintento.
+    private fun MovementFormUiState.startingFrom(movement: Movement?): MovementFormUiState =
+        if (movement == null || original != null) {
+            this
+        } else {
+            copy(
+                original = movement,
+                type = movement.type,
+                amount = AmountInput.of(movement.amountCents),
+                isRefund = movement.amountCents < 0,
+                date = movement.date,
+                categoryId = movement.categoryId,
+                note = movement.note.orEmpty(),
+            )
+        }
+
     // Cada cambio borra el aviso anterior: ya no describe lo que hay en pantalla.
     private fun change(transform: (MovementFormUiState) -> MovementFormUiState) {
         _uiState.update { transform(it).copy(missing = null, error = null) }
     }
 
     private suspend fun save(input: MovementInput): MovementError? = try {
-        (registerMovement(input) as? SaveMovementResult.Rejected)?.error
+        (saveMovement(input, movementId) as? SaveMovementResult.Rejected)?.error
     } catch (cancelled: CancellationException) {
         throw cancelled
     } catch (_: Exception) {

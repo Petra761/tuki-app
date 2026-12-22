@@ -33,44 +33,89 @@ internal class OfflineFirstMovements(
     ): Flow<List<Movement>> = movementDao.observeBetween(from.toString(), to.toString(), accountId)
         .map { rows -> rows.map { it.toDomain() } }
 
+    override fun observeById(id: String): Flow<Movement?> =
+        movementDao.observeById(id).map { it?.toDomain() }
+
     override suspend fun create(input: MovementInput): SaveMovementResult =
         withContext(Dispatchers.IO) {
-            val account = accountDao.findById(input.accountId)?.takeIf { !it.archived }
-                ?: return@withContext rejected(MovementError.ACCOUNT_NOT_AVAILABLE)
-            val category = categoryDao.findById(input.categoryId)
-                ?.takeIf { it.type == input.type.code }
-                ?: return@withContext rejected(MovementError.CATEGORY_NOT_AVAILABLE)
-
-            val entity = MovementEntity(
+            val blank = MovementEntity(
                 id = syncCoordinator.newId(),
                 type = input.type.code,
-                amountCents = input.amountCents,
-                date = input.date.toString(),
-                note = input.note,
-                accountId = account.id,
-                accountName = account.name,
-                categoryId = category.id,
-                categoryName = category.name,
-                categoryIcon = category.icon,
+                amountCents = 0L,
+                date = "",
+                note = null,
+                accountId = "",
+                accountName = "",
+                categoryId = "",
+                categoryName = "",
+                categoryIcon = "",
                 createdAt = Instant.now().toString(),
             )
-            movementDao.upsert(entity)
-            syncCoordinator.enqueue(
-                SyncOperationDto(
-                    operationId = syncCoordinator.newId(),
-                    entityType = "movement",
-                    action = "create",
-                    entityId = entity.id,
-                    type = entity.type,
-                    amountCents = entity.amountCents,
-                    date = entity.date,
-                    note = entity.note,
-                    accountId = entity.accountId,
-                    categoryId = entity.categoryId,
-                ),
-            )
-            SaveMovementResult.Saved(entity.id)
+            save(blank, input, action = "create")
         }
+
+    override suspend fun update(id: String, input: MovementInput): SaveMovementResult =
+        withContext(Dispatchers.IO) {
+            val current = movementDao.findById(id)
+                ?: return@withContext rejected(MovementError.NOT_FOUND)
+            save(current, input, action = "update")
+        }
+
+    override suspend fun delete(id: String) = withContext(Dispatchers.IO) {
+        if (movementDao.findById(id) == null) return@withContext
+        movementDao.deleteById(id)
+        syncCoordinator.enqueue(
+            SyncOperationDto(
+                operationId = syncCoordinator.newId(),
+                entityType = "movement",
+                action = "delete",
+                entityId = id,
+            ),
+        )
+    }
+
+    // Pasa lo elegido a la fila y deja el cambio en cola. Conserva el tipo y el momento de
+    // registro de `base`, que no se editan.
+    private suspend fun save(
+        base: MovementEntity,
+        input: MovementInput,
+        action: String,
+    ): SaveMovementResult {
+        val account = accountDao.findById(input.accountId)?.takeIf { !it.archived }
+            ?: return rejected(MovementError.ACCOUNT_NOT_AVAILABLE)
+        val category = categoryDao.findById(input.categoryId)?.takeIf { it.type == base.type }
+            ?: return rejected(MovementError.CATEGORY_NOT_AVAILABLE)
+
+        val entity = base.copy(
+            amountCents = input.amountCents,
+            date = input.date.toString(),
+            note = input.note,
+            accountId = account.id,
+            accountName = account.name,
+            categoryId = category.id,
+            categoryName = category.name,
+            categoryIcon = category.icon,
+        )
+        // Guardar sin haber cambiado nada no deja un pendiente de más.
+        if (entity == base) return SaveMovementResult.Saved(entity.id)
+
+        movementDao.upsert(entity)
+        syncCoordinator.enqueue(
+            SyncOperationDto(
+                operationId = syncCoordinator.newId(),
+                entityType = "movement",
+                action = action,
+                entityId = entity.id,
+                type = entity.type,
+                amountCents = entity.amountCents,
+                date = entity.date,
+                note = entity.note,
+                accountId = entity.accountId,
+                categoryId = entity.categoryId,
+            ),
+        )
+        return SaveMovementResult.Saved(entity.id)
+    }
 
     private fun rejected(error: MovementError) = SaveMovementResult.Rejected(error)
 

@@ -41,4 +41,19 @@ class AmountInputTest {
     private fun type(keys: String) = keys.fold(AmountInput()) { amount, key ->
         if (key == ',') amount.comma() else amount.digit(key.digitToInt())
     }
+
+    @Test
+    fun `carga un monto guardado sin perder centavos`() {
+        val cases = mapOf(
+            2_505L to "25,05",
+            2_550L to "25,50",
+            2_500L to "25",
+            -5L to "0,05",
+            9_999_999_999L to "99999999,99",
+        )
+        cases.forEach { (cents, text) ->
+            assertEquals(text, AmountInput.of(cents).text)
+            assertEquals(kotlin.math.abs(cents), AmountInput.of(cents).cents)
+        }
+    }
 }

@@ -1,5 +1,7 @@
 package bo.tuki.app.feature.movements.domain
 
+import kotlin.math.abs
+
 // Lo tecleado en el teclado de monto, por ejemplo "1234,5". Se guarda como texto para
 // mostrarlo tal cual y se convierte a centavos enteros, sin pasar por decimales.
 data class AmountInput(val text: String = "") {
@@ -34,8 +36,17 @@ data class AmountInput(val text: String = "") {
 
     private fun add(digit: Int) = AmountInput(text + digit)
 
-    private companion object {
+    companion object {
+        // Para editar un monto ya guardado. El signo se maneja aparte, como reembolso.
+        fun of(cents: Long): AmountInput {
+            val value = abs(cents)
+            val fraction = value % 100
+            val whole = (value / 100).toString()
+            if (fraction == 0L) return AmountInput(whole)
+            return AmountInput("$whole,${fraction.toString().padStart(2, '0')}")
+        }
+
         // Hasta 99.999.999,99, el tope del contrato.
-        const val MAX_WHOLE_DIGITS = 8
+        private const val MAX_WHOLE_DIGITS = 8
     }
 }

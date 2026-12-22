@@ -24,10 +24,10 @@ import bo.tuki.app.feature.more.ui.MoreRoute
 import bo.tuki.app.feature.more.ui.MoreScreen
 import bo.tuki.app.feature.more.ui.ProfileRoute
 import bo.tuki.app.feature.more.ui.ProfileScreen
+import bo.tuki.app.feature.movements.ui.MovementFormScreen
 import bo.tuki.app.feature.movements.ui.MovementsRoute
 import bo.tuki.app.feature.movements.ui.MovementsScreen
 import bo.tuki.app.feature.movements.ui.NewMovementRoute
-import bo.tuki.app.feature.movements.ui.NewMovementScreen
 import bo.tuki.app.navigateToMovementsOf
 import bo.tuki.app.navigateToTab
 
@@ -112,7 +112,7 @@ fun TukiNavHost(
             )
         }
         composable<NewMovementRoute> { entry ->
-            NewMovementScreen(
+            MovementFormScreen(
                 typeName = entry.toRoute<NewMovementRoute>().typeName,
                 onClose = { navController.popBackStack() },
             )

@@ -17,13 +17,14 @@ import bo.tuki.app.feature.movements.domain.MovementError
 import bo.tuki.app.feature.movements.domain.MovementInput
 import bo.tuki.app.feature.movements.domain.MovementType
 import bo.tuki.app.feature.movements.domain.MovementsRepository
-import bo.tuki.app.feature.movements.domain.RegisterMovementUseCase
 import bo.tuki.app.feature.movements.domain.SaveMovementResult
+import bo.tuki.app.feature.movements.domain.SaveMovementUseCase
 import java.time.LocalDate
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emptyFlow
+import kotlinx.coroutines.flow.flowOf
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -33,6 +34,21 @@ import org.junit.Test
 class MovementFormViewModelTest {
     private val today = LocalDate.of(2026, 12, 22)
     private val saved = mutableListOf<MovementInput>()
+    private val updated = mutableListOf<Pair<String, MovementInput>>()
+
+    // Un gasto de Bs 25,05 que ya está descontado del saldo de Efectivo.
+    private var stored: Movement? = Movement(
+        id = "m1",
+        type = MovementType.EXPENSE,
+        amountCents = 2_505L,
+        date = LocalDate.of(2026, 12, 10),
+        note = "Almuerzo",
+        accountId = "cash",
+        accountName = "cash",
+        categoryId = "food",
+        categoryName = "Comida",
+        categoryIcon = "soup",
+    )
 
     @Test
     fun `empieza con efectivo y la fecha de hoy, sin nada que descartar`() {
@@ -131,6 +147,59 @@ class MovementFormViewModelTest {
         assertTrue(vm.uiState.value.loadFailed)
     }
 
+    @Test
+    fun `editar carga lo guardado y no pide descartar si nada cambio`() {
+        val state = viewModel(movementId = "m1").uiState.value
+
+        assertTrue(state.isEditing)
+        assertEquals("25,05", state.amount.text)
+        assertEquals(LocalDate.of(2026, 12, 10), state.date)
+        assertEquals("Almuerzo", state.note)
+        assertEquals("cash" to "food", state.accountId to state.categoryId)
+        assertFalse(state.hasContent)
+    }
+
+    @Test
+    fun `editar descuenta primero el movimiento anterior del saldo`() {
+        val vm = viewModel(movementId = "m1")
+        assertEquals(10_000L, vm.uiState.value.balanceAfterCents)
+
+        vm.onRefundToggled()
+        assertEquals(10_000L + 2 * 2_505L, vm.uiState.value.balanceAfterCents)
+
+        // En otra cuenta no hay nada que descontar.
+        vm.onRefundToggled()
+        vm.onAccountSelected("bank")
+        assertEquals(10_000L - 2_505L, vm.uiState.value.balanceAfterCents)
+        assertTrue(vm.uiState.value.hasContent)
+    }
+
+    @Test
+    fun `editar guarda sobre el mismo movimiento y no cambia el tipo`() {
+        val vm = viewModel(movementId = "m1")
+        vm.onTypeChanged(MovementType.INCOME)
+        vm.onNoteChanged("Cena")
+        vm.onSave()
+
+        val (id, input) = updated.single()
+        assertEquals("m1", id)
+        assertEquals(MovementType.EXPENSE, input.type)
+        assertEquals("Cena" to 2_505L, input.note to input.amountCents)
+        assertTrue(saved.isEmpty())
+        assertTrue(vm.uiState.value.isSaved)
+    }
+
+    @Test
+    fun `editar uno que ya no existe lo avisa y no registra otro`() {
+        stored = null
+        val vm = viewModel(movementId = "m1")
+        assertEquals(MovementError.NOT_FOUND, vm.uiState.value.error)
+
+        vm.onSave()
+        assertEquals(MovementError.NOT_FOUND, vm.uiState.value.error)
+        assertTrue(saved.isEmpty() && updated.isEmpty())
+    }
+
     private fun MovementFormViewModel.type(keys: String) = keys.forEach { key ->
         onAmountChanged { if (key == ',') it.comma() else it.digit(key.digitToInt()) }
     }
@@ -140,11 +209,15 @@ class MovementFormViewModelTest {
             listOf(account("bank", AccountKind.CARD), account("cash", AccountKind.CASH)),
         ),
         result: SaveMovementResult = SaveMovementResult.Saved("m1"),
+        movementId: String? = null,
+        repository: MovementsRepository = FakeMovements(result),
     ) = MovementFormViewModel(
         typeName = MovementType.EXPENSE.name,
+        movementId = movementId,
+        repository = repository,
         listAccounts = ListAccountsUseCase(FakeAccounts(accounts)),
         manageCategories = ManageCategories(FakeCategories),
-        registerMovement = RegisterMovementUseCase(FakeMovements(result), today = { today }),
+        saveMovement = SaveMovementUseCase(repository, today = { today }),
         today = today,
         coroutineScope = CoroutineScope(Dispatchers.Unconfined),
     )
@@ -160,10 +233,20 @@ class MovementFormViewModelTest {
             accountId: String?,
         ): Flow<List<Movement>> = emptyFlow()
 
+        override fun observeById(id: String): Flow<Movement?> =
+            flowOf(stored?.takeIf { it.id == id })
+
         override suspend fun create(input: MovementInput): SaveMovementResult {
             saved += input
             return result
         }
+
+        override suspend fun update(id: String, input: MovementInput): SaveMovementResult {
+            updated += id to input
+            return result
+        }
+
+        override suspend fun delete(id: String) = error("No se usa")
     }
 
     private object FakeCategories : CategoryRepository {

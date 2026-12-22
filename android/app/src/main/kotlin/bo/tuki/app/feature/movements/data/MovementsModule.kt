@@ -1,7 +1,7 @@
 package bo.tuki.app.feature.movements.data
 
 import bo.tuki.app.feature.movements.domain.MovementsRepository
-import bo.tuki.app.feature.movements.domain.RegisterMovementUseCase
+import bo.tuki.app.feature.movements.domain.SaveMovementUseCase
 import bo.tuki.app.feature.movements.ui.MovementFormViewModel
 import bo.tuki.app.feature.movements.ui.MovementsViewModel
 import org.koin.core.module.dsl.viewModel
@@ -16,7 +16,7 @@ val movementsModule = module {
             syncCoordinator = get(),
         )
     }
-    factory { RegisterMovementUseCase(repository = get()) }
+    factory { SaveMovementUseCase(repository = get()) }
     viewModel { parameters ->
         MovementsViewModel(
             initialAccountId = parameters.getOrNull(),
@@ -24,12 +24,14 @@ val movementsModule = module {
             repository = get(),
         )
     }
-    viewModel { (typeName: String) ->
+    viewModel { (typeName: String, movementId: String?) ->
         MovementFormViewModel(
             typeName = typeName,
+            movementId = movementId,
             listAccounts = get(),
             manageCategories = get(),
-            registerMovement = get(),
+            repository = get(),
+            saveMovement = get(),
         )
     }
 }

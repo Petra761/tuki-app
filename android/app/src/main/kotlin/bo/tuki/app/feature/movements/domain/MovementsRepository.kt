@@ -9,6 +9,7 @@ enum class MovementError {
     FUTURE_DATE,
     ACCOUNT_NOT_AVAILABLE,
     CATEGORY_NOT_AVAILABLE,
+    NOT_FOUND,
     UNKNOWN,
 }
 
@@ -23,5 +24,14 @@ interface MovementsRepository {
     // no incluye los de cuentas archivadas, igual que GET /movements.
     fun observe(from: LocalDate, to: LocalDate, accountId: String? = null): Flow<List<Movement>>
 
+    // Nulo si no existe o cuando se elimina.
+    fun observeById(id: String): Flow<Movement?>
+
     suspend fun create(input: MovementInput): SaveMovementResult
+
+    // El tipo no se puede cambiar: vale el del movimiento guardado.
+    suspend fun update(id: String, input: MovementInput): SaveMovementResult
+
+    // Eliminar uno que ya no existe no es un error.
+    suspend fun delete(id: String)
 }

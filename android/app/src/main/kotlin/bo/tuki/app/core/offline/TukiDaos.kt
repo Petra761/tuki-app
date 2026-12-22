@@ -64,6 +64,12 @@ interface MovementDao {
     )
     fun observeBetween(from: String, to: String, accountId: String?): Flow<List<MovementEntity>>
 
+    @Query("SELECT * FROM movements WHERE id = :id LIMIT 1")
+    fun observeById(id: String): Flow<MovementEntity?>
+
+    @Query("SELECT * FROM movements WHERE id = :id LIMIT 1")
+    suspend fun findById(id: String): MovementEntity?
+
     @Query("SELECT COUNT(*) FROM movements WHERE categoryId = :categoryId")
     suspend fun countByCategory(categoryId: String): Int
 

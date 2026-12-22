@@ -331,12 +331,30 @@
     <string name="movement_error_date">La fecha no puede ser futura.</string>
     <string name="movement_error_account">Esa cuenta ya no está disponible. Elige otra.</string>
     <string name="movement_error_category">Esa categoría ya no está disponible. Elige otra.</string>
+    <string name="movement_error_not_found">Este movimiento ya no existe.</string>
     <string name="movement_error_unknown">No se pudo guardar. Intenta de nuevo.</string>
     <string name="movement_load_error">No pudimos cargar tus cuentas y categorías. Revisa tu conexión.</string>
     <string name="movement_discard_title">¿Descartar este movimiento?</string>
     <string name="movement_discard_message">Lo que escribiste no se guardará.</string>
     <string name="movement_discard_dismiss">Seguir editando</string>
     <string name="movement_discard_confirm">Descartar</string>
+
+    <!-- Detalle, edición y borrado de un movimiento (TK-80). -->
+    <string name="movement_title">Movimiento</string>
+    <string name="movement_open">Ver el detalle</string>
+    <string name="movement_category">Categoría</string>
+    <string name="movement_note_label">Nota</string>
+    <string name="movement_edit">Editar</string>
+    <string name="movement_edit_expense">Editar gasto</string>
+    <string name="movement_edit_income">Editar ingreso</string>
+    <string name="movement_discard_changes_title">¿Descartar los cambios?</string>
+    <string name="movement_delete">Eliminar movimiento</string>
+    <string name="movement_delete_title">¿Eliminar este movimiento?</string>
+    <string name="movement_delete_message">El saldo de %1$s volverá a ser el de antes. No se puede deshacer.</string>
+    <string name="movement_delete_confirm">Eliminar</string>
+    <string name="movement_delete_error">No se pudo eliminar. Intenta de nuevo.</string>
+    <string name="movement_not_found_title">Movimiento no encontrado</string>
+    <string name="movement_not_found_message">Puede que ya lo hayas eliminado.</string>
 
     <!-- Lista de movimientos del mes (TK-76). -->
     <string name="movements_previous_month">Mes anterior</string>

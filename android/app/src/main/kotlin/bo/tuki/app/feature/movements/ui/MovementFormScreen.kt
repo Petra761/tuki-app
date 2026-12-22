@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
@@ -32,6 +31,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -54,16 +54,22 @@ data class NewMovementRoute(val typeName: String) {
     constructor(type: MovementType) : this(type.name)
 }
 
+// Ruta para editar un movimiento. El tipo no cambia; va aparte para mostrar el título desde
+// el primer momento.
+@Serializable
+data class EditMovementRoute(val movementId: String, val typeName: String)
+
 private enum class OpenSheet { NONE, ACCOUNT, DATE }
 
-// Registrar un gasto o un ingreso. Ocupa toda la pantalla, sin barra inferior. El teclado y
+// Registrar un gasto o un ingreso, o editarlo si llega `movementId`. Ocupa toda la pantalla, sin barra inferior. El teclado y
 // Guardar quedan fijos; en pantallas bajas se desplaza lo que está entre el monto y el teclado.
 @Composable
-fun NewMovementScreen(
+fun MovementFormScreen(
     typeName: String,
     onClose: () -> Unit,
     modifier: Modifier = Modifier,
-    viewModel: MovementFormViewModel = koinViewModel { parametersOf(typeName) },
+    movementId: String? = null,
+    viewModel: MovementFormViewModel = koinViewModel { parametersOf(typeName, movementId) },
 ) {
     val state by viewModel.uiState.collectAsState()
     var sheet by rememberSaveable { mutableStateOf(OpenSheet.NONE) }
@@ -75,7 +81,7 @@ fun NewMovementScreen(
     BackHandler(onBack = requestClose)
 
     Column(modifier.fillMaxSize().navigationBarsPadding().imePadding()) {
-        FormTopBar(state.type, onTypeChanged = viewModel::onTypeChanged, onClose = requestClose)
+        FormTopBar(state, onTypeChanged = viewModel::onTypeChanged, onClose = requestClose)
         // El monto queda fijo: se ve mientras se escribe aunque la pantalla sea baja.
         AmountHeader(state, Modifier.padding(horizontal = 16.dp))
         Column(
@@ -125,12 +131,26 @@ fun NewMovementScreen(
             onDismiss = { sheet = OpenSheet.NONE },
         )
     }
-    if (askDiscard) DiscardDialog(onKeep = { askDiscard = false }, onDiscard = onClose)
+    if (askDiscard) {
+        val title = if (state.isEditing) {
+            R.string.movement_discard_changes_title
+        } else {
+            R.string.movement_discard_title
+        }
+        MovementConfirmDialog(
+            title = stringResource(title),
+            message = stringResource(R.string.movement_discard_message),
+            confirmLabel = stringResource(R.string.movement_discard_confirm),
+            dismissLabel = stringResource(R.string.movement_discard_dismiss),
+            onConfirm = onClose,
+            onDismiss = { askDiscard = false },
+        )
+    }
 }
 
 @Composable
 private fun FormTopBar(
-    type: MovementType,
+    state: MovementFormUiState,
     onTypeChanged: (MovementType) -> Unit,
     onClose: () -> Unit,
 ) {
@@ -142,7 +162,20 @@ private fun FormTopBar(
         IconButton(onClick = onClose) {
             Icon(painterResource(R.drawable.ic_close), stringResource(R.string.movement_close))
         }
-        MovementTypeSelector(type, onTypeChanged, Modifier.weight(1f))
+        if (state.isEditing) {
+            Text(
+                text = stringResource(
+                    when (state.type) {
+                        MovementType.EXPENSE -> R.string.movement_edit_expense
+                        MovementType.INCOME -> R.string.movement_edit_income
+                    },
+                ),
+                modifier = Modifier.weight(1f).semantics { heading() },
+                style = MaterialTheme.typography.titleMedium,
+            )
+        } else {
+            MovementTypeSelector(state.type, onTypeChanged, Modifier.weight(1f))
+        }
     }
 }
 
@@ -196,6 +229,7 @@ private fun FormNotice(state: MovementFormUiState) {
             MovementError.FUTURE_DATE -> R.string.movement_error_date
             MovementError.ACCOUNT_NOT_AVAILABLE -> R.string.movement_error_account
             MovementError.CATEGORY_NOT_AVAILABLE -> R.string.movement_error_category
+            MovementError.NOT_FOUND -> R.string.movement_error_not_found
             MovementError.UNKNOWN -> R.string.movement_error_unknown
             null -> null
         }
@@ -212,46 +246,5 @@ private fun FormNotice(state: MovementFormUiState) {
         fontWeight = FontWeight.SemiBold,
         color = TukiTheme.colors.expenseOnHighlight,
         textAlign = TextAlign.Center,
-    )
-}
-
-@Composable
-private fun DiscardDialog(onKeep: () -> Unit, onDiscard: () -> Unit) {
-    val colors = TukiTheme.colors
-    AlertDialog(
-        onDismissRequest = onKeep,
-        shape = TukiShapes.dialog,
-        containerColor = colors.background,
-        title = {
-            Text(
-                text = stringResource(R.string.movement_discard_title),
-                style = MaterialTheme.typography.titleMedium,
-                color = colors.text,
-            )
-        },
-        text = {
-            Text(
-                text = stringResource(R.string.movement_discard_message),
-                style = MaterialTheme.typography.bodyMedium,
-                color = colors.textSecondary,
-            )
-        },
-        dismissButton = {
-            TextButton(onClick = onKeep) {
-                Text(stringResource(R.string.movement_discard_dismiss), color = colors.text)
-            }
-        },
-        confirmButton = {
-            Button(
-                onClick = onDiscard,
-                shape = TukiShapes.pill,
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = colors.lime,
-                    contentColor = colors.textOnLime,
-                ),
-            ) {
-                Text(stringResource(R.string.movement_discard_confirm))
-            }
-        },
     )
 }
