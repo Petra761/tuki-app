@@ -20,8 +20,6 @@
     <string name="register_movement_title">Registrar</string>
     <string name="movement_expense">Gasto</string>
     <string name="movement_income">Ingreso</string>
-    <string name="title_new_expense">Nuevo gasto</string>
-    <string name="title_new_income">Nuevo ingreso</string>
 
     <!-- Acciones comunes. -->
     <string name="action_cancel">Cancelar</string>
@@ -202,7 +200,7 @@
     <string name="sync_status_expired">Sesión vencida</string>
     <string name="sync_status_error">Error al sincronizar</string>
     <string name="sync_badge_online">Al día</string>
-    <string name="sync_badge_offline">Offline</string>
+    <string name="sync_badge_offline">Sin red</string>
     <string name="sync_badge_syncing">Sinc.</string>
     <string name="sync_badge_expired">Vencida</string>
     <string name="sync_badge_error">Error</string>
@@ -223,4 +221,218 @@
         <item quantity="one">%1$d cambio pendiente</item>
         <item quantity="other">%1$d cambios pendientes</item>
     </plurals>
+
+    <!-- Cuentas (TK-68). Los textos de los montos se formatean desde MoneyCents. -->
+    <string name="currency_symbol">Bs</string>
+    <string name="accounts_add_account">Agregar cuenta</string>
+    <string name="accounts_total_balance">Balance total</string>
+    <string name="accounts_section_cash">Efectivo</string>
+    <string name="accounts_section_cards">Tarjetas</string>
+    <string name="accounts_section_wallets">Billeteras digitales</string>
+    <string name="accounts_section_people">Personas</string>
+    <string name="accounts_no_accounts_section">Sin cuentas</string>
+    <string name="accounts_add">Agregar</string>
+    <string name="accounts_add_person">Persona</string>
+    <string name="accounts_owes_you">Te debe</string>
+    <string name="accounts_you_owe">Le debes</string>
+    <string name="accounts_excluded_from_total">No cuenta en el total</string>
+    <string name="accounts_edit_account">Editar cuenta</string>
+    <string name="accounts_tile_description">%1$s, saldo %2$s. Ver movimientos</string>
+    <string name="accounts_person_tile_description">%1$s, %2$s %3$s. Ver movimientos</string>
+    <string name="accounts_empty_title">Todavía no tienes cuentas</string>
+    <string name="accounts_empty_message">Crea la primera para empezar a registrar tu dinero.</string>
+    <string name="accounts_create_first">Crear cuenta</string>
+    <string name="accounts_error_title">Sin conexión</string>
+    <string name="accounts_error_message">No pudimos cargar tus cuentas. Revisa tu conexión e inténtalo de nuevo.</string>
+    <string name="accounts_error_service_message">El servidor no responde ahora. Intenta de nuevo.</string>
+    <string name="accounts_error_generic_title">No se pudieron cargar tus cuentas</string>
+    <string name="accounts_error_generic_message">Inténtalo de nuevo en unos minutos.</string>
+    <string name="title_new_account">Nueva cuenta</string>
+    <string name="title_edit_account">Editar cuenta</string>
+
+    <!-- Formularios de cuenta (TK-69, TK-70 y TK-71). -->
+    <string name="account_close_without_saving">Cerrar sin guardar</string>
+    <string name="account_category">Categoría</string>
+    <string name="account_category_card">Tarjeta</string>
+    <string name="account_category_wallet">Billetera</string>
+    <string name="account_category_person">Persona</string>
+    <string name="account_name_label">Nombre</string>
+    <string name="account_person_name_label">Nombre de la persona</string>
+    <string name="account_name_counter">%1$d/50</string>
+    <string name="account_name_placeholder_cash">Ej. Ahorro en casa</string>
+    <string name="account_name_placeholder_card">Ej. Débito BNB</string>
+    <string name="account_name_placeholder_wallet">Ej. Billetera 1</string>
+    <string name="account_name_placeholder_person">Ej. Carlos</string>
+    <string name="account_direction_have">Tengo</string>
+    <string name="account_direction_owe">Debo</string>
+    <string name="account_direction_owes_me">Me debe</string>
+    <string name="account_direction_i_owe">Le debo</string>
+    <string name="account_initial_balance">Saldo inicial</string>
+    <string name="account_amount_placeholder">0,00</string>
+    <string name="account_amount_help">Lo que hay hoy en la cuenta. Vacío es 0.</string>
+    <string name="account_person_amount_help">Cuánto te debe o le debes hoy. Vacío es 0.</string>
+    <string name="account_amount_max">El máximo es Bs 99.999.999,99.</string>
+    <string name="account_include_in_total">Incluir en el saldo total</string>
+    <string name="account_save_account">Guardar cuenta</string>
+    <string name="account_save">Guardar</string>
+    <string name="account_saving">Guardando…</string>
+    <string name="account_saving_slow">Está tardando más de lo normal. No cierres la app</string>
+    <string name="account_balance_current">Saldo actual</string>
+    <string name="account_balance_readonly_note">El saldo cambia solo con movimientos.</string>
+    <string name="account_archived_label">Cuenta archivada</string>
+    <string name="account_archive">Archivar cuenta</string>
+    <string name="account_archive_dialog_title">¿Archivar %1$s?</string>
+    <string name="account_archive_dialog_message">Dejará de aparecer en tus cuentas. Su saldo de %1$s dejará de contar en el balance. Sus movimientos se conservan.</string>
+    <string name="account_archive_dialog_confirm">Archivar</string>
+    <string name="account_discard_dialog_title">¿Descartar los cambios?</string>
+    <string name="account_discard_dialog_message">La cuenta quedará como estaba.</string>
+    <string name="account_discard_dialog_dismiss">Seguir editando</string>
+    <string name="account_discard_dialog_confirm">Descartar</string>
+    <string name="account_error_name_required_short">Escribe un nombre.</string>
+    <string name="account_error_name_required_save">Escribe un nombre para guardar.</string>
+    <string name="account_error_name_too_long">El nombre no puede pasar de 50 caracteres.</string>
+    <string name="account_error_duplicate_name">Ya existe una cuenta con ese nombre.</string>
+    <string name="account_error_validation">Revisa los datos de la cuenta.</string>
+    <string name="account_error_not_found">No existe esa cuenta.</string>
+    <string name="account_error_network">Sin conexión. Intenta de nuevo.</string>
+    <string name="account_error_service">El servidor no responde ahora. Intenta de nuevo.</string>
+    <string name="account_error_unknown">No se pudo guardar. Intenta de nuevo.</string>
+    <string name="account_preview_generic">Tu cuenta</string>
+    <string name="account_preview_person">Nombre</string>
+
+    <!-- Registrar un movimiento (TK-76). -->
+    <string name="movement_close">Cerrar sin guardar</string>
+    <string name="movement_type_label">Tipo de movimiento</string>
+    <string name="movement_amount_hint">Escribe el monto</string>
+    <string name="movement_amount_cd">Monto: %1$s</string>
+    <string name="movement_balance_after">%1$s quedará en %2$s</string>
+    <string name="movement_account">Cuenta</string>
+    <string name="movement_account_cd">Cuenta: %1$s. Cambiar</string>
+    <string name="movement_choose_account">Elegir cuenta</string>
+    <string name="movement_no_accounts">Crea una cuenta en la pestaña Cuentas para poder registrar.</string>
+    <string name="movement_no_categories">No tienes categorías de este tipo. Créalas en Más.</string>
+    <string name="movement_date">Fecha</string>
+    <string name="movement_today">Hoy</string>
+    <string name="movement_yesterday">Ayer</string>
+    <string name="movement_date_cd">Fecha: %1$s. Cambiar</string>
+    <string name="movement_other_date">Otra fecha</string>
+    <string name="movement_use_date">Usar esa fecha</string>
+    <string name="movement_note">Nota (opcional)</string>
+    <string name="movement_refund_expense">Reembolso</string>
+    <string name="movement_refund_income">Devolución</string>
+    <string name="movement_key_comma">Coma decimal</string>
+    <string name="movement_key_delete">Borrar</string>
+    <string name="movement_save">Guardar</string>
+    <string name="movement_missing_amount">Escribe un monto mayor que 0.</string>
+    <string name="movement_missing_account">Elige una cuenta.</string>
+    <string name="movement_missing_category">Elige una categoría.</string>
+    <string name="movement_error_amount">El monto no puede ser 0 ni pasar de Bs 99.999.999,99.</string>
+    <string name="movement_error_note">La nota admite hasta 100 caracteres.</string>
+    <string name="movement_error_date">La fecha no puede ser futura.</string>
+    <string name="movement_error_account">Esa cuenta ya no está disponible. Elige otra.</string>
+    <string name="movement_error_category">Esa categoría ya no está disponible. Elige otra.</string>
+    <string name="movement_error_not_found">Este movimiento ya no existe.</string>
+    <string name="movement_error_unknown">No se pudo guardar. Intenta de nuevo.</string>
+    <string name="movement_load_error">No pudimos cargar tus cuentas y categorías. Revisa tu conexión.</string>
+    <string name="movement_discard_title">¿Descartar este movimiento?</string>
+    <string name="movement_discard_message">Lo que escribiste no se guardará.</string>
+    <string name="movement_discard_dismiss">Seguir editando</string>
+    <string name="movement_discard_confirm">Descartar</string>
+
+    <!-- Detalle, edición y borrado de un movimiento (TK-80). -->
+    <string name="movement_title">Movimiento</string>
+    <string name="movement_open">Ver el detalle</string>
+    <string name="movement_category">Categoría</string>
+    <string name="movement_note_label">Nota</string>
+    <string name="movement_edit">Editar</string>
+    <string name="movement_edit_expense">Editar gasto</string>
+    <string name="movement_edit_income">Editar ingreso</string>
+    <string name="movement_discard_changes_title">¿Descartar los cambios?</string>
+    <string name="movement_delete">Eliminar movimiento</string>
+    <string name="movement_delete_title">¿Eliminar este movimiento?</string>
+    <string name="movement_delete_message">El saldo de %1$s volverá a ser el de antes. No se puede deshacer.</string>
+    <string name="movement_delete_confirm">Eliminar</string>
+    <string name="movement_delete_error">No se pudo eliminar. Intenta de nuevo.</string>
+    <string name="movement_not_found_title">Movimiento no encontrado</string>
+    <string name="movement_not_found_message">Puede que ya lo hayas eliminado.</string>
+
+    <!-- Lista de movimientos del mes (TK-76). -->
+    <string name="movements_previous_month">Mes anterior</string>
+    <string name="movements_next_month">Mes siguiente</string>
+    <string name="movements_balance">Balance</string>
+    <string name="movements_balance_of">Balance de %1$s</string>
+    <string name="movements_expense_change">Gastos %1$s %% vs %2$s</string>
+    <string name="movements_income_cd">Ingresos: %1$s</string>
+    <string name="movements_expense_cd">Gastos: %1$s</string>
+    <string name="movements_filter_all">Todos</string>
+    <string name="movements_filter_expense">Gastos</string>
+    <string name="movements_filter_income">Ingresos</string>
+    <string name="movements_remove_account_filter">Quitar el filtro de la cuenta %1$s</string>
+    <string name="movements_empty_title">Sin movimientos en este mes</string>
+    <string name="movements_empty_message">Registra el primero con el botón +.</string>
+    <string name="movements_empty_filter">Nada que mostrar con este filtro.</string>
+    <string name="movements_error_title">Sin conexión</string>
+    <string name="movements_error_message">No pudimos cargar tus movimientos. Revisa tu conexión e inténtalo de nuevo.</string>
+
+    <!-- Calendario, búsqueda y filtros de Movimientos (TK-76). -->
+    <string-array name="movements_weekdays">
+        <item>L</item>
+        <item>M</item>
+        <item>M</item>
+        <item>J</item>
+        <item>V</item>
+        <item>S</item>
+        <item>D</item>
+    </string-array>
+    <string name="movements_view_list">Vista de lista</string>
+    <string name="movements_view_calendar">Vista de calendario</string>
+    <string name="movements_day_expenses">con gastos</string>
+    <string name="movements_day_income">con ingresos</string>
+    <string name="movements_empty_day">Sin movimientos este día</string>
+    <string name="movements_pick_month">Elegir mes</string>
+    <string name="movements_previous_year">Año anterior</string>
+    <string name="movements_next_year">Año siguiente</string>
+    <string name="movements_search">Buscar</string>
+    <string name="movements_search_hint">Buscar por nota o categoría</string>
+    <string name="movements_search_clear">Borrar la búsqueda</string>
+    <string name="movements_search_close">Cerrar el buscador</string>
+    <string name="movements_search_start">Busca en todos tus meses por nota o categoría.</string>
+    <string name="movements_search_empty_title">Sin resultados</string>
+    <string name="movements_search_empty_message">Prueba con otra palabra o quita algún filtro.</string>
+    <string name="movements_filter">Filtrar</string>
+    <string name="movements_filter_active">Filtrar. Filtros activos: %1$d</string>
+    <string name="movements_filter_all_accounts">Todas</string>
+    <string name="movements_filter_expense_categories">Categorías de gasto</string>
+    <string name="movements_filter_income_categories">Categorías de ingreso</string>
+    <string name="movements_filter_clear">Quitar filtros</string>
+    <string name="movements_filter_done">Listo</string>
+    <string name="movements_remove_category_filter">Quitar el filtro de la categoría %1$s</string>
+    <string name="movements_category_count">%1$d categorías</string>
+
+    <!-- Deslizar una fila de Movimientos (TK-76). -->
+    <string name="movement_deleted">Movimiento eliminado</string>
+    <string name="movement_undo">Deshacer</string>
+
+    <!-- Cambios que el servidor no aceptó (TK-76). -->
+    <plurals name="sync_rejected_count">
+        <item quantity="one">%1$d cambio por revisar</item>
+        <item quantity="other">%1$d cambios por revisar</item>
+    </plurals>
+    <string name="sync_badge_review">Revisar</string>
+    <string name="sync_rejected_title">No se pudieron subir</string>
+    <string name="sync_rejected_account">Cuenta</string>
+    <string name="sync_rejected_category">Categoría</string>
+    <string name="sync_rejected_duplicate">Ya existe otra con ese nombre.</string>
+    <string name="sync_rejected_in_use">No se eliminó: tiene movimientos.</string>
+    <string name="sync_rejected_not_found">Se eliminó desde otro lugar.</string>
+    <string name="sync_rejected_invalid">La cuenta o la categoría ya no está disponible, o algún dato no es válido.</string>
+    <string name="sync_rejected_fix">Corregir</string>
+    <string name="sync_rejected_discard">Descartar</string>
+    <string name="sync_rejected_discard_title">¿Descartar este cambio?</string>
+    <string name="sync_rejected_discard_message">%1$s. No se podrá recuperar.</string>
+    <string name="sync_rejected_rename_title">Elige otro nombre</string>
+    <string name="sync_rejected_rename_label">Nombre</string>
+    <string name="sync_rejected_rename_save">Guardar</string>
+    <string name="sync_rejected_name_taken">Ya tienes otra con ese nombre.</string>
+    <string name="sync_rejected_name_empty">Escribe un nombre.</string>
 </resources>

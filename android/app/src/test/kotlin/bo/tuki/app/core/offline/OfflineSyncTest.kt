@@ -4,7 +4,6 @@ import android.app.Application
 import android.content.Context
 import androidx.room.Room
 import bo.tuki.app.core.network.SessionManager
-import bo.tuki.app.feature.auth.domain.SessionStorage
 import bo.tuki.app.feature.categories.data.OfflineFirstCategories
 import bo.tuki.app.feature.categories.domain.CategoryDraft
 import bo.tuki.app.feature.categories.domain.CategoryError
@@ -12,12 +11,12 @@ import bo.tuki.app.feature.categories.domain.CategoryFailure
 import bo.tuki.app.feature.home.data.OfflineFirstHome
 import bo.tuki.app.feature.movements.domain.MovementType
 import java.time.YearMonth
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeout
 import kotlinx.serialization.json.Json
-import okhttp3.MediaType.Companion.toMediaType
-import okhttp3.ResponseBody.Companion.toResponseBody
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -28,7 +27,6 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
-import retrofit2.Response
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35], application = Application::class)
@@ -202,6 +200,45 @@ class OfflineSyncTest {
         }
 
     @Test
+    fun `Inicio se actualiza solo al guardar un movimiento`() = runBlocking {
+        onlineFlow.value = false
+        database.accountDao().upsert(
+            AccountEntity("a1", "Efectivo", "cash", 10_000L, true, false, "2026-12-01"),
+        )
+        val home = OfflineFirstHome(
+            accountDao = database.accountDao(),
+            movementDao = database.movementDao(),
+            profileDao = database.profileDao(),
+            syncCoordinator = buildCoordinator(FakeSyncApi()),
+        )
+        val balances = Channel<Long>(Channel.UNLIMITED)
+        val screen = launch {
+            home.observe(YearMonth.of(2026, 12)).collect { balances.send(it.balance) }
+        }
+
+        withTimeout(5_000) {
+            assertEquals(10_000L, balances.receive())
+            database.movementDao().upsert(
+                MovementEntity(
+                    id = "m1",
+                    type = "expense",
+                    amountCents = 2_500L,
+                    date = "2026-12-10",
+                    note = null,
+                    accountId = "a1",
+                    accountName = "Efectivo",
+                    categoryId = "c1",
+                    categoryName = "Comida",
+                    categoryIcon = "soup",
+                    createdAt = "2026-12-10T10:00:00Z",
+                ),
+            )
+            assertEquals(7_500L, balances.receive())
+        }
+        screen.cancel()
+    }
+
+    @Test
     fun `syncNow sube pendientes y marca 401 como sesion vencida sin borrar cola`() = runBlocking {
         val storage = MemorySessionStorage()
         val session = SessionManager(storage = storage, clock = { 1_000L })
@@ -245,6 +282,61 @@ class OfflineSyncTest {
         assertEquals(0, okCoordinator.currentPendingCount())
     }
 
+    @Test
+    fun `un cambio guardado mientras sincroniza no se pisa y sube en la siguiente`() = runBlocking {
+        lateinit var repo: OfflineFirstCategories
+        var savedDuringSync = false
+        val coordinator = buildCoordinator(
+            FakeSyncApi(
+                beforeResponse = {
+                    if (!savedDuringSync) {
+                        savedDuringSync = true
+                        repo.save(CategoryDraft(null, "Café", MovementType.EXPENSE, "coffee"))
+                    }
+                },
+            ),
+        )
+        repo = OfflineFirstCategories(
+            database.categoryDao(),
+            database.accountDao(),
+            database.movementDao(),
+            coordinator,
+        )
+        repo.save(CategoryDraft(null, "Pan", MovementType.EXPENSE, "soup"))
+
+        assertEquals(SyncActionResult.Success, coordinator.syncNow())
+        assertTrue(database.categoryDao().getAll().any { it.name == "Café" })
+        assertEquals(listOf("Café"), database.queuedOperations().map { it.name })
+
+        // Ya sin cambios nuevos, la copia del servidor vuelve a mandar.
+        assertEquals(SyncActionResult.Success, coordinator.syncNow())
+        assertEquals(0, coordinator.currentPendingCount())
+        assertTrue(database.categoryDao().getAll().isEmpty())
+    }
+
+    @Test
+    fun `una descarga no pisa lo que se guardo mientras llegaba`() = runBlocking {
+        lateinit var repo: OfflineFirstCategories
+        val coordinator = buildCoordinator(
+            FakeSyncApi(
+                beforeResponse = {
+                    repo.save(CategoryDraft(null, "Café", MovementType.EXPENSE, "coffee"))
+                },
+            ),
+        )
+        repo = OfflineFirstCategories(
+            database.categoryDao(),
+            database.accountDao(),
+            database.movementDao(),
+            coordinator,
+        )
+
+        coordinator.pullSnapshotIfClean()
+
+        assertEquals(listOf("Café"), database.categoryDao().getAll().map { it.name })
+        assertEquals(1, coordinator.currentPendingCount())
+    }
+
     private fun buildCoordinator(api: SyncApi): SyncCoordinator {
         val storage = MemorySessionStorage()
         val session = SessionManager(storage = storage, clock = { 1_000L })
@@ -256,66 +348,5 @@ class OfflineSyncTest {
             sessionManager = session,
             json = json,
         )
-    }
-
-    private class FakeConnectivity(override val isOnline: StateFlow<Boolean>) : ConnectivityObserver
-
-    private class MemorySessionStorage : SessionStorage {
-        private var token: String? = null
-        private var expiresAt: Long = 0L
-        private var lastUserId: String? = null
-
-        override fun saveToken(accessToken: String, expiresAtMillis: Long) {
-            token = accessToken
-            expiresAt = expiresAtMillis
-        }
-
-        override fun getValidToken(nowMillis: Long): String? =
-            if (token != null && expiresAt > nowMillis) token else null
-
-        override fun clear() {
-            token = null
-            expiresAt = 0L
-        }
-
-        override fun saveLastUserId(userId: String) {
-            lastUserId = userId
-        }
-
-        override fun getLastUserId(): String? = lastUserId
-
-        override fun clearLastUserId() {
-            lastUserId = null
-        }
-    }
-
-    private class FakeSyncApi(private val forceStatus: Int = 200) : SyncApi {
-        private val emptySnapshot = SyncSnapshotDto(
-            serverTime = "2026-12-22T06:00:00Z",
-            accounts = emptyList(),
-            categories = emptyList(),
-            movements = emptyList(),
-        )
-
-        override suspend fun getSnapshot(): Response<SyncSnapshotDto> = if (forceStatus == 200) {
-            Response.success(emptySnapshot)
-        } else {
-            Response.error(forceStatus, "{}".toResponseBody("application/json".toMediaType()))
-        }
-
-        override suspend fun applyBatch(
-            request: SyncBatchRequestDto,
-        ): Response<SyncBatchResponseDto> = if (forceStatus == 200) {
-            Response.success(
-                SyncBatchResponseDto(
-                    results = request.operations.map {
-                        SyncOperationResultDto(it.operationId, it.entityId, "applied")
-                    },
-                    snapshot = emptySnapshot,
-                ),
-            )
-        } else {
-            Response.error(forceStatus, "{}".toResponseBody("application/json".toMediaType()))
-        }
     }
 }

@@ -1,21 +1,22 @@
 package bo.tuki.app.feature.home.ui
 
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
@@ -23,6 +24,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -40,6 +42,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.text
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -47,14 +53,21 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import bo.tuki.app.R
+import bo.tuki.app.core.designsystem.BottomBarFollowsScroll
+import bo.tuki.app.core.designsystem.TUKI_ANIMATION_MILLIS
 import bo.tuki.app.core.designsystem.TukiTheme
+import bo.tuki.app.core.designsystem.animatedCents
+import bo.tuki.app.core.designsystem.bottomBarHeight
 import bo.tuki.app.core.offline.SyncStatusPill
+import bo.tuki.app.feature.accounts.ui.AutoFitAmount
 import bo.tuki.app.feature.categories.ui.IconTile
 import bo.tuki.app.feature.home.domain.Dashboard
 import bo.tuki.app.feature.home.domain.RecentMovement
-import bo.tuki.app.feature.home.domain.money
+import bo.tuki.app.feature.movements.ui.dayLabel
+import bo.tuki.app.feature.movements.ui.isSmallExpense
+import bo.tuki.app.feature.movements.ui.moneyText
+import bo.tuki.app.feature.movements.ui.movementTint
 import java.time.LocalDate
-import java.time.format.DateTimeFormatter
 import kotlinx.coroutines.delay
 import kotlinx.serialization.Serializable
 import org.koin.androidx.compose.koinViewModel
@@ -66,6 +79,7 @@ data object HomeRoute
 fun HomeScreen(
     onSeeAll: () -> Unit,
     modifier: Modifier = Modifier,
+    onOpenMovement: (String) -> Unit = {},
     onOpenSync: () -> Unit = {},
     viewModel: HomeViewModel = koinViewModel(),
 ) {
@@ -78,9 +92,11 @@ fun HomeScreen(
         lifecycle.addObserver(observer)
         onDispose { lifecycle.removeObserver(observer) }
     }
+    val scroll = rememberScrollState()
+    BottomBarFollowsScroll { scroll.canScrollForward }
     Column(
-        modifier.fillMaxSize().verticalScroll(rememberScrollState())
-            .padding(horizontal = 16.dp).padding(top = 20.dp, bottom = 96.dp),
+        modifier.fillMaxSize().verticalScroll(scroll)
+            .padding(horizontal = 16.dp).padding(top = 20.dp, bottom = 96.dp + bottomBarHeight),
         verticalArrangement = Arrangement.spacedBy(18.dp),
     ) {
         val current = state
@@ -99,7 +115,7 @@ fun HomeScreen(
             is HomeState.Ready -> {
                 BalanceCard(current.dashboard)
                 Distribution(current.dashboard)
-                Recent(current.dashboard.recent, onSeeAll)
+                Recent(current.dashboard.recent, current.today, onSeeAll, onOpenMovement)
             }
         }
     }
@@ -121,7 +137,7 @@ private fun Header(name: String?, onOpenSync: () -> Unit) {
             Text(greeting, color = colors.textSecondary)
             Text(
                 stringResource(R.string.title_home),
-                style = MaterialTheme.typography.headlineMedium,
+                style = MaterialTheme.typography.titleLarge,
             )
         }
         SyncStatusPill(onClick = onOpenSync)
@@ -159,38 +175,70 @@ private fun LoadingBlocks() {
 @Composable
 private fun BalanceCard(data: Dashboard) {
     val colors = TukiTheme.colors
+    val balance = moneyText(data.balance)
+    val balanceColor by animateColorAsState(
+        targetValue = if (data.balance < 0) colors.expenseOnHighlight else colors.textOnHighlight,
+        animationSpec = tween(TUKI_ANIMATION_MILLIS),
+        label = "balance",
+    )
     Column(
         Modifier.fillMaxWidth().background(colors.highlight, RoundedCornerShape(28.dp))
             .padding(20.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         Text(stringResource(R.string.home_balance), color = colors.secondaryOnHighlight)
-        Text(
-            money(data.balance),
-            style = MaterialTheme.typography.headlineLarge,
-            color = colors.textOnHighlight,
-            fontWeight = FontWeight.Bold,
+        AutoFitAmount(
+            text = moneyText(animatedCents(data.balance)),
+            style = MaterialTheme.typography.headlineLarge.copy(fontWeight = FontWeight.Bold),
+            color = balanceColor,
+            // Un lector de pantalla lee el saldo, no las cifras intermedias.
+            modifier = Modifier.clearAndSetSemantics { text = AnnotatedString(balance) },
+            fitText = balance,
         )
-        Text(
-            stringResource(R.string.home_net, money(data.net)),
+        AutoFitAmount(
+            text = stringResource(R.string.home_net, moneyText(data.net, withPlus = true)),
+            style = MaterialTheme.typography.bodyLarge,
             color = if (data.net < 0) colors.expenseOnHighlight else colors.income,
         )
-        Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min).padding(top = 8.dp)) {
-            Column(Modifier.weight(1f)) {
-                Text(stringResource(R.string.home_income), color = colors.secondaryOnHighlight)
-                Text(money(data.income), color = colors.textOnHighlight)
-            }
-            VerticalDivider(Modifier.fillMaxHeight(), color = colors.secondaryOnHighlight)
-            Column(Modifier.weight(1f).padding(start = 12.dp)) {
-                Text(stringResource(R.string.home_expenses), color = colors.secondaryOnHighlight)
-                Text(money(data.expense), color = colors.textOnHighlight)
-            }
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Total(
+                label = stringResource(R.string.home_income),
+                effectCents = data.income,
+                modifier = Modifier.weight(1f).padding(end = 12.dp),
+            )
+            VerticalDivider(Modifier.height(40.dp), color = colors.secondaryOnHighlight)
+            Total(
+                label = stringResource(R.string.home_expenses),
+                effectCents = -data.expense,
+                modifier = Modifier.weight(1f).padding(start = 12.dp),
+            )
         }
     }
 }
 
 @Composable
-private fun Recent(items: List<RecentMovement>, onSeeAll: () -> Unit) {
+private fun Total(label: String, effectCents: Long, modifier: Modifier = Modifier) {
+    val colors = TukiTheme.colors
+    Column(modifier) {
+        Text(label, color = colors.secondaryOnHighlight)
+        AutoFitAmount(
+            text = moneyText(effectCents, withPlus = true),
+            style = MaterialTheme.typography.labelLarge,
+            color = if (effectCents < 0) colors.expenseOnHighlight else colors.income,
+        )
+    }
+}
+
+@Composable
+private fun Recent(
+    items: List<RecentMovement>,
+    today: LocalDate,
+    onSeeAll: () -> Unit,
+    onOpenMovement: (String) -> Unit,
+) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         Text(
             stringResource(R.string.home_recent),
@@ -204,46 +252,57 @@ private fun Recent(items: List<RecentMovement>, onSeeAll: () -> Unit) {
         Text(stringResource(R.string.home_empty), fontWeight = FontWeight.SemiBold)
         Text(stringResource(R.string.home_hint), color = TukiTheme.colors.textSecondary)
     }
-    items.forEach { MovementRow(it) }
+    Column {
+        items.forEach { item ->
+            HorizontalDivider(thickness = 0.5.dp, color = TukiTheme.colors.border)
+            RecentRow(item, today, onClick = { onOpenMovement(item.id) })
+        }
+    }
 }
 
 @Composable
-private fun MovementRow(item: RecentMovement) {
-    val colors = TukiTheme.colors
-    val tint = when {
-        item.credit -> colors.income
-        item.smallDebit -> colors.expenseSmall
-        else -> colors.expenseLarge
-    }
-    val today = LocalDate.now()
-    val date = when (item.date) {
-        today -> stringResource(R.string.home_today)
-        today.minusDays(1) -> stringResource(R.string.home_yesterday)
-        else -> item.date.format(DateTimeFormatter.ofPattern("dd/MM/yyyy"))
-    }
+private fun RecentRow(item: RecentMovement, today: LocalDate, onClick: () -> Unit) {
+    val effect = item.balanceEffectCents
+    val note = item.note?.takeIf { it.isNotBlank() }
+    val day = dayLabel(item.date, today)
     Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = 56.dp)
+            .clickable(
+                onClickLabel = stringResource(R.string.movement_open),
+                role = Role.Button,
+                onClick = onClick,
+            )
+            .padding(vertical = 6.dp),
         horizontalArrangement = Arrangement.spacedBy(10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        IconTile(item.icon)
+        Box(Modifier.clearAndSetSemantics {}) { IconTile(item.icon) }
         Column(Modifier.weight(1f)) {
             Text(
-                item.note?.takeIf { it.isNotBlank() } ?: item.category,
-                maxLines = 2,
+                text = note ?: item.category,
+                style = MaterialTheme.typography.bodyLarge,
+                maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
-                fontWeight = FontWeight.SemiBold,
             )
             Text(
-                "${item.category} · $date",
+                // Sin nota, la categoría ya es el título.
+                text = if (note == null) day else "${item.category} · $day",
                 style = MaterialTheme.typography.bodySmall,
-                color = colors.textSecondary,
+                color = TukiTheme.colors.textSecondary,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
             )
         }
         Text(
-            money(item.cents, item.credit),
-            color = tint,
-            style = MaterialTheme.typography.bodyMedium,
-            fontWeight = if (item.smallDebit) FontWeight.Normal else FontWeight.SemiBold,
+            text = moneyText(effect, withPlus = true),
+            style = if (isSmallExpense(effect)) {
+                MaterialTheme.typography.bodyMedium
+            } else {
+                MaterialTheme.typography.labelLarge
+            },
+            color = movementTint(effect),
         )
     }
 }

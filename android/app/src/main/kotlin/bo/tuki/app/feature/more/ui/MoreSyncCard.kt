@@ -62,7 +62,15 @@ internal fun MoreSyncCard(
 
         SyncLight.SESSION_EXPIRED -> stringResource(R.string.sync_status_expired)
 
-        SyncLight.ERROR -> stringResource(R.string.sync_status_error)
+        SyncLight.ERROR -> if (state.lastError == null) {
+            pluralStringResource(
+                R.plurals.sync_rejected_count,
+                state.rejectedCount,
+                state.rejectedCount,
+            )
+        } else {
+            stringResource(R.string.sync_status_error)
+        }
     }
 
     val lastSyncText = state.lastSyncedAtMillis?.let { millis ->
@@ -139,7 +147,7 @@ internal fun MoreSyncCard(
 
             !state.isOnline -> stringResource(R.string.sync_action_offline)
 
-            state.light == SyncLight.ERROR -> stringResource(R.string.sync_action_retry)
+            state.lastError != null -> stringResource(R.string.sync_action_retry)
 
             state.pendingCount > 0 -> stringResource(
                 R.string.sync_action_now_count,

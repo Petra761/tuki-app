@@ -1,6 +1,8 @@
 package bo.tuki.app.feature.home.ui
 
+import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -24,8 +26,11 @@ import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -44,10 +49,11 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import bo.tuki.app.R
 import bo.tuki.app.core.designsystem.DarkTukiColors
+import bo.tuki.app.core.designsystem.TUKI_ANIMATION_MILLIS
 import bo.tuki.app.core.designsystem.TukiTheme
 import bo.tuki.app.feature.home.domain.Dashboard
 import bo.tuki.app.feature.home.domain.Share
-import bo.tuki.app.feature.home.domain.money
+import bo.tuki.app.feature.movements.ui.moneyText
 
 @Composable
 internal fun Distribution(data: Dashboard) {
@@ -60,6 +66,7 @@ internal fun Distribution(data: Dashboard) {
         val label = if (expenses) R.string.home_no_expense else R.string.home_no_income
         Text(stringResource(label), color = colors.textSecondary)
     } else {
+        val drawnDonut = drawProgress(expenses)
         val positive = rows.first().fraction > 0
         BoxWithConstraints(Modifier.fillMaxWidth()) {
             if (maxWidth >= 320.dp && LocalDensity.current.fontScale <= 1.1f && positive) {
@@ -67,7 +74,7 @@ internal fun Distribution(data: Dashboard) {
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(16.dp),
                 ) {
-                    Donut(rows, palette)
+                    Donut(rows, palette, drawnDonut)
                     Legend(rows, palette, Modifier.weight(1f))
                 }
             } else {
@@ -76,7 +83,7 @@ internal fun Distribution(data: Dashboard) {
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(16.dp),
                 ) {
-                    if (positive) Donut(rows, palette)
+                    if (positive) Donut(rows, palette, drawnDonut)
                     Legend(rows, palette, Modifier.fillMaxWidth())
                 }
             }
@@ -89,19 +96,28 @@ internal fun Distribution(data: Dashboard) {
         }
     }
     val percent = data.spentPercent
+    val drawn = drawProgress(data.spentPercent)
     if (percent == null) {
         Text(stringResource(R.string.home_no_ratio), color = colors.textSecondary)
     } else {
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(stringResource(R.string.home_spent, percent))
             LinearProgressIndicator(
-                progress = { (percent / 100f).coerceIn(0f, 1f) },
+                progress = { (percent / 100f).coerceIn(0f, 1f) * drawn.value },
                 modifier = Modifier.fillMaxWidth(),
                 color = colors.expenseSmall,
                 trackColor = colors.track,
             )
         }
     }
+}
+
+// De 0 a 1 al aparecer y cada vez que cambia `key`.
+@Composable
+private fun drawProgress(key: Any?): State<Float> {
+    val progress = remember(key) { Animatable(0f) }
+    LaunchedEffect(progress) { progress.animateTo(1f, tween(TUKI_ANIMATION_MILLIS)) }
+    return progress.asState()
 }
 
 @Composable
@@ -142,21 +158,24 @@ private fun Selector(expenses: Boolean, select: (Boolean) -> Unit) {
 }
 
 @Composable
-private fun Donut(rows: List<Share>, palette: List<Color>) {
+private fun Donut(rows: List<Share>, palette: List<Color>, drawn: State<Float>) {
     val top = rows.first()
     Box(Modifier.size(146.dp), contentAlignment = Alignment.Center) {
         Canvas(Modifier.matchParentSize()) {
             val width = 19.dp.toPx()
             val diameter = size.minDimension - width
             var start = -90f
+            // Las porciones aparecen una tras otra: se dibuja hasta donde llegó el avance.
+            val end = start + 360f * drawn.value
             rows.forEachIndexed { index, row ->
                 val sweep = (360 * row.fraction).toFloat()
                 val gap = if (row.fraction == 1.0) 0f else minOf(2.5f, sweep / 3)
-                if (sweep > 0) {
+                val visible = minOf(sweep - gap, end - start - gap / 2)
+                if (sweep > 0 && visible > 0) {
                     drawArc(
                         color = shade(index, palette),
                         startAngle = start + gap / 2,
-                        sweepAngle = sweep - gap,
+                        sweepAngle = visible,
                         useCenter = false,
                         topLeft = Offset(width / 2, width / 2),
                         size = Size(diameter, diameter),
@@ -192,7 +211,8 @@ private fun Legend(rows: List<Share>, palette: List<Color>, modifier: Modifier) 
                 Column(Modifier.weight(1f)) {
                     Text(share.category.name, style = MaterialTheme.typography.bodyMedium)
                     Text(
-                        "${money(share.category.cents)} · ${share.percent}%",
+                        "${moneyText(share.category.balanceEffectCents, withPlus = true)} · " +
+                            "${share.percent}%",
                         style = MaterialTheme.typography.bodySmall,
                         color = TukiTheme.colors.textSecondary,
                     )

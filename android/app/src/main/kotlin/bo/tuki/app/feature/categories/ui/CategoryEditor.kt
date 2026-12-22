@@ -1,5 +1,6 @@
 package bo.tuki.app.feature.categories.ui
 
+import androidx.annotation.DrawableRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -210,6 +211,11 @@ private val categoryIcons = listOf(
     CategoryIcon("pig-money", R.drawable.ic_pig_money, R.string.cat_icon_pig_money),
     CategoryIcon("dots", R.drawable.ic_dots, R.string.cat_icon_dots),
 )
+
+// Dibujo de un ícono de categoría; uno desconocido usa el genérico.
+@DrawableRes
+internal fun categoryIconImage(key: String): Int =
+    categoryIcons.firstOrNull { it.key == key }?.image ?: R.drawable.ic_category
 
 @Composable
 internal fun IconTile(key: String, selected: Boolean = false) {

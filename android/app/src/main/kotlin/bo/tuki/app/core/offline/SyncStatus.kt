@@ -18,6 +18,7 @@ data class SyncUiState(
     val sessionExpired: Boolean = false,
     val lastSyncedAtMillis: Long? = null,
     val lastError: String? = null,
+    val rejectedCount: Int = 0,
 ) {
     val canSyncNow: Boolean get() = isOnline && !isSyncing && !sessionExpired
 }

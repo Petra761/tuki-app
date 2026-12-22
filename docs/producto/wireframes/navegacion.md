@@ -37,14 +37,14 @@ La barra tiene dos estados:
 1. **Burbuja flotante** mientras queda contenido por bajar: separada de los bordes y con las esquinas redondeadas.
 2. **Fundida con el borde inferior** al llegar al final: ocupa todo el ancho, pegada abajo y con las esquinas de la pantalla.
 
-El botón `+` sube y baja con ella para no taparla. El cambio es una transición corta, de unos 300 ms.
+La barra ocupa el mismo alto en los dos estados y solo cambia su fondo. Por eso el botón `+` queda siempre encima de ella, sin moverse. El cambio es una transición corta, de unos 300 ms.
 
 Consideraciones:
 
 - La lista necesita espacio extra al final para que la burbuja no tape la última fila.
 - Si el contenido cabe completo en pantalla, no hay scroll y la barra queda siempre pegada abajo.
 - No es el `NavigationBar` estándar de Material, así que hay que crear una barra propia. Debe conservar la accesibilidad: lector de pantalla, destino seleccionado y área táctil mínima de 48 dp.
-- Para detectar el final del scroll, `LazyListState.canScrollForward` parece servir, pero **no se verificó** en la documentación oficial.
+- Cada pantalla avisa si le queda contenido por bajar con `canScrollForward`.
 
 ## Pendientes
 

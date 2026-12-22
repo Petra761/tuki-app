@@ -1,15 +1,16 @@
 package bo.tuki.app.feature.home.domain
 
-import java.math.BigDecimal
-import java.text.DecimalFormat
-import java.text.DecimalFormatSymbols
 import java.time.LocalDate
 import java.time.YearMonth
-import java.util.Locale
 import kotlin.math.roundToInt
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flow
 
 interface HomeRepository {
     suspend fun load(month: YearMonth): Dashboard
+
+    // El resumen al día: vuelve a emitir cuando cambian los datos.
+    fun observe(month: YearMonth): Flow<Dashboard> = flow { emit(load(month)) }
 }
 
 data class Dashboard(
@@ -38,13 +39,16 @@ data class Dashboard(
     }
 }
 
-data class CategoryTotal(val name: String, val expense: Boolean, val cents: Long)
+data class CategoryTotal(val name: String, val expense: Boolean, val cents: Long) {
+    val balanceEffectCents: Long get() = if (expense) -cents else cents
+}
 
 data class Share(val category: CategoryTotal, val fraction: Double) {
     val percent: Int get() = (fraction * 100).roundToInt()
 }
 
 data class RecentMovement(
+    val id: String,
     val note: String?,
     val category: String,
     val icon: String,
@@ -52,20 +56,6 @@ data class RecentMovement(
     val expense: Boolean,
     val cents: Long,
 ) {
-    val credit: Boolean get() = if (expense) cents < 0 else cents > 0
-    val smallDebit: Boolean get() = !credit && cents in -14999L..14999L
-}
-
-fun money(cents: Long, credit: Boolean? = null): String {
-    val symbols = DecimalFormatSymbols(Locale.ROOT).apply {
-        groupingSeparator = '.'
-        decimalSeparator = ','
-    }
-    val value = DecimalFormat("#,##0.00", symbols).format(BigDecimal.valueOf(cents, 2).abs())
-    val sign = when {
-        credit == true -> "+"
-        credit == false || cents < 0 -> "−"
-        else -> ""
-    }
-    return "${sign}Bs $value"
+    // Lo que suma (+) o resta (−) al saldo. Un monto negativo es un reembolso o devolución.
+    val balanceEffectCents: Long get() = if (expense) -cents else cents
 }

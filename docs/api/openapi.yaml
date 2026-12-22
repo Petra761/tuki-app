@@ -621,9 +621,10 @@ paths:
       tags: [Sincronización]
       summary: Subir un lote de cambios hechos sin conexión
       description: |
-        Procesa en orden (cuentas, categorías y movimientos) las operaciones creadas en la
-        app offline. Los `create` aceptan el UUID generado en el cliente y son idempotentes:
-        si ese `id` ya existe para el tenant, no se duplica y se informa como `applied`.
+        Procesa las operaciones en el orden en que llegan, que debe ser el orden en que se
+        hicieron en la app offline: una cuenta va antes que sus movimientos. Los `create`
+        aceptan el UUID generado en el cliente y son idempotentes: si ese `id` ya existe para
+        el tenant, no se duplica y se informa como `applied`.
         Al terminar devuelve el resultado de cada operación y el snapshot actualizado.
       operationId: applySyncBatch
       requestBody:

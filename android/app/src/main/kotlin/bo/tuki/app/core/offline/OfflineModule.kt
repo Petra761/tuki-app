@@ -12,7 +12,7 @@ val offlineModule = module {
             androidContext(),
             TukiDatabase::class.java,
             "tuki_offline.db",
-        ).build()
+        ).addMigrations(MIGRATION_1_2).build()
     }
     single { get<TukiDatabase>().accountDao() }
     single { get<TukiDatabase>().categoryDao() }
@@ -20,6 +20,7 @@ val offlineModule = module {
     single { get<TukiDatabase>().profileDao() }
     single { get<TukiDatabase>().pendingOperationDao() }
     single { get<TukiDatabase>().syncMetaDao() }
+    single { RejectedChanges(database = get(), syncCoordinator = get(), json = get()) }
     single<ConnectivityObserver> { AndroidConnectivityObserver(androidContext()) }
     single<SyncApi> { get<Retrofit>().create(SyncApi::class.java) }
     single {

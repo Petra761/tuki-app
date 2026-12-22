@@ -58,6 +58,15 @@ data class PendingOperationEntity(
     val createdAtMillis: Long,
 )
 
+// Cambios que el servidor no aceptó, hasta que la persona los corrija o los descarte.
+@Entity(tableName = "rejected_operations")
+data class RejectedOperationEntity(
+    @PrimaryKey val operationId: String,
+    val payloadJson: String,
+    val errorCode: String?,
+    val createdAtMillis: Long,
+)
+
 @Entity(tableName = "sync_meta")
 data class SyncMetaEntity(
     @PrimaryKey val id: Int = 1,

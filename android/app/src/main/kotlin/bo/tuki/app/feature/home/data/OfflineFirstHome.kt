@@ -4,6 +4,7 @@ import bo.tuki.app.core.offline.AccountDao
 import bo.tuki.app.core.offline.MovementDao
 import bo.tuki.app.core.offline.ProfileDao
 import bo.tuki.app.core.offline.SyncCoordinator
+import bo.tuki.app.core.offline.balancesByAccount
 import bo.tuki.app.feature.home.domain.CategoryTotal
 import bo.tuki.app.feature.home.domain.Dashboard
 import bo.tuki.app.feature.home.domain.HomeRepository
@@ -12,6 +13,10 @@ import java.io.IOException
 import java.time.LocalDate
 import java.time.YearMonth
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.emitAll
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
 
 // Calcula el Inicio completamente desde Room (en centavos Long) para funcionar sin conexión.
@@ -21,39 +26,39 @@ internal class OfflineFirstHome(
     private val profileDao: ProfileDao,
     private val syncCoordinator: SyncCoordinator,
 ) : HomeRepository {
-    override suspend fun load(month: YearMonth): Dashboard = withContext(Dispatchers.IO) {
-        var accounts = accountDao.getAll()
-        var movements = movementDao.getAll()
+    override fun observe(month: YearMonth): Flow<Dashboard> = flow {
+        downloadIfEmpty()
+        emitAll(syncCoordinator.summaryDataChanges().map { summary(month) })
+    }
 
-        if (accounts.isEmpty() && movements.isEmpty() &&
-            syncCoordinator.currentPendingCount() == 0
+    override suspend fun load(month: YearMonth): Dashboard {
+        downloadIfEmpty()
+        return summary(month)
+    }
+
+    // La primera vez no hay nada guardado en el celular.
+    private suspend fun downloadIfEmpty() {
+        if (accountDao.getAll().isNotEmpty() || movementDao.getAll().isNotEmpty() ||
+            syncCoordinator.currentPendingCount() > 0
         ) {
-            syncCoordinator.pullSnapshotIfClean()
-            accounts = accountDao.getAll()
-            movements = movementDao.getAll()
-            if (accounts.isEmpty() && !syncCoordinator.uiState.value.isOnline) {
-                throw IOException("Sin conexión y sin datos locales")
-            }
+            return
         }
+        syncCoordinator.pullSnapshotIfClean()
+        if (accountDao.getAll().isEmpty() && !syncCoordinator.uiState.value.isOnline) {
+            throw IOException("Sin conexión y sin datos locales")
+        }
+    }
 
+    private suspend fun summary(month: YearMonth): Dashboard = withContext(Dispatchers.IO) {
+        val accounts = accountDao.getAll()
+        val movements = movementDao.getAll()
         val activeAccounts = accounts.filter { !it.archived }
         val activeIds = activeAccounts.map { it.id }.toSet()
 
-        val netByAccount = mutableMapOf<String, Long>()
-        movements.forEach { movement ->
-            val signed = if (movement.type ==
-                "income"
-            ) {
-                movement.amountCents
-            } else {
-                -movement.amountCents
-            }
-            netByAccount[movement.accountId] = (netByAccount[movement.accountId] ?: 0L) + signed
-        }
-
+        val balances = balancesByAccount(accounts, movements)
         val totalBalanceCents = activeAccounts
             .filter { it.includeInTotal }
-            .sumOf { it.initialBalanceCents + (netByAccount[it.id] ?: 0L) }
+            .sumOf { balances.getValue(it.id) }
 
         val activeMovements = movements.filter { it.accountId in activeIds }
         val monthMovements = activeMovements.filter {
@@ -84,6 +89,7 @@ internal class OfflineFirstHome(
 
         val recent = activeMovements.take(5).map {
             RecentMovement(
+                id = it.id,
                 note = it.note,
                 category = it.categoryName,
                 icon = it.categoryIcon,
