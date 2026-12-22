@@ -65,11 +65,17 @@ Desde [Cuentas](./cuentas.md) se llega a esta pantalla con una cuenta ya filtrad
 
 - Las flechas cambian de mes. "Siguiente" se desactiva en el mes actual.
 - Tocar el nombre del mes abre una hoja inferior con los meses del año y flechas para cambiar de año. Los meses futuros están desactivados.
-- Deslizar horizontalmente sobre el contenido también cambia de mes. Idea aprobada, aún sin diseñar.
+- Deslizar horizontalmente sobre el resumen, los títulos de los días, el calendario o el mes vacío también cambia de mes: a la derecha, el anterior; a la izquierda, el siguiente.
+
+## Deslizar una fila
+
+- A la derecha la edita y a la izquierda la elimina. Hay que arrastrarla unos 96 dp; si se suelta antes, vuelve a su lugar.
+- Al eliminar aparece "Movimiento eliminado" con "Deshacer", sin pedir confirmación.
+- La fila recibe el gesto antes que el mes, así que los dos no se confunden.
+- Un lector de pantalla ofrece "Editar" y "Eliminar" como acciones de la fila.
 
 ## Ideas aprobadas
 
-- Deslizar una fila para editarla o borrarla, con un aviso de "Deshacer".
 - Estado vacío del mes: "Sin movimientos en este mes", con una invitación a registrar el primero.
 
 ## Ideas por decidir
@@ -81,4 +87,3 @@ Desde [Cuentas](./cuentas.md) se llega a esta pantalla con una cuenta ya filtrad
 
 - El balance del mes lleva signo, mientras que el saldo total de Inicio no. Confirmar que está bien.
 - El conmutador de vista solo tiene íconos. Si no se entiende, agregar el texto "Lista" y "Calendario". En Android llevaría descripción para lectores de pantalla.
-- Diseño del deslizar fila.

@@ -39,5 +39,5 @@ Las decisiones tomadas durante estas pantallas ya están en el [DESIGN.md](../..
 ## Pendientes generales
 
 - **Íconos:** resuelto. La app usa Tabler, como las maquetas. Ver [Íconos](../../../android/DESIGN.md#íconos).
-- **Deslizar para cambiar de mes y otros gestos:** sin diseño.
+- **Gestos:** resuelto. Ver [Movimientos](./movimientos.md#deslizar-una-fila).
 - **Estados vacío, cargando y error:** el patrón está en [Carga y error](./estados.md); falta revisar cada pantalla con él.
