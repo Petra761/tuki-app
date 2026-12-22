@@ -26,6 +26,7 @@ android {
         versionCode = 1
         versionName = "0.1.0"
         buildConfigField("String", "GOOGLE_WEB_CLIENT_ID", googleWebClientId())
+        buildConfigField("String", "GITHUB_CLIENT_ID", githubClientId())
     }
 
     buildTypes {
@@ -89,5 +90,14 @@ fun googleWebClientId(): String {
         .orNull
         ?.takeIf { it.isNotBlank() }
         ?: localProperties.getProperty("tuki.googleClientId").orEmpty()
+    return "\"${value.trim()}\""
+}
+
+// Client ID de la OAuth App de GitHub (público, no secreto) desde propiedad Gradle o local.properties.
+fun githubClientId(): String {
+    val value = providers.gradleProperty("tuki.githubClientId")
+        .orNull
+        ?.takeIf { it.isNotBlank() }
+        ?: localProperties.getProperty("tuki.githubClientId").orEmpty()
     return "\"${value.trim()}\""
 }
