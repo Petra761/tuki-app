@@ -48,6 +48,7 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import bo.tuki.app.R
 import bo.tuki.app.core.designsystem.TukiTheme
+import bo.tuki.app.core.offline.SyncStatusPill
 import bo.tuki.app.feature.categories.ui.IconTile
 import bo.tuki.app.feature.home.domain.Dashboard
 import bo.tuki.app.feature.home.domain.RecentMovement
@@ -65,6 +66,7 @@ data object HomeRoute
 fun HomeScreen(
     onSeeAll: () -> Unit,
     modifier: Modifier = Modifier,
+    onOpenSync: () -> Unit = {},
     viewModel: HomeViewModel = koinViewModel(),
 ) {
     val state by viewModel.uiState.collectAsState()
@@ -82,7 +84,7 @@ fun HomeScreen(
         verticalArrangement = Arrangement.spacedBy(18.dp),
     ) {
         val current = state
-        Header((current as? HomeState.Ready)?.dashboard?.name)
+        Header((current as? HomeState.Ready)?.dashboard?.name, onOpenSync)
         when (current) {
             HomeState.Loading -> LoadingBlocks()
 
@@ -104,9 +106,12 @@ fun HomeScreen(
 }
 
 @Composable
-private fun Header(name: String?) {
+private fun Header(name: String?, onOpenSync: () -> Unit) {
     val colors = TukiTheme.colors
-    Row(verticalAlignment = Alignment.CenterVertically) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
         Column(Modifier.weight(1f)) {
             val greeting = if (name == null) {
                 stringResource(R.string.home_hello)
@@ -119,6 +124,7 @@ private fun Header(name: String?) {
                 style = MaterialTheme.typography.headlineMedium,
             )
         }
+        SyncStatusPill(onClick = onOpenSync)
         Box(Modifier.size(44.dp).background(colors.lime, CircleShape), Alignment.Center) {
             Text(name?.take(1)?.uppercase() ?: "T", color = colors.textOnLime)
         }

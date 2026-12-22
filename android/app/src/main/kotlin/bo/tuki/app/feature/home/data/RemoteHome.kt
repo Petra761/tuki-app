@@ -21,7 +21,14 @@ import retrofit2.http.Query
 
 val homeModule = module {
     single { get<Retrofit>().create(HomeApi::class.java) }
-    single<HomeRepository> { RemoteHome(get()) }
+    single<HomeRepository> {
+        OfflineFirstHome(
+            accountDao = get(),
+            movementDao = get(),
+            profileDao = get(),
+            syncCoordinator = get(),
+        )
+    }
     viewModel { HomeViewModel(get()) }
 }
 

@@ -25,7 +25,14 @@ import retrofit2.http.Path
 
 val categoriesModule = module {
     single { get<Retrofit>().create(CategoriesApi::class.java) }
-    single<CategoryRepository> { RemoteCategories(get(), get()) }
+    single<CategoryRepository> {
+        OfflineFirstCategories(
+            categoryDao = get(),
+            accountDao = get(),
+            movementDao = get(),
+            syncCoordinator = get(),
+        )
+    }
     factory { ManageCategories(get()) }
     viewModel { CategoriesViewModel(get()) }
 }

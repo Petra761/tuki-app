@@ -54,10 +54,19 @@ fun TukiNavHost(
         composable<HomeRoute> {
             HomeScreen(
                 onSeeAll = { navController.navigateToTab(TopLevelDestination.MOVEMENTS) },
+                onOpenSync = { navController.navigateToTab(TopLevelDestination.MORE) },
             )
         }
-        composable<MovementsRoute> { MovementsScreen() }
-        composable<AccountsRoute> { AccountsScreen() }
+        composable<MovementsRoute> {
+            MovementsScreen(
+                onOpenSync = { navController.navigateToTab(TopLevelDestination.MORE) },
+            )
+        }
+        composable<AccountsRoute> {
+            AccountsScreen(
+                onOpenSync = { navController.navigateToTab(TopLevelDestination.MORE) },
+            )
+        }
         composable<MoreRoute> {
             MoreScreen(
                 onCategories = {
@@ -65,6 +74,9 @@ fun TukiNavHost(
                 },
                 onProfile = {
                     navController.navigate(ProfileRoute) { launchSingleTop = true }
+                },
+                onReLogin = {
+                    navController.navigate(LoginRoute) { launchSingleTop = true }
                 },
             )
         }
