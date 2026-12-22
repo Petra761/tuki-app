@@ -3,8 +3,8 @@ package bo.tuki.app.feature.movements.domain
 import java.time.LocalDate
 import java.time.YearMonth
 
-// Lo que muestra la pantalla Movimientos para un mes. El resumen cuenta todo el mes; el
-// filtro de tipo solo cambia la lista.
+// Lo que muestra la pantalla Movimientos para un mes. El filtro de categorías cambia el
+// resumen y la lista; el de tipo, solo la lista.
 data class MonthOverview(
     val incomeCents: Long,
     val expenseCents: Long,
@@ -22,8 +22,13 @@ data class MovementDay(val date: LocalDate, val movements: List<Movement>) {
 }
 
 // `movements` trae el mes pedido y el anterior, del más reciente al más antiguo.
-fun monthOverview(movements: List<Movement>, month: YearMonth, type: MovementType?): MonthOverview {
-    val byMonth = movements.groupBy { YearMonth.from(it.date) }
+fun monthOverview(
+    movements: List<Movement>,
+    month: YearMonth,
+    type: MovementType?,
+    categoryIds: Set<String> = emptySet(),
+): MonthOverview {
+    val byMonth = movements.matching(type = null, categoryIds).groupBy { YearMonth.from(it.date) }
     val current = byMonth[month].orEmpty()
     val expense = current.totalOf(MovementType.EXPENSE)
     val previousExpense = byMonth[month.minusMonths(1)].orEmpty().totalOf(MovementType.EXPENSE)
@@ -32,11 +37,20 @@ fun monthOverview(movements: List<Movement>, month: YearMonth, type: MovementTyp
         expenseCents = expense,
         expenseChangePercent = changePercent(from = previousExpense, to = expense),
         hasMovements = current.isNotEmpty(),
-        days = current.filter { type == null || it.type == type }
-            .groupBy { it.date }
-            .map { (date, rows) -> MovementDay(date, rows) },
+        days = current.matching(type).groupByDay(),
     )
 }
+
+// Sin categorías pedidas, valen todas.
+internal fun List<Movement>.matching(
+    type: MovementType?,
+    categoryIds: Set<String> = emptySet(),
+): List<Movement> = filter {
+    (type == null || it.type == type) && (categoryIds.isEmpty() || it.categoryId in categoryIds)
+}
+
+internal fun List<Movement>.groupByDay(): List<MovementDay> =
+    groupBy { it.date }.map { (date, rows) -> MovementDay(date, rows) }
 
 private fun List<Movement>.totalOf(type: MovementType): Long =
     filter { it.type == type }.sumOf { it.amountCents }
