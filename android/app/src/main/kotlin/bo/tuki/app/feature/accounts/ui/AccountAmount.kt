@@ -5,6 +5,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.sp
@@ -23,7 +24,9 @@ internal fun AutoFitAmount(
     BoxWithConstraints(modifier) {
         val base = style.fontSize.value
         val available = constraints.maxWidth.toFloat()
-        val estimated = text.length * base * 0.58f
+        // El ancho disponible viene en píxeles: la letra se compara en la misma unidad.
+        val basePx = with(LocalDensity.current) { style.fontSize.toPx() }
+        val estimated = text.length * basePx * 0.58f
         val fitted = if (available.isFinite() && available > 0f && estimated > available) {
             base * available / estimated
         } else {
