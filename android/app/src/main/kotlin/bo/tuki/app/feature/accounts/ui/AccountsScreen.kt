@@ -36,6 +36,7 @@ import androidx.compose.ui.unit.dp
 import bo.tuki.app.R
 import bo.tuki.app.core.designsystem.TukiShapes
 import bo.tuki.app.core.designsystem.TukiTheme
+import bo.tuki.app.core.offline.SyncStatusPill
 import bo.tuki.app.feature.accounts.domain.AccountKind
 import bo.tuki.app.feature.accounts.domain.MoneyCents
 import org.koin.androidx.compose.koinViewModel
@@ -48,13 +49,14 @@ fun AccountsScreen(
     onEditAccount: (String) -> Unit,
     onOpenMovements: () -> Unit,
     modifier: Modifier = Modifier,
+    onOpenSync: () -> Unit = {},
     viewModel: AccountsViewModel = koinViewModel(),
 ) {
     val state by viewModel.uiState.collectAsState()
     val error = state.error
 
     Column(modifier = modifier.fillMaxSize()) {
-        AccountsHeader(onAdd = { onOpenNewAccount(null) })
+        AccountsHeader(onAdd = { onOpenNewAccount(null) }, onOpenSync = onOpenSync)
         when {
             state.isLoading -> AccountsSkeleton()
 
@@ -74,7 +76,7 @@ fun AccountsScreen(
 }
 
 @Composable
-private fun AccountsHeader(onAdd: () -> Unit) {
+private fun AccountsHeader(onAdd: () -> Unit, onOpenSync: () -> Unit) {
     val colors = TukiTheme.colors
     Row(
         modifier = Modifier
@@ -89,6 +91,7 @@ private fun AccountsHeader(onAdd: () -> Unit) {
             color = colors.text,
         )
         Spacer(modifier = Modifier.weight(1f))
+        SyncStatusPill(onClick = onOpenSync, modifier = Modifier.padding(end = 8.dp))
         IconButton(
             onClick = onAdd,
             modifier = Modifier

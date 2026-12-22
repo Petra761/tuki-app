@@ -8,4 +8,11 @@ interface SessionStorage {
     fun getValidToken(nowMillis: Long): String?
 
     fun clear()
+
+    // Conserva el último usuario para no mezclar datos entre cuentas ni perder cambios offline.
+    fun saveLastUserId(userId: String) {}
+
+    fun getLastUserId(): String? = null
+
+    fun clearLastUserId() {}
 }

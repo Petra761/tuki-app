@@ -12,7 +12,11 @@ class RegisterUseCase(
         val result = registerRepository.register(normalizedName, normalizedEmail, password)
         if (result is LoginResult.Success) {
             val expiresAtMillis = clock() + result.session.expiresInSeconds * 1_000L
-            sessionObserver.onSessionStarted(result.session.accessToken, expiresAtMillis)
+            sessionObserver.onSessionStarted(
+                result.session.accessToken,
+                expiresAtMillis,
+                result.session.user.id,
+            )
         }
         return result
     }

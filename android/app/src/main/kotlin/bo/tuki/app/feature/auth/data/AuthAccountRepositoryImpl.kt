@@ -2,6 +2,7 @@ package bo.tuki.app.feature.auth.data
 
 import bo.tuki.app.core.network.parseProblemDetails
 import bo.tuki.app.feature.auth.domain.AuthError
+import bo.tuki.app.feature.auth.domain.GitHubAuthRepository
 import bo.tuki.app.feature.auth.domain.GoogleAuthRepository
 import bo.tuki.app.feature.auth.domain.LoginResult
 import bo.tuki.app.feature.auth.domain.RegisterRepository
@@ -10,12 +11,13 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.serialization.json.Json
 import retrofit2.Response
 
-// Implementación de registro con correo y login con Google contra el Gateway.
+// Implementación de registro con correo y login con Google y GitHub contra el Gateway.
 class AuthAccountRepositoryImpl(
     private val authAccountApi: AuthAccountApi,
     private val json: Json,
 ) : RegisterRepository,
-    GoogleAuthRepository {
+    GoogleAuthRepository,
+    GitHubAuthRepository {
     override suspend fun register(name: String, email: String, password: String): LoginResult =
         execute {
             authAccountApi.register(
@@ -25,6 +27,12 @@ class AuthAccountRepositoryImpl(
 
     override suspend fun loginWithGoogle(idToken: String): LoginResult =
         execute { authAccountApi.loginWithGoogle(GoogleLoginRequestDto(idToken = idToken)) }
+
+    override suspend fun loginWithGitHub(code: String, redirectUri: String): LoginResult = execute {
+        authAccountApi.loginWithGitHub(
+            GitHubLoginRequestDto(code = code, redirectUri = redirectUri),
+        )
+    }
 
     private suspend fun execute(call: suspend () -> Response<SessionDto>): LoginResult {
         val response = try {
@@ -58,6 +66,8 @@ class AuthAccountRepositoryImpl(
 
             CODE_INVALID_GOOGLE_TOKEN -> AuthError.InvalidGoogleToken
 
+            CODE_INVALID_GITHUB_CODE -> AuthError.InvalidGitHubCode
+
             CODE_VALIDATION_ERROR -> AuthError.ValidationError(problem.errors)
 
             CODE_SERVICE_UNAVAILABLE -> AuthError.ServiceUnavailable
@@ -72,6 +82,7 @@ class AuthAccountRepositoryImpl(
     private companion object {
         const val CODE_EMAIL_TAKEN = "email_taken"
         const val CODE_INVALID_GOOGLE_TOKEN = "invalid_google_token"
+        const val CODE_INVALID_GITHUB_CODE = "invalid_github_code"
         const val CODE_VALIDATION_ERROR = "validation_error"
         const val CODE_SERVICE_UNAVAILABLE = "service_unavailable"
     }

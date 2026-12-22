@@ -16,14 +16,19 @@ import bo.tuki.app.feature.auth.ui.LoginRoute
 import bo.tuki.app.feature.auth.ui.LoginScreen
 import bo.tuki.app.feature.auth.ui.WelcomeRoute
 import bo.tuki.app.feature.auth.ui.WelcomeScreen
+import bo.tuki.app.feature.categories.ui.CategoriesRoute
+import bo.tuki.app.feature.categories.ui.CategoriesScreen
 import bo.tuki.app.feature.home.ui.HomeRoute
 import bo.tuki.app.feature.home.ui.HomeScreen
 import bo.tuki.app.feature.more.ui.MoreRoute
 import bo.tuki.app.feature.more.ui.MoreScreen
+import bo.tuki.app.feature.more.ui.ProfileRoute
+import bo.tuki.app.feature.more.ui.ProfileScreen
 import bo.tuki.app.feature.movements.ui.MovementsRoute
 import bo.tuki.app.feature.movements.ui.MovementsScreen
 import bo.tuki.app.feature.movements.ui.NewMovementRoute
 import bo.tuki.app.feature.movements.ui.NewMovementScreen
+import bo.tuki.app.navigateToTab
 
 // Mapa de pantallas de la app. Cada módulo agrega aquí sus rutas; las rutas son
 // objetos @Serializable que viven junto a su pantalla, en feature/<nombre>/ui.
@@ -50,8 +55,17 @@ fun TukiNavHost(
                 onBack = { navController.popBackStack() },
             )
         }
-        composable<HomeRoute> { HomeScreen() }
-        composable<MovementsRoute> { MovementsScreen() }
+        composable<HomeRoute> {
+            HomeScreen(
+                onSeeAll = { navController.navigateToTab(TopLevelDestination.MOVEMENTS) },
+                onOpenSync = { navController.navigateToTab(TopLevelDestination.MORE) },
+            )
+        }
+        composable<MovementsRoute> {
+            MovementsScreen(
+                onOpenSync = { navController.navigateToTab(TopLevelDestination.MORE) },
+            )
+        }
         composable<AccountsRoute> {
             AccountsScreen(
                 onOpenNewAccount = { kind ->
@@ -60,12 +74,29 @@ fun TukiNavHost(
                 onEditAccount = { accountId ->
                     navController.navigate(EditAccountRoute(accountId)) { launchSingleTop = true }
                 },
-                onOpenMovements = {
-                    navController.navigate(MovementsRoute) { launchSingleTop = true }
+                onOpenMovements = { navController.navigateToTab(TopLevelDestination.MOVEMENTS) },
+                onOpenSync = { navController.navigateToTab(TopLevelDestination.MORE) },
+            )
+        }
+        composable<MoreRoute> {
+            MoreScreen(
+                onCategories = {
+                    navController.navigate(CategoriesRoute) { launchSingleTop = true }
+                },
+                onProfile = {
+                    navController.navigate(ProfileRoute) { launchSingleTop = true }
+                },
+                onReLogin = {
+                    navController.navigate(LoginRoute) { launchSingleTop = true }
                 },
             )
         }
-        composable<MoreRoute> { MoreScreen() }
+        composable<ProfileRoute> {
+            ProfileScreen(onBack = { navController.popBackStack() })
+        }
+        composable<CategoriesRoute> {
+            CategoriesScreen(onBack = { navController.popBackStack() })
+        }
         composable<NewAccountRoute> { entry ->
             NewAccountScreen(
                 kind = entry.toRoute<NewAccountRoute>().kind,
