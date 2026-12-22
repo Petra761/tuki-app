@@ -1,0 +1,29 @@
+// Base de datos de Tuki.Identity: usuarios y sus espacios de datos.
+// Es el esquema "identity" de la base PostgreSQL "tuki-db".
+// Tipos y nombres de C#. En PostgreSQL van en snake_case: TenantId es tenant_id.
+// Fuente: IdentityContext.cs, Tenant.cs y User.cs.
+
+Table Tenants {
+  Id Guid [pk]
+  Name string(100) [not null]
+  CreatedAt DateTimeOffset [not null]
+
+  Note: 'Espacio de datos de una persona. Se crea uno al registrarse.'
+}
+
+Table Users {
+  Id Guid [pk]
+  TenantId Guid [not null]
+  Email string(254) [not null, unique, note: 'Sin espacios y en minúsculas']
+  Name string(50) [null]
+  PasswordHash string [null, note: 'Nulo si solo entra con Google o GitHub']
+  Plan string(20) [not null, note: 'Hoy siempre "free"']
+  CreatedAt DateTimeOffset [not null]
+
+  indexes {
+    Email [unique, name: 'ix_users_email']
+    TenantId [name: 'ix_users_tenant_id']
+  }
+}
+
+Ref: Users.TenantId > Tenants.Id [delete: cascade]

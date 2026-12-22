@@ -1,0 +1,79 @@
+// Base de datos de Tuki.Finance: cuentas, categorías y movimientos.
+// Es el esquema "finance" de la base PostgreSQL "tuki-db".
+// Tipos y nombres de C#. En PostgreSQL van en snake_case: AmountCents es amount_cents.
+// Fuente: FinanceContext.cs, Account.cs, Category.cs, Movement.cs y TenantSeed.cs.
+//
+// TenantId sale del token de sesión. No tiene clave foránea hacia Tenants, porque esa tabla
+// es del servicio Identity.
+
+Enum AccountKind {
+  cash [note: 'Efectivo']
+  card [note: 'Tarjeta']
+  digital_wallet [note: 'Billetera digital']
+  person [note: 'Persona que debe o a quien se le debe']
+}
+
+Enum MovementType {
+  expense [note: 'Gasto']
+  income [note: 'Ingreso']
+}
+
+Table Accounts {
+  Id Guid [pk]
+  TenantId Guid [not null]
+  Name string(50) [not null]
+  NormalizedName string(50) [not null, note: 'En mayúsculas, para comparar nombres']
+  Kind AccountKind [not null, note: 'Se guarda como texto']
+  InitialBalanceCents long [not null, note: 'En centavos. Negativo si es una deuda']
+  IncludeInTotal bool [not null]
+  CreatedAt DateTimeOffset [not null]
+  ArchivedAt DateTimeOffset [null, note: 'Nulo si está activa']
+
+  indexes {
+    (TenantId, NormalizedName) [unique, name: 'ux_accounts_tenant_id_normalized_name_active', note: 'Solo entre cuentas activas: ArchivedAt es nulo']
+  }
+}
+
+Table Categories {
+  Id Guid [pk]
+  TenantId Guid [not null]
+  Name string(30) [not null]
+  NormalizedName string(30) [not null, note: 'En mayúsculas, para comparar nombres']
+  Type MovementType [not null, note: 'Se guarda como texto']
+  Icon string(50) [not null]
+  CreatedAt DateTimeOffset [not null]
+
+  indexes {
+    (TenantId, Type, NormalizedName) [unique, name: 'ux_categories_tenant_id_type_normalized_name']
+  }
+}
+
+Table Movements {
+  Id Guid [pk]
+  TenantId Guid [not null]
+  Type MovementType [not null, note: 'Se guarda como texto']
+  AmountCents long [not null, note: 'En centavos. Negativo si es un reembolso o una devolución']
+  Date DateOnly [not null]
+  Note string(100) [null]
+  AccountId Guid [not null]
+  CategoryId Guid [not null]
+  CreatedAt DateTimeOffset [not null]
+
+  indexes {
+    (TenantId, Date, CreatedAt) [name: 'ix_movements_tenant_id_date_created_at']
+    AccountId [name: 'ix_movements_account_id']
+    CategoryId [name: 'ix_movements_category_id']
+  }
+}
+
+Table TenantSeeds {
+  TenantId Guid [pk]
+  Version int [not null, note: 'Hasta qué versión de los datos iniciales recibió']
+  SeededAt DateTimeOffset [not null]
+
+  Note: 'Evita crear dos veces las cuentas y categorías iniciales.'
+}
+
+// Una cuenta o categoría con movimientos no se puede borrar.
+Ref: Movements.AccountId > Accounts.Id [delete: restrict]
+Ref: Movements.CategoryId > Categories.Id [delete: restrict]
