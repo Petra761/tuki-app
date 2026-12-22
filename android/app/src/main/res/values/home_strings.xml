@@ -1,14 +1,12 @@
 <resources>
     <string name="home_hello">Hola</string>
     <string name="home_greeting">Hola, %1$s</string>
-    <string name="home_balance">Saldo total</string>
+    <string name="home_balance">Balance total</string>
     <string name="home_net">Balance del mes · %1$s</string>
     <string name="home_income">Ingresos</string>
     <string name="home_expenses">Gastos</string>
     <string name="home_recent">Últimos movimientos</string>
     <string name="home_all">Ver todos</string>
-    <string name="home_today">hoy</string>
-    <string name="home_yesterday">ayer</string>
     <string name="home_spent">Gastado del ingreso · %1$d%%</string>
     <string name="home_adjusted">El gráfico calcula porcentajes solo sobre totales positivos.</string>
     <string name="home_no_ratio">Porcentaje gastado no disponible para este mes.</string>

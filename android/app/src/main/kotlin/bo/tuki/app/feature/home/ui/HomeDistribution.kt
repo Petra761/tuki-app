@@ -47,7 +47,7 @@ import bo.tuki.app.core.designsystem.DarkTukiColors
 import bo.tuki.app.core.designsystem.TukiTheme
 import bo.tuki.app.feature.home.domain.Dashboard
 import bo.tuki.app.feature.home.domain.Share
-import bo.tuki.app.feature.home.domain.money
+import bo.tuki.app.feature.movements.ui.moneyText
 
 @Composable
 internal fun Distribution(data: Dashboard) {
@@ -192,7 +192,8 @@ private fun Legend(rows: List<Share>, palette: List<Color>, modifier: Modifier) 
                 Column(Modifier.weight(1f)) {
                     Text(share.category.name, style = MaterialTheme.typography.bodyMedium)
                     Text(
-                        "${money(share.category.cents)} · ${share.percent}%",
+                        "${moneyText(share.category.balanceEffectCents, withPlus = true)} · " +
+                            "${share.percent}%",
                         style = MaterialTheme.typography.bodySmall,
                         color = TukiTheme.colors.textSecondary,
                     )

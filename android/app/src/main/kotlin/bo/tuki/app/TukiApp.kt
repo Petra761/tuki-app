@@ -33,6 +33,7 @@ import bo.tuki.app.core.offline.SyncCoordinator
 import bo.tuki.app.feature.auth.ui.LoginRoute
 import bo.tuki.app.feature.auth.ui.WelcomeRoute
 import bo.tuki.app.feature.home.ui.HomeRoute
+import bo.tuki.app.feature.more.domain.GetProfileUseCase
 import bo.tuki.app.feature.movements.ui.MovementsRoute
 import bo.tuki.app.feature.movements.ui.NewMovementRoute
 import bo.tuki.app.feature.movements.ui.RegisterMovementSheet
@@ -45,6 +46,7 @@ fun TukiApp(
     navController: NavHostController = rememberNavController(),
     sessionManager: SessionManager = koinInject(),
     syncCoordinator: SyncCoordinator = koinInject(),
+    getProfile: GetProfileUseCase = koinInject(),
 ) {
     val isAuthenticated by sessionManager.isAuthenticated.collectAsState()
     val isSessionExpired by sessionManager.isSessionExpired.collectAsState()
@@ -66,6 +68,8 @@ fun TukiApp(
     LaunchedEffect(isAuthenticated) {
         if (isAuthenticated) {
             syncCoordinator.pullSnapshotAsync()
+            // Lo deja guardado para el saludo de Inicio, sin esperar a que se abra Más.
+            getProfile()
         }
     }
 

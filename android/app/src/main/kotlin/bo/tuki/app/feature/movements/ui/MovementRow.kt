@@ -27,7 +27,7 @@ import bo.tuki.app.feature.movements.domain.Movement
 // Umbral provisional entre gasto chico y grande (DESIGN.md, "Gasto grande y gasto chico").
 private const val LARGE_EXPENSE_CENTS = 15_000L
 
-private fun isSmallExpense(effectCents: Long) =
+internal fun isSmallExpense(effectCents: Long) =
     effectCents < 0 && effectCents > -LARGE_EXPENSE_CENTS
 
 // Color del monto según su efecto en el saldo.

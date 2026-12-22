@@ -13,6 +13,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
@@ -111,6 +112,11 @@ class SyncCoordinator(
             }
             runtimeError.value = null
         }
+
+    // Avisa al empezar y cada vez que cambian los datos que resume Inicio, vengan de la persona
+    // o de una sincronización.
+    fun summaryDataChanges(): Flow<Unit> =
+        database.invalidationTracker.createFlow("accounts", "movements", "profile").map { }
 
     fun newId(): String = UUID.randomUUID().toString()
 

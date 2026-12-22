@@ -10,10 +10,8 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -25,6 +23,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -43,6 +42,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -52,12 +52,15 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import bo.tuki.app.R
 import bo.tuki.app.core.designsystem.TukiTheme
 import bo.tuki.app.core.offline.SyncStatusPill
+import bo.tuki.app.feature.accounts.ui.AutoFitAmount
 import bo.tuki.app.feature.categories.ui.IconTile
 import bo.tuki.app.feature.home.domain.Dashboard
 import bo.tuki.app.feature.home.domain.RecentMovement
-import bo.tuki.app.feature.home.domain.money
+import bo.tuki.app.feature.movements.ui.dayLabel
+import bo.tuki.app.feature.movements.ui.isSmallExpense
+import bo.tuki.app.feature.movements.ui.moneyText
+import bo.tuki.app.feature.movements.ui.movementTint
 import java.time.LocalDate
-import java.time.format.DateTimeFormatter
 import kotlinx.coroutines.delay
 import kotlinx.serialization.Serializable
 import org.koin.androidx.compose.koinViewModel
@@ -103,7 +106,7 @@ fun HomeScreen(
             is HomeState.Ready -> {
                 BalanceCard(current.dashboard)
                 Distribution(current.dashboard)
-                Recent(current.dashboard.recent, onSeeAll, onOpenMovement)
+                Recent(current.dashboard.recent, current.today, onSeeAll, onOpenMovement)
             }
         }
     }
@@ -125,7 +128,7 @@ private fun Header(name: String?, onOpenSync: () -> Unit) {
             Text(greeting, color = colors.textSecondary)
             Text(
                 stringResource(R.string.title_home),
-                style = MaterialTheme.typography.headlineMedium,
+                style = MaterialTheme.typography.titleLarge,
             )
         }
         SyncStatusPill(onClick = onOpenSync)
@@ -169,33 +172,52 @@ private fun BalanceCard(data: Dashboard) {
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         Text(stringResource(R.string.home_balance), color = colors.secondaryOnHighlight)
-        Text(
-            money(data.balance),
-            style = MaterialTheme.typography.headlineLarge,
+        AutoFitAmount(
+            text = moneyText(data.balance),
+            style = MaterialTheme.typography.headlineLarge.copy(fontWeight = FontWeight.Bold),
             color = colors.textOnHighlight,
-            fontWeight = FontWeight.Bold,
         )
-        Text(
-            stringResource(R.string.home_net, money(data.net)),
+        AutoFitAmount(
+            text = stringResource(R.string.home_net, moneyText(data.net, withPlus = true)),
+            style = MaterialTheme.typography.bodyLarge,
             color = if (data.net < 0) colors.expenseOnHighlight else colors.income,
         )
-        Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min).padding(top = 8.dp)) {
-            Column(Modifier.weight(1f)) {
-                Text(stringResource(R.string.home_income), color = colors.secondaryOnHighlight)
-                Text(money(data.income), color = colors.textOnHighlight)
-            }
-            VerticalDivider(Modifier.fillMaxHeight(), color = colors.secondaryOnHighlight)
-            Column(Modifier.weight(1f).padding(start = 12.dp)) {
-                Text(stringResource(R.string.home_expenses), color = colors.secondaryOnHighlight)
-                Text(money(data.expense), color = colors.textOnHighlight)
-            }
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Total(
+                label = stringResource(R.string.home_income),
+                effectCents = data.income,
+                modifier = Modifier.weight(1f).padding(end = 12.dp),
+            )
+            VerticalDivider(Modifier.height(40.dp), color = colors.secondaryOnHighlight)
+            Total(
+                label = stringResource(R.string.home_expenses),
+                effectCents = -data.expense,
+                modifier = Modifier.weight(1f).padding(start = 12.dp),
+            )
         }
+    }
+}
+
+@Composable
+private fun Total(label: String, effectCents: Long, modifier: Modifier = Modifier) {
+    val colors = TukiTheme.colors
+    Column(modifier) {
+        Text(label, color = colors.secondaryOnHighlight)
+        AutoFitAmount(
+            text = moneyText(effectCents, withPlus = true),
+            style = MaterialTheme.typography.labelLarge,
+            color = if (effectCents < 0) colors.expenseOnHighlight else colors.income,
+        )
     }
 }
 
 @Composable
 private fun Recent(
     items: List<RecentMovement>,
+    today: LocalDate,
     onSeeAll: () -> Unit,
     onOpenMovement: (String) -> Unit,
 ) {
@@ -212,53 +234,57 @@ private fun Recent(
         Text(stringResource(R.string.home_empty), fontWeight = FontWeight.SemiBold)
         Text(stringResource(R.string.home_hint), color = TukiTheme.colors.textSecondary)
     }
-    items.forEach { item -> MovementRow(item, onClick = { onOpenMovement(item.id) }) }
+    Column {
+        items.forEach { item ->
+            HorizontalDivider(thickness = 0.5.dp, color = TukiTheme.colors.border)
+            RecentRow(item, today, onClick = { onOpenMovement(item.id) })
+        }
+    }
 }
 
 @Composable
-private fun MovementRow(item: RecentMovement, onClick: () -> Unit) {
-    val colors = TukiTheme.colors
-    val tint = when {
-        item.credit -> colors.income
-        item.smallDebit -> colors.expenseSmall
-        else -> colors.expenseLarge
-    }
-    val today = LocalDate.now()
-    val date = when (item.date) {
-        today -> stringResource(R.string.home_today)
-        today.minusDays(1) -> stringResource(R.string.home_yesterday)
-        else -> item.date.format(DateTimeFormatter.ofPattern("dd/MM/yyyy"))
-    }
+private fun RecentRow(item: RecentMovement, today: LocalDate, onClick: () -> Unit) {
+    val effect = item.balanceEffectCents
+    val note = item.note?.takeIf { it.isNotBlank() }
+    val day = dayLabel(item.date, today)
     Row(
         modifier = Modifier
-            .heightIn(min = 48.dp)
+            .fillMaxWidth()
+            .heightIn(min = 56.dp)
             .clickable(
                 onClickLabel = stringResource(R.string.movement_open),
                 role = Role.Button,
                 onClick = onClick,
-            ),
+            )
+            .padding(vertical = 6.dp),
         horizontalArrangement = Arrangement.spacedBy(10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        IconTile(item.icon)
+        Box(Modifier.clearAndSetSemantics {}) { IconTile(item.icon) }
         Column(Modifier.weight(1f)) {
             Text(
-                item.note?.takeIf { it.isNotBlank() } ?: item.category,
-                maxLines = 2,
+                text = note ?: item.category,
+                style = MaterialTheme.typography.bodyLarge,
+                maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
-                fontWeight = FontWeight.SemiBold,
             )
             Text(
-                "${item.category} · $date",
+                // Sin nota, la categoría ya es el título.
+                text = if (note == null) day else "${item.category} · $day",
                 style = MaterialTheme.typography.bodySmall,
-                color = colors.textSecondary,
+                color = TukiTheme.colors.textSecondary,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
             )
         }
         Text(
-            money(item.cents, item.credit),
-            color = tint,
-            style = MaterialTheme.typography.bodyMedium,
-            fontWeight = if (item.smallDebit) FontWeight.Normal else FontWeight.SemiBold,
+            text = moneyText(effect, withPlus = true),
+            style = if (isSmallExpense(effect)) {
+                MaterialTheme.typography.bodyMedium
+            } else {
+                MaterialTheme.typography.labelLarge
+            },
+            color = movementTint(effect),
         )
     }
 }

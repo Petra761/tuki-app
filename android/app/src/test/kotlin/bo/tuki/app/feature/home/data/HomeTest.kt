@@ -2,7 +2,6 @@ package bo.tuki.app.feature.home.data
 
 import bo.tuki.app.feature.home.domain.CategoryTotal
 import bo.tuki.app.feature.home.domain.Dashboard
-import bo.tuki.app.feature.home.domain.money
 import java.time.YearMonth
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
@@ -22,13 +21,6 @@ class HomeTest {
     @Test
     fun overspendingCanExceedOneHundredPercent() {
         assertEquals(125, empty.copy(income = 400, expense = 500).spentPercent)
-    }
-
-    @Test
-    fun formatUsesCentsAndBolivianSeparators() {
-        assertEquals("Bs 4.486,25", money(448625))
-        assertEquals("−Bs 0,01", money(-1))
-        assertEquals("+Bs 0,05", money(-5, true))
     }
 
     @Test
@@ -72,7 +64,8 @@ class HomeTest {
         val result = RemoteHome(api).load(YearMonth.of(2026, 1))
         assertEquals(-12345L, result.balance)
         assertEquals(5, result.recent.size)
-        assertTrue(result.recent.first().credit)
+        // Un gasto negativo es un reembolso: suma al saldo.
+        assertEquals(40L, result.recent.first().balanceEffectCents)
         assertEquals("Ivar", result.name)
     }
 }

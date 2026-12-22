@@ -11,8 +11,11 @@ import bo.tuki.app.feature.categories.domain.CategoryFailure
 import bo.tuki.app.feature.home.data.OfflineFirstHome
 import bo.tuki.app.feature.movements.domain.MovementType
 import java.time.YearMonth
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeout
 import kotlinx.serialization.json.Json
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -195,6 +198,45 @@ class OfflineSyncTest {
             assertEquals(3_000L, dashboard.net)
             assertEquals(2, dashboard.recent.size)
         }
+
+    @Test
+    fun `Inicio se actualiza solo al guardar un movimiento`() = runBlocking {
+        onlineFlow.value = false
+        database.accountDao().upsert(
+            AccountEntity("a1", "Efectivo", "cash", 10_000L, true, false, "2026-12-01"),
+        )
+        val home = OfflineFirstHome(
+            accountDao = database.accountDao(),
+            movementDao = database.movementDao(),
+            profileDao = database.profileDao(),
+            syncCoordinator = buildCoordinator(FakeSyncApi()),
+        )
+        val balances = Channel<Long>(Channel.UNLIMITED)
+        val screen = launch {
+            home.observe(YearMonth.of(2026, 12)).collect { balances.send(it.balance) }
+        }
+
+        withTimeout(5_000) {
+            assertEquals(10_000L, balances.receive())
+            database.movementDao().upsert(
+                MovementEntity(
+                    id = "m1",
+                    type = "expense",
+                    amountCents = 2_500L,
+                    date = "2026-12-10",
+                    note = null,
+                    accountId = "a1",
+                    accountName = "Efectivo",
+                    categoryId = "c1",
+                    categoryName = "Comida",
+                    categoryIcon = "soup",
+                    createdAt = "2026-12-10T10:00:00Z",
+                ),
+            )
+            assertEquals(7_500L, balances.receive())
+        }
+        screen.cancel()
+    }
 
     @Test
     fun `syncNow sube pendientes y marca 401 como sesion vencida sin borrar cola`() = runBlocking {
