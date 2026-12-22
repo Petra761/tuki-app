@@ -175,7 +175,7 @@ private fun BalanceCard(data: Dashboard) {
         AutoFitAmount(
             text = moneyText(data.balance),
             style = MaterialTheme.typography.headlineLarge.copy(fontWeight = FontWeight.Bold),
-            color = colors.textOnHighlight,
+            color = if (data.balance < 0) colors.expenseOnHighlight else colors.textOnHighlight,
         )
         AutoFitAmount(
             text = stringResource(R.string.home_net, moneyText(data.net, withPlus = true)),
