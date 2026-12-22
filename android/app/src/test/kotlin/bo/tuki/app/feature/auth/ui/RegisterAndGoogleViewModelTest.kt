@@ -97,7 +97,57 @@ class RegisterAndGoogleViewModelTest {
         assertEquals(AuthError.InvalidGoogleToken, vm.uiState.value.error)
     }
 
+    @Test
+    fun `google con error de red deja retryTarget en GOOGLE sin marcar envio del formulario`() =
+        withViewModel(
+            onGoogle = { LoginResult.Failure(AuthError.NetworkError) },
+        ) { vm ->
+            vm.onGoogleCredentialResult(GoogleCredentialResult.Success("google-jwt"))
+
+            val state = vm.uiState.value
+            assertEquals(AuthError.NetworkError, state.error)
+            assertEquals(AuthRetryTarget.GOOGLE, state.retryTarget)
+            assertFalse(state.attemptedSubmit)
+        }
+
+    @Test
+    fun `formulario con error de red deja retryTarget en FORM`() = withViewModel(
+        onLogin = { _, _ -> LoginResult.Failure(AuthError.NetworkError) },
+    ) { vm ->
+        vm.onEmailChanged("ana@tuki.test")
+        vm.onPasswordChanged("Demo1234")
+
+        vm.submit()
+
+        val state = vm.uiState.value
+        assertEquals(AuthError.NetworkError, state.error)
+        assertEquals(AuthRetryTarget.FORM, state.retryTarget)
+    }
+
+    @Test
+    fun `editar un campo o cambiar de modo tras error de google vuelve retryTarget a FORM`() =
+        withViewModel(
+            onGoogle = { LoginResult.Failure(AuthError.ServiceUnavailable) },
+        ) { vm ->
+            vm.onGoogleCredentialResult(GoogleCredentialResult.Success("google-jwt"))
+            assertEquals(AuthRetryTarget.GOOGLE, vm.uiState.value.retryTarget)
+
+            vm.onEmailChanged("ana@tuki.test")
+            assertEquals(AuthRetryTarget.FORM, vm.uiState.value.retryTarget)
+            assertNull(vm.uiState.value.error)
+
+            vm.onGoogleCredentialResult(GoogleCredentialResult.Success("google-jwt"))
+            assertEquals(AuthRetryTarget.GOOGLE, vm.uiState.value.retryTarget)
+
+            vm.onSwitchMode(AuthMode.REGISTER)
+            assertEquals(AuthRetryTarget.FORM, vm.uiState.value.retryTarget)
+            assertNull(vm.uiState.value.error)
+        }
+
     private fun withViewModel(
+        onLogin: suspend (String, String) -> LoginResult = { _, _ ->
+            LoginResult.Success(sampleSession())
+        },
         onRegister: suspend (String, String, String) -> LoginResult = { _, _, _ ->
             LoginResult.Success(sampleSession())
         },
@@ -110,7 +160,7 @@ class RegisterAndGoogleViewModelTest {
                 loginUseCase = LoginUseCase(
                     authRepository = object : AuthRepository {
                         override suspend fun login(email: String, password: String): LoginResult =
-                            LoginResult.Success(sampleSession())
+                            onLogin(email, password)
                     },
                     sessionObserver = NoOpObserver,
                 ),
