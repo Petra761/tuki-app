@@ -1,0 +1,29 @@
+@startuml
+title Registrar un movimiento
+
+actor "Usuario" as Usuario
+participant "App" as App
+database "Base local" as BaseLocal
+participant "Gateway" as Gateway
+participant "Finance" as Finance
+database "Base de datos" as BD
+
+Usuario -> App : Llena monto, cuenta, categoría y fecha, y toca Guardar
+App -> App : Valida los datos
+App -> BaseLocal : Guarda el movimiento y un cambio pendiente
+note right of BaseLocal : Funciona sin internet
+App --> Usuario : Confirma el guardado
+
+Usuario -> App : Toca "Sincronizar ahora"
+App -> Gateway : POST /api/v1/sync (pendientes y token)
+Gateway -> Gateway : Valida el token
+Gateway -> Finance : Reenvía POST /api/v1/sync
+Finance -> Finance : Valida el token y obtiene el tenant
+Finance -> Finance : Aplica los cambios en orden
+Finance -> BD : Guarda los cambios
+BD --> Finance : Confirmación
+Finance --> Gateway : Resultado de cada cambio y datos actualizados
+Gateway --> App : 200 OK con el resultado y los datos actualizados
+App -> BaseLocal : Actualiza la base local
+App --> Usuario : Muestra el resultado de la sincronización
+@enduml
