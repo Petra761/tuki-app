@@ -41,8 +41,19 @@ class GoogleIdTokenClient(private val serverClientId: String = BuildConfig.GOOGL
 
         val result = try {
             credentialManager.getCredential(context = activityContext, request = request)
-        } catch (_: GetCredentialCancellationException) {
-            return GoogleCredentialResult.Cancelled
+        } catch (error: GetCredentialCancellationException) {
+            Log.w(
+                TAG,
+                "Credential Manager canceló (${error.type}): ${error.errorMessage}",
+                error,
+            )
+            // Play Services envuelve "[16] Account reauth failed." como cancelación (falta SHA-1
+            // o cuenta no autorizada); mostramos error en vez de ignorarlo en silencio.
+            return if (isAccountReauthFailure(error)) {
+                GoogleCredentialResult.InvalidToken
+            } else {
+                GoogleCredentialResult.Cancelled
+            }
         } catch (error: NoCredentialException) {
             Log.w(TAG, "No hay credenciales de Google disponibles: ${error.errorMessage}", error)
             return GoogleCredentialResult.Unavailable
@@ -69,6 +80,11 @@ class GoogleIdTokenClient(private val serverClientId: String = BuildConfig.GOOGL
             Log.w(TAG, "Tipo de credencial inesperado: ${credential.type}")
             GoogleCredentialResult.InvalidToken
         }
+    }
+
+    private fun isAccountReauthFailure(error: GetCredentialCancellationException): Boolean {
+        val message = error.errorMessage?.toString() ?: error.message.orEmpty()
+        return message.contains("reauth", ignoreCase = true) || message.contains("[16]")
     }
 
     private companion object {

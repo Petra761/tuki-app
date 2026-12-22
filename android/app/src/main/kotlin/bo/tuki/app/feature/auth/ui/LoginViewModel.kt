@@ -46,6 +46,7 @@ class LoginViewModel(
                 confirmPasswordError = null,
                 confirmPasswordMatches = false,
                 error = null,
+                retryTarget = AuthRetryTarget.FORM,
                 focusTarget = null,
             )
         }
@@ -54,7 +55,12 @@ class LoginViewModel(
     fun onNameChanged(value: String) {
         _uiState.update { state ->
             val nameError = if (state.attemptedSubmit) validateName(value) else null
-            state.copy(name = value, nameError = nameError, error = null)
+            state.copy(
+                name = value,
+                nameError = nameError,
+                error = null,
+                retryTarget = AuthRetryTarget.FORM,
+            )
         }
     }
 
@@ -70,6 +76,7 @@ class LoginViewModel(
                     null
                 },
                 error = null,
+                retryTarget = AuthRetryTarget.FORM,
             )
         }
     }
@@ -94,6 +101,7 @@ class LoginViewModel(
                 confirmPasswordError = confirmError,
                 confirmPasswordMatches = matches,
                 error = null,
+                retryTarget = AuthRetryTarget.FORM,
             )
         }
     }
@@ -107,6 +115,7 @@ class LoginViewModel(
                 confirmPasswordError = confirmError,
                 confirmPasswordMatches = matches,
                 error = null,
+                retryTarget = AuthRetryTarget.FORM,
             )
         }
     }
@@ -120,7 +129,9 @@ class LoginViewModel(
     }
 
     fun clearError() {
-        _uiState.update { state -> state.copy(error = null) }
+        _uiState.update { state ->
+            state.copy(error = null, retryTarget = AuthRetryTarget.FORM)
+        }
     }
 
     fun submit() {
@@ -143,13 +154,21 @@ class LoginViewModel(
 
             GoogleCredentialResult.Unavailable -> {
                 _uiState.update { state ->
-                    state.copy(isLoading = false, error = AuthError.GoogleUnavailable)
+                    state.copy(
+                        isLoading = false,
+                        error = AuthError.GoogleUnavailable,
+                        retryTarget = AuthRetryTarget.GOOGLE,
+                    )
                 }
             }
 
             GoogleCredentialResult.InvalidToken -> {
                 _uiState.update { state ->
-                    state.copy(isLoading = false, error = AuthError.InvalidGoogleToken)
+                    state.copy(
+                        isLoading = false,
+                        error = AuthError.InvalidGoogleToken,
+                        retryTarget = AuthRetryTarget.GOOGLE,
+                    )
                 }
             }
         }
@@ -158,7 +177,10 @@ class LoginViewModel(
     fun signInWithGoogle(idToken: String) {
         val useCase = loginWithGoogleUseCase ?: return
         if (_uiState.value.isLoading) return
-        performAuthCall { useCase(idToken) }
+        performAuthCall(
+            retryTarget = AuthRetryTarget.GOOGLE,
+            markFormAttempted = false,
+        ) { useCase(idToken) }
     }
 
     private fun submitLogin(current: LoginUiState) {
@@ -234,17 +256,22 @@ class LoginViewModel(
         performAuthCall { useCase(current.name, current.email, current.password) }
     }
 
-    private fun performAuthCall(call: suspend () -> LoginResult) {
+    private fun performAuthCall(
+        retryTarget: AuthRetryTarget = AuthRetryTarget.FORM,
+        markFormAttempted: Boolean = true,
+        call: suspend () -> LoginResult,
+    ) {
         _uiState.update { state ->
             state.copy(
-                attemptedSubmit = true,
-                nameError = null,
-                emailError = null,
-                passwordError = null,
-                confirmPasswordError = null,
+                attemptedSubmit = if (markFormAttempted) true else state.attemptedSubmit,
+                nameError = if (markFormAttempted) null else state.nameError,
+                emailError = if (markFormAttempted) null else state.emailError,
+                passwordError = if (markFormAttempted) null else state.passwordError,
+                confirmPasswordError = if (markFormAttempted) null else state.confirmPasswordError,
                 isLoading = true,
                 isSlowLoading = false,
                 error = null,
+                retryTarget = retryTarget,
                 focusTarget = null,
             )
         }
@@ -269,7 +296,12 @@ class LoginViewModel(
         when (result) {
             is LoginResult.Success -> {
                 _uiState.update { state ->
-                    state.copy(isLoading = false, isSlowLoading = false, error = null)
+                    state.copy(
+                        isLoading = false,
+                        isSlowLoading = false,
+                        error = null,
+                        retryTarget = AuthRetryTarget.FORM,
+                    )
                 }
             }
 
