@@ -12,6 +12,7 @@ import bo.tuki.app.feature.categories.domain.Category
 import bo.tuki.app.feature.categories.domain.CategoryDraft
 import bo.tuki.app.feature.categories.domain.CategoryRepository
 import bo.tuki.app.feature.categories.domain.ManageCategories
+import bo.tuki.app.feature.movements.domain.DeletedMovement
 import bo.tuki.app.feature.movements.domain.Movement
 import bo.tuki.app.feature.movements.domain.MovementError
 import bo.tuki.app.feature.movements.domain.MovementInput
@@ -247,6 +248,8 @@ class MovementFormViewModelTest {
         }
 
         override suspend fun delete(id: String) = error("No se usa")
+
+        override suspend fun undoDelete(deleted: DeletedMovement) = error("No se usa")
     }
 
     private object FakeCategories : CategoryRepository {

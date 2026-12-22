@@ -6,6 +6,7 @@ import bo.tuki.app.core.offline.MovementDao
 import bo.tuki.app.core.offline.MovementEntity
 import bo.tuki.app.core.offline.SyncCoordinator
 import bo.tuki.app.core.offline.SyncOperationDto
+import bo.tuki.app.feature.movements.domain.DeletedMovement
 import bo.tuki.app.feature.movements.domain.Movement
 import bo.tuki.app.feature.movements.domain.MovementError
 import bo.tuki.app.feature.movements.domain.MovementInput
@@ -61,16 +62,28 @@ internal class OfflineFirstMovements(
             save(current, input, action = "update")
         }
 
-    override suspend fun delete(id: String) = withContext(Dispatchers.IO) {
-        if (movementDao.findById(id) == null) return@withContext
-        syncCoordinator.enqueue(
-            SyncOperationDto(
-                operationId = syncCoordinator.newId(),
-                entityType = "movement",
-                action = "delete",
-                entityId = id,
-            ),
-        ) { movementDao.deleteById(id) }
+    override suspend fun delete(id: String): DeletedMovement? = withContext(Dispatchers.IO) {
+        val current = movementDao.findById(id) ?: return@withContext null
+        val operation = SyncOperationDto(
+            operationId = syncCoordinator.newId(),
+            entityType = "movement",
+            action = "delete",
+            entityId = id,
+        )
+        syncCoordinator.enqueue(operation) { movementDao.deleteById(id) }
+        DeletedMovement(current.toDomain(), operation.operationId, current.createdAt)
+    }
+
+    // Si la eliminación ya se subió, el servidor no la revierte: se registra otro igual.
+    override suspend fun undoDelete(deleted: DeletedMovement) = withContext(Dispatchers.IO) {
+        val entity = deleted.movement.toEntity(deleted.createdAt)
+        val undone = syncCoordinator.cancelPending(deleted.operationId) {
+            movementDao.upsert(entity)
+        }
+        if (!undone) {
+            val copy = entity.copy(id = syncCoordinator.newId())
+            syncCoordinator.enqueue(copy.toOperation("create")) { movementDao.upsert(copy) }
+        }
     }
 
     // Pasa lo elegido a la fila y deja el cambio en cola. Conserva el tipo y el momento de
@@ -98,24 +111,38 @@ internal class OfflineFirstMovements(
         // Guardar sin haber cambiado nada no deja un pendiente de más.
         if (entity == base) return SaveMovementResult.Saved(entity.id)
 
-        syncCoordinator.enqueue(
-            SyncOperationDto(
-                operationId = syncCoordinator.newId(),
-                entityType = "movement",
-                action = action,
-                entityId = entity.id,
-                type = entity.type,
-                amountCents = entity.amountCents,
-                date = entity.date,
-                note = entity.note,
-                accountId = entity.accountId,
-                categoryId = entity.categoryId,
-            ),
-        ) { movementDao.upsert(entity) }
+        syncCoordinator.enqueue(entity.toOperation(action)) { movementDao.upsert(entity) }
         return SaveMovementResult.Saved(entity.id)
     }
 
     private fun rejected(error: MovementError) = SaveMovementResult.Rejected(error)
+
+    private fun MovementEntity.toOperation(action: String) = SyncOperationDto(
+        operationId = syncCoordinator.newId(),
+        entityType = "movement",
+        action = action,
+        entityId = id,
+        type = type,
+        amountCents = amountCents,
+        date = date,
+        note = note,
+        accountId = accountId,
+        categoryId = categoryId,
+    )
+
+    private fun Movement.toEntity(createdAt: String) = MovementEntity(
+        id = id,
+        type = type.code,
+        amountCents = amountCents,
+        date = date.toString(),
+        note = note,
+        accountId = accountId,
+        accountName = accountName,
+        categoryId = categoryId,
+        categoryName = categoryName,
+        categoryIcon = categoryIcon,
+        createdAt = createdAt,
+    )
 
     private fun MovementEntity.toDomain() = Movement(
         id = id,

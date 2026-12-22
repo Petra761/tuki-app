@@ -1,5 +1,6 @@
 package bo.tuki.app.feature.movements.ui
 
+import bo.tuki.app.feature.movements.domain.DeletedMovement
 import bo.tuki.app.feature.movements.domain.Movement
 import bo.tuki.app.feature.movements.domain.MovementInput
 import bo.tuki.app.feature.movements.domain.MovementType
@@ -85,9 +86,12 @@ class MovementDetailViewModelTest {
 
         override suspend fun update(id: String, input: MovementInput) = error("No se usa")
 
-        override suspend fun delete(id: String) {
+        override suspend fun delete(id: String): DeletedMovement? {
             check(!deleteFails) { "Falla de la prueba" }
             stored.value = null
+            return null
         }
+
+        override suspend fun undoDelete(deleted: DeletedMovement) = error("No se usa")
     }
 }

@@ -1,6 +1,7 @@
 package bo.tuki.app.feature.movements.ui
 
 import bo.tuki.app.feature.categories.domain.Category
+import bo.tuki.app.feature.movements.domain.DeletedMovement
 import bo.tuki.app.feature.movements.domain.MonthOverview
 import bo.tuki.app.feature.movements.domain.MovementDay
 import bo.tuki.app.feature.movements.domain.MovementType
@@ -33,6 +34,8 @@ data class MovementsUiState(
     val query: String? = null,
     val results: List<MovementDay> = emptyList(),
     val loadFailed: Boolean = false,
+    // El último eliminado al deslizar, mientras se puede deshacer.
+    val deleted: DeletedMovement? = null,
 ) {
     val canGoForward: Boolean get() = month < YearMonth.from(today)
     val isSearching: Boolean get() = query != null

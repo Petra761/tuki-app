@@ -19,6 +19,9 @@ sealed interface SaveMovementResult {
     data class Rejected(val error: MovementError) : SaveMovementResult
 }
 
+// Un movimiento recién eliminado, con lo necesario para deshacerlo.
+data class DeletedMovement(val movement: Movement, val operationId: String, val createdAt: String)
+
 interface MovementsRepository {
     // Del más reciente al más antiguo; vuelve a emitir cuando algo cambia. Sin `accountId`
     // no incluye los de cuentas archivadas, igual que GET /movements.
@@ -32,6 +35,8 @@ interface MovementsRepository {
     // El tipo no se puede cambiar: vale el del movimiento guardado.
     suspend fun update(id: String, input: MovementInput): SaveMovementResult
 
-    // Eliminar uno que ya no existe no es un error.
-    suspend fun delete(id: String)
+    // Nulo si ya no existía, que no es un error.
+    suspend fun delete(id: String): DeletedMovement?
+
+    suspend fun undoDelete(deleted: DeletedMovement)
 }

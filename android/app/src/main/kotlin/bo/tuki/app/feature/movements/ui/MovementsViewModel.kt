@@ -6,6 +6,7 @@ import bo.tuki.app.feature.accounts.domain.AccountsResult
 import bo.tuki.app.feature.accounts.domain.ListAccountsUseCase
 import bo.tuki.app.feature.categories.domain.Category
 import bo.tuki.app.feature.categories.domain.ManageCategories
+import bo.tuki.app.feature.movements.domain.DeletedMovement
 import bo.tuki.app.feature.movements.domain.MovementType
 import bo.tuki.app.feature.movements.domain.MovementsRepository
 import bo.tuki.app.feature.movements.domain.monthOverview
@@ -15,7 +16,9 @@ import java.time.LocalDate
 import java.time.YearMonth
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -116,6 +119,36 @@ class MovementsViewModel(
     fun onFiltersCleared() = _uiState.update { it.copy(account = null, categories = emptyList()) }
 
     fun onTypeSelected(type: MovementType?) = _uiState.update { it.copy(type = type) }
+
+    // Falso si no se pudo eliminar. Corre aquí y no en la fila, que desaparece al eliminarse.
+    fun onDelete(id: String): Deferred<Boolean> = scope.async {
+        try {
+            val deleted = repository.delete(id)
+            _uiState.update { it.copy(deleted = deleted) }
+            true
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (_: Exception) {
+            false
+        }
+    }
+
+    fun onUndoDelete(deleted: DeletedMovement) {
+        onDeleteNoticeGone(deleted)
+        scope.launch {
+            try {
+                repository.undoDelete(deleted)
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                // Se vuelve a ofrecer: así no se pierde el movimiento.
+                _uiState.update { it.copy(deleted = deleted) }
+            }
+        }
+    }
+
+    fun onDeleteNoticeGone(deleted: DeletedMovement) =
+        _uiState.update { if (it.deleted == deleted) it.copy(deleted = null) else it }
 
     private suspend fun observeMonth() {
         // Se trae también el mes anterior para comparar los gastos.
