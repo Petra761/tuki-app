@@ -1,0 +1,56 @@
+@startuml
+title Despliegue de Tuki 0.2.0
+
+left to right direction
+skinparam shadowing false
+skinparam defaultTextAlignment center
+skinparam nodesep 45
+skinparam ranksep 70
+
+node "GitHub" as GitHub {
+  artifact "tuki.apk\n(Releases)" as Apk
+  artifact "Código del backend\n(rama master)" as Codigo
+}
+
+node "Celular con Android 8 o superior" as Celular {
+  artifact "App Tuki\n(bo.tuki.app)" as App
+  database "tuki_offline.db\n(SQLite, con Room)\nfunciona sin internet" as BaseLocal
+}
+
+node "Render (plan gratuito, región Oregon)" as Render {
+  node "tuki-gateway\n(Docker, .NET 10)" as NGateway {
+    artifact "Tuki.Gateway" as Gateway
+  }
+  node "tuki-identity\n(Docker, .NET 10)" as NIdentity {
+    artifact "Tuki.Identity" as Identity
+  }
+  node "tuki-finance\n(Docker, .NET 10)" as NFinance {
+    artifact "Tuki.Finance" as Finance
+  }
+  node "tuki-db\n(PostgreSQL 18)" as NBase {
+    database "Esquema\nidentity" as EsquemaIdentity
+    database "Esquema\nfinance" as EsquemaFinance
+  }
+}
+
+node "Proveedores de acceso" as Proveedores {
+  component "Google" as Google
+  component "GitHub OAuth" as GitHubOAuth
+}
+
+Apk ..> App : se descarga\ne instala
+Codigo ..> Gateway : \n\nredespliega los tres servicios
+App -left-> BaseLocal
+App --> Gateway : HTTPS\n/api/v1
+Gateway --> Identity : HTTPS\n/auth, /me
+Gateway --> Finance : HTTPS\n/accounts, /categories,\n/movements, /summary, /sync
+Identity --> EsquemaIdentity : SQL
+Finance --> EsquemaFinance : SQL
+Identity --> Google : HTTPS\ncomprueba el acceso
+Identity --> GitHubOAuth : HTTPS\ncomprueba el acceso
+
+note bottom of Celular
+  Para entrar con Google o GitHub,
+  la app también habla con ellos.
+end note
+@enduml

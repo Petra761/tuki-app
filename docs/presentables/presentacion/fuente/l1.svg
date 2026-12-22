@@ -1,0 +1,21 @@
+<svg class="dibujo" viewBox="0 0 1920 1080" aria-hidden="true">
+    <path class="mancha" fill="{{c:mancha}}" d="M930 560C880 320 1050 110 1330 96c200-10 280 70 420 120 110 40 170 100 170 100v764H900c70-150 80-330 30-520Z"/>
+    <path fill="{{c:primario}}" d="M760 1080c90-110 260-150 470-140 240 10 420 30 690-60v200Z"/>
+    <use class="sale" style="--d:.55s" href="#hojas" transform="translate(1810 930) scale(1.15)"/>
+    <g class="sale" style="--d:.35s"><g transform="translate(1100 470) rotate(-24) scale(1.35)"><use href="#billete"/></g><g transform="translate(1160 500) rotate(-9) scale(1.35)"><use href="#billete"/></g></g>
+    <g class="sale" style="--d:.45s"><g transform="translate(1660 500) rotate(17) scale(1.3)"><use href="#tarjeta"/></g></g>
+    <g class="asoma"><g transform="translate(1400 400)"><use href="#torso"/>
+        <path d="M-172 256C-216 300-214 330-182 352" stroke="{{c:acento}}" stroke-width="88" stroke-linecap="round" fill="none"/><path d="M172 256c44 44 42 74 10 96" stroke="{{c:acento-medio}}" stroke-width="88" stroke-linecap="round" fill="none"/><use href="#correas"/>
+        <g class="cabecea"><use href="#craneo"/><use href="#cara-feliz"/></g></g></g>
+    <!-- billetera del logo, en grande -->
+    <g class="cartera">
+        <path fill="{{c:primario-borde}}" d="M1010 700c0-40 26-66 66-62l660 34c44 2 70 30 70 72v196c0 44-28 70-72 70h-660c-40 0-64-26-64-66Z"/>
+        <path fill="{{c:primario}}" d="M1010 706c0-42 28-68 68-64l652 50c40 3 64 30 64 70v176c0 42-26 68-68 68h-650c-40 0-66-26-66-66Z"/>
+        <path d="M1040 716c0-28 16-44 42-42l640 50c26 2 42 18 42 44v164c0 28-16 44-42 44h-640c-26 0-42-16-42-42Z" fill="none" stroke="{{c:primario-oscuro}}" stroke-width="5" stroke-dasharray="20 14" stroke-linecap="round"/>
+        <path fill="{{c:tinta}}" d="M1806 790h-128a56 56 0 0 0 0 112h128Z"/><circle cx="1684" cy="846" r="24" fill="{{c:primario}}"/>
+        <use href="#dedos" transform="translate(1226 662) rotate(4)"/><use href="#dedos" transform="translate(1574 690) rotate(4)"/>
+    </g>
+    <path fill="{{c:primario-medio}}" d="M960 1080c160-70 420-76 960-30v30Z"/>
+    <g class="flota"><use href="#moneda" x="1000" y="250"/></g><g class="flota f2"><use href="#moneda" x="1760" y="230"/></g><g class="flota f3"><use href="#moneda" x="1190" y="190"/></g>
+    <use class="sale" style="--d:.6s" href="#hojas" transform="translate(960 1000) scale(-.8 .8)"/>
+</svg>

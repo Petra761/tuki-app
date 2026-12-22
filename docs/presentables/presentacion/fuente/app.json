@@ -1,0 +1,40 @@
+{
+  "nombre": "Tuki",
+  "archivo": "Tuki",
+  "equipo": "Alejandro, Herberth, Ivar, Jorge y Marcelo",
+  "logo": "../../../assets/marca/tuki-logo-color.svg",
+  "letra": "../../../../android/app/src/main/res/font/rubik.ttf",
+  "descarga": "https://github.com/Petra761/tuki-app/releases/latest/download/tuki.apk",
+  "tecnologias": {
+    "kotlin": "../../../assets/tech/kotlin.svg",
+    "dotnet": "../../../assets/tech/dotnet.svg",
+    "postgresql": "../../../assets/tech/postgresql.svg"
+  },
+  "colores": {
+    "primario": "#C7F25A",
+    "primario-medio": "#ACDC4F",
+    "primario-borde": "#A7D53C",
+    "primario-oscuro": "#86B83F",
+    "primario-tinta": "#3C6B14",
+    "mancha": "#EEF7D6",
+    "velo": "#EAF4CF",
+    "tinta": "#162420",
+    "marco": "#0B1210",
+    "oscuro": "#24473A",
+    "oscuro-medio": "#1E3A30",
+    "oscuro-claro": "#2F5A4A",
+    "acento": "#FD8443",
+    "acento-sombra": "#E0622A",
+    "acento-medio": "#EE7434",
+    "acento-borde": "#D9642C",
+    "acento-claro": "#FFB27C",
+    "acento-brillo": "#FFC09A",
+    "acento-tinta": "#7A2E0E",
+    "texto": "#1B1F1D",
+    "texto-suave": "#5E6662",
+    "alerta": "#C62F1B",
+    "sobre-oscuro": "#F1F4ED",
+    "primario-claro": "#DDEFB0",
+    "oscuro-linea": "#3E6D5B"
+  }
+}
