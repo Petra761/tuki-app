@@ -200,7 +200,7 @@
     <string name="sync_status_expired">Sesión vencida</string>
     <string name="sync_status_error">Error al sincronizar</string>
     <string name="sync_badge_online">Al día</string>
-    <string name="sync_badge_offline">Offline</string>
+    <string name="sync_badge_offline">Sin red</string>
     <string name="sync_badge_syncing">Sinc.</string>
     <string name="sync_badge_expired">Vencida</string>
     <string name="sync_badge_error">Error</string>
