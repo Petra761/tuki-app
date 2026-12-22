@@ -23,7 +23,7 @@ Borrador del contrato entre la app Android y el backend, en [openapi.yaml](./ope
   | ------- | -------- |
   | `/health` | Gateway |
   | `/auth`, `/me` | Identity |
-  | `/accounts`, `/categories`, `/movements`, `/summary` | Finance |
+  | `/accounts`, `/categories`, `/movements`, `/summary`, `/sync` | Finance |
 
 - **Puerto local:** el Gateway escucha en `8080`. La app en debug usa `http://localhost:8080/`; con el celular por USB, `adb reverse tcp:8080 tcp:8080` lleva ese `localhost` a la PC.
 - **Sesión:** todo pide `Authorization: Bearer <JWT>`, salvo `/health` y `/auth/*`. El JWT lo emite Identity con los claims `sub`, `tenant_id`, `email` y `name`, y cada servicio lo valida por sí mismo.
@@ -66,6 +66,7 @@ Las historias de la app están en [Backlog del sprint 3](../producto/backlog.md)
 | Corregir movimientos | `GET /movements/{id}`, `PUT /movements/{id}` y `DELETE /movements/{id}` |
 | Ver el inicio | `GET /summary/balance`, `GET /movements?limit=5` y `GET /summary/month?month=` |
 | Ver mi perfil en ajustes | `GET /me` |
+| Modo offline y sincronización | `GET /sync` y `POST /sync` |
 
 `GET /summary/month` también alimenta el pastel del inicio (`byCategory`) y el resumen de Movimientos, con el filtro por cuenta y la comparación con el mes anterior.
 
