@@ -408,4 +408,31 @@
     <string name="movements_filter_done">Listo</string>
     <string name="movements_remove_category_filter">Quitar el filtro de la categoría %1$s</string>
     <string name="movements_category_count">%1$d categorías</string>
+
+    <!-- Deslizar una fila de Movimientos (TK-76). -->
+    <string name="movement_deleted">Movimiento eliminado</string>
+    <string name="movement_undo">Deshacer</string>
+
+    <!-- Cambios que el servidor no aceptó (TK-76). -->
+    <plurals name="sync_rejected_count">
+        <item quantity="one">%1$d cambio por revisar</item>
+        <item quantity="other">%1$d cambios por revisar</item>
+    </plurals>
+    <string name="sync_badge_review">Revisar</string>
+    <string name="sync_rejected_title">No se pudieron subir</string>
+    <string name="sync_rejected_account">Cuenta</string>
+    <string name="sync_rejected_category">Categoría</string>
+    <string name="sync_rejected_duplicate">Ya existe otra con ese nombre.</string>
+    <string name="sync_rejected_in_use">No se eliminó: tiene movimientos.</string>
+    <string name="sync_rejected_not_found">Se eliminó desde otro lugar.</string>
+    <string name="sync_rejected_invalid">La cuenta o la categoría ya no está disponible, o algún dato no es válido.</string>
+    <string name="sync_rejected_fix">Corregir</string>
+    <string name="sync_rejected_discard">Descartar</string>
+    <string name="sync_rejected_discard_title">¿Descartar este cambio?</string>
+    <string name="sync_rejected_discard_message">%1$s. No se podrá recuperar.</string>
+    <string name="sync_rejected_rename_title">Elige otro nombre</string>
+    <string name="sync_rejected_rename_label">Nombre</string>
+    <string name="sync_rejected_rename_save">Guardar</string>
+    <string name="sync_rejected_name_taken">Ya tienes otra con ese nombre.</string>
+    <string name="sync_rejected_name_empty">Escribe un nombre.</string>
 </resources>

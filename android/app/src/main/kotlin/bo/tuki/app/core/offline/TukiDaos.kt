@@ -117,6 +117,10 @@ interface PendingOperationDao {
     @Query("SELECT COUNT(*) FROM pending_operations")
     suspend fun count(): Int
 
+    // Cuántos cambios quitó de la cola: 0 si ese ya se había subido.
+    @Query("DELETE FROM pending_operations WHERE operationId = :id")
+    suspend fun deleteById(id: String): Int
+
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun enqueue(operation: PendingOperationEntity)
 
@@ -124,6 +128,30 @@ interface PendingOperationDao {
     suspend fun deleteByIds(ids: List<String>)
 
     @Query("DELETE FROM pending_operations")
+    suspend fun clear()
+}
+
+@Dao
+interface RejectedOperationDao {
+    @Query("SELECT * FROM rejected_operations ORDER BY createdAtMillis ASC, rowid ASC")
+    fun observeAll(): Flow<List<RejectedOperationEntity>>
+
+    @Query("SELECT * FROM rejected_operations ORDER BY createdAtMillis ASC, rowid ASC")
+    suspend fun getAll(): List<RejectedOperationEntity>
+
+    @Query("SELECT * FROM rejected_operations WHERE operationId = :id LIMIT 1")
+    suspend fun findById(id: String): RejectedOperationEntity?
+
+    @Query("SELECT COUNT(*) FROM rejected_operations")
+    fun observeCount(): Flow<Int>
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertAll(items: List<RejectedOperationEntity>)
+
+    @Query("DELETE FROM rejected_operations WHERE operationId = :id")
+    suspend fun deleteById(id: String)
+
+    @Query("DELETE FROM rejected_operations")
     suspend fun clear()
 }
 

@@ -76,6 +76,8 @@ internal class MemorySessionStorage : SessionStorage {
 internal class FakeSyncApi(
     private val forceStatus: Int = 200,
     private val beforeResponse: suspend () -> Unit = {},
+    // Código de error con el que el servidor rechaza un cambio; nulo si lo acepta.
+    private val errorFor: (SyncOperationDto) -> String? = { null },
 ) : SyncApi {
     private val emptySnapshot = SyncSnapshotDto(
         serverTime = "2026-12-22T06:00:00Z",
@@ -99,7 +101,14 @@ internal class FakeSyncApi(
             Response.success(
                 SyncBatchResponseDto(
                     results = request.operations.map {
-                        SyncOperationResultDto(it.operationId, it.entityId, "applied")
+                        val error = errorFor(it)
+                        val status = when (error) {
+                            null -> "applied"
+                            "not_found" -> "not_found"
+                            "validation_error" -> "invalid"
+                            else -> "conflict"
+                        }
+                        SyncOperationResultDto(it.operationId, it.entityId, status, error)
                     },
                     snapshot = emptySnapshot,
                 ),

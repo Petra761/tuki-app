@@ -46,6 +46,7 @@ class SyncCoordinator(
     private val movementDao = database.movementDao()
     private val profileDao = database.profileDao()
     private val pendingDao = database.pendingOperationDao()
+    private val rejectedDao = database.rejectedOperationDao()
     private val metaDao = database.syncMetaDao()
 
     private val syncMutex = Mutex()
@@ -56,20 +57,20 @@ class SyncCoordinator(
 
     val uiState: StateFlow<SyncUiState> = combine(
         connectivity.isOnline,
-        pendingDao.observeCount(),
+        combine(pendingDao.observeCount(), rejectedDao.observeCount(), ::Pair),
         isSyncing,
         combine(
             sessionManager.isSessionExpired,
             metaDao.observe(),
             runtimeError,
         ) { expired, meta, error -> Triple(expired, meta, error) },
-    ) { isOnline, pending, syncing, (expired, meta, currentRuntimeError) ->
+    ) { isOnline, (pending, rejected), syncing, (expired, meta, currentRuntimeError) ->
         val error = currentRuntimeError ?: meta?.lastError
         val light = when {
             expired -> SyncLight.SESSION_EXPIRED
             syncing -> SyncLight.SYNCING
             !isOnline -> SyncLight.OFFLINE
-            error != null -> SyncLight.ERROR
+            error != null || rejected > 0 -> SyncLight.ERROR
             pending > 0 -> SyncLight.PENDING
             else -> SyncLight.ONLINE
         }
@@ -81,6 +82,7 @@ class SyncCoordinator(
             sessionExpired = expired,
             lastSyncedAtMillis = meta?.lastSyncedAtMillis,
             lastError = error,
+            rejectedCount = rejected,
         )
     }.stateIn(
         scope = scope,
@@ -117,6 +119,19 @@ class SyncCoordinator(
     // o de una sincronización.
     fun summaryDataChanges(): Flow<Unit> =
         database.invalidationTracker.createFlow("accounts", "movements", "profile").map { }
+
+    // Quita de la cola un cambio que todavía no se subió y aplica `change`. Falso si ya se subió.
+    // Espera a que termine una sincronización en curso, que podría estar subiéndolo.
+    suspend fun cancelPending(operationId: String, change: suspend () -> Unit): Boolean =
+        withContext(Dispatchers.IO) {
+            syncMutex.withLock {
+                database.withTransaction {
+                    val wasPending = pendingDao.deleteById(operationId) > 0
+                    if (wasPending) change()
+                    wasPending
+                }
+            }
+        }
 
     fun newId(): String = UUID.randomUUID().toString()
 
@@ -194,24 +209,36 @@ class SyncCoordinator(
             return SyncActionResult.Failed(message)
         }
 
-        val failed = body.results.filter { it.status == "conflict" || it.status == "invalid" }
-        val errorMessage = failed.firstOrNull()?.let { result ->
-            result.message?.takeIf { it.isNotBlank() }
-                ?: "Algunos cambios no se pudieron aplicar (${result.errorCode ?: result.status})."
-        }
-
+        val sent = pending.associateBy { it.operationId }
+        val rejected = body.results.filter { it.isRejected(sent[it.operationId]) }
         database.withTransaction {
             pendingDao.deleteByIds(pending.map { it.operationId })
-            applySnapshotInsideTransaction(body.snapshot, lastError = errorMessage)
+            rejectedDao.insertAll(
+                rejected.mapNotNull { result ->
+                    sent[result.operationId]?.let {
+                        RejectedOperationEntity(
+                            operationId = it.operationId,
+                            payloadJson = it.payloadJson,
+                            errorCode = result.errorCode,
+                            createdAtMillis = it.createdAtMillis,
+                        )
+                    }
+                },
+            )
+            applySnapshotInsideTransaction(body.snapshot, lastError = null)
         }
 
-        return if (errorMessage != null) {
-            runtimeError.value = errorMessage
-            SyncActionResult.PartialConflict(errorMessage)
-        } else {
-            SyncActionResult.Success
-        }
+        val first = rejected.firstOrNull() ?: return SyncActionResult.Success
+        return SyncActionResult.PartialConflict(first.message ?: first.status)
     }
+
+    // Borrar o archivar algo que ya no existe deja las cosas como la persona quería.
+    private fun SyncOperationResultDto.isRejected(operation: PendingOperationEntity?): Boolean =
+        when (status) {
+            "applied" -> false
+            "not_found" -> operation?.action !in listOf("delete", "archive")
+            else -> true
+        }
 
     private suspend fun replaceSnapshot(snapshot: SyncSnapshotDto, lastError: String?) {
         database.withTransaction {
@@ -249,6 +276,7 @@ class SyncCoordinator(
         syncMutex.withLock {
             database.withTransaction {
                 pendingDao.clear()
+                rejectedDao.clear()
                 movementDao.clear()
                 categoryDao.clear()
                 accountDao.clear()

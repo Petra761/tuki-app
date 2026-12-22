@@ -46,7 +46,11 @@ fun SyncStatusPill(
 
         SyncLight.SESSION_EXPIRED -> stringResource(R.string.sync_badge_expired)
 
-        SyncLight.ERROR -> stringResource(R.string.sync_badge_error)
+        SyncLight.ERROR -> if (state.rejectedCount > 0) {
+            stringResource(R.string.sync_badge_review)
+        } else {
+            stringResource(R.string.sync_badge_error)
+        }
     }
     TukiSyncPill(
         label = label.takeIf { showLabel },
