@@ -426,7 +426,11 @@ internal fun LoginScreenContent(
                 Spacer(modifier = Modifier.height(12.dp))
                 LoginErrorBanner(
                     error = error,
-                    onRetry = onRetry,
+                    onRetry = if (uiState.retryTarget == AuthRetryTarget.GOOGLE) {
+                        onContinueWithGoogle
+                    } else {
+                        onRetry
+                    },
                     onSwitchToLogin = { onSwitchMode(AuthMode.LOGIN) },
                 )
             }

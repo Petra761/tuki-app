@@ -33,6 +33,11 @@ enum class LoginFocusTarget {
     CONFIRM_PASSWORD,
 }
 
+enum class AuthRetryTarget {
+    FORM,
+    GOOGLE,
+}
+
 data class LoginUiState(
     val mode: AuthMode = AuthMode.LOGIN,
     val name: String = "",
@@ -50,5 +55,6 @@ data class LoginUiState(
     val isLoading: Boolean = false,
     val isSlowLoading: Boolean = false,
     val error: AuthError? = null,
+    val retryTarget: AuthRetryTarget = AuthRetryTarget.FORM,
     val focusTarget: LoginFocusTarget? = null,
 )
