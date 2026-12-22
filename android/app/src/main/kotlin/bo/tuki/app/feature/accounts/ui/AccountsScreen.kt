@@ -7,6 +7,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import bo.tuki.app.R
 import bo.tuki.app.core.designsystem.TukiTabHeader
+import bo.tuki.app.core.offline.SyncStatusPill
 import kotlinx.serialization.Serializable
 
 // Ruta de la pestaña Cuentas en la navegación.
@@ -15,8 +16,11 @@ data object AccountsRoute
 
 // Pantalla provisional: solo el título. Su contenido llega con TK-68 (ver mis cuentas).
 @Composable
-fun AccountsScreen(modifier: Modifier = Modifier) {
+fun AccountsScreen(modifier: Modifier = Modifier, onOpenSync: () -> Unit = {}) {
     Column(modifier = modifier.fillMaxSize()) {
-        TukiTabHeader(title = stringResource(R.string.title_accounts))
+        TukiTabHeader(
+            title = stringResource(R.string.title_accounts),
+            trailing = { SyncStatusPill(onClick = onOpenSync) },
+        )
     }
 }

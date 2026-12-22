@@ -194,4 +194,33 @@
         <item quantity="one">No se puede eliminar porque tiene %1$d movimiento asociado.</item>
         <item quantity="other">No se puede eliminar porque tiene %1$d movimientos asociados.</item>
     </plurals>
+
+    <!-- Estado de conexión y sincronización manual (modo offline). -->
+    <string name="sync_status_online">En línea · Al día</string>
+    <string name="sync_status_offline">Sin conexión</string>
+    <string name="sync_status_syncing">Sincronizando…</string>
+    <string name="sync_status_expired">Sesión vencida</string>
+    <string name="sync_status_error">Error al sincronizar</string>
+    <string name="sync_badge_online">Al día</string>
+    <string name="sync_badge_offline">Offline</string>
+    <string name="sync_badge_syncing">Sinc.</string>
+    <string name="sync_badge_expired">Vencida</string>
+    <string name="sync_badge_error">Error</string>
+    <string name="sync_badge_pending">%1$d pend.</string>
+    <string name="sync_badge_cd">Estado de conexión: %1$s. Toca para abrir sincronización.</string>
+    <string name="sync_card_title">Sincronización</string>
+    <string name="sync_last_time">Última sincronización: %1$s</string>
+    <string name="sync_never">Aún no sincronizado</string>
+    <string name="sync_action_now">Sincronizar ahora</string>
+    <string name="sync_action_now_count">Sincronizar ahora (%1$d)</string>
+    <string name="sync_action_refresh">Actualizar datos</string>
+    <string name="sync_action_retry">Reintentar</string>
+    <string name="sync_action_offline">Esperando conexión</string>
+    <string name="sync_action_relogin">Iniciar sesión para sincronizar</string>
+    <string name="sync_expired_hint">Tus cambios locales siguen guardados. Inicia sesión para subirlos.</string>
+    <string name="sync_logout_pending_warning">Tienes %1$d cambios sin sincronizar. Si cierras sesión, se perderán.</string>
+    <plurals name="sync_pending_count">
+        <item quantity="one">%1$d cambio pendiente</item>
+        <item quantity="other">%1$d cambios pendientes</item>
+    </plurals>
 </resources>

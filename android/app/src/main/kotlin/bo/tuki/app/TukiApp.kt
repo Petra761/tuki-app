@@ -29,6 +29,7 @@ import bo.tuki.app.core.designsystem.TukiTheme
 import bo.tuki.app.core.navigation.TopLevelDestination
 import bo.tuki.app.core.navigation.TukiNavHost
 import bo.tuki.app.core.network.SessionManager
+import bo.tuki.app.core.offline.SyncCoordinator
 import bo.tuki.app.feature.auth.ui.LoginRoute
 import bo.tuki.app.feature.auth.ui.WelcomeRoute
 import bo.tuki.app.feature.home.ui.HomeRoute
@@ -42,10 +43,13 @@ import org.koin.compose.koinInject
 fun TukiApp(
     navController: NavHostController = rememberNavController(),
     sessionManager: SessionManager = koinInject(),
+    syncCoordinator: SyncCoordinator = koinInject(),
 ) {
     val isAuthenticated by sessionManager.isAuthenticated.collectAsState()
+    val isSessionExpired by sessionManager.isSessionExpired.collectAsState()
+    val canAccessApp = isAuthenticated || isSessionExpired
     // Fijo al entrar para que el grafo no se reconstruya en cada cambio de sesión.
-    val startDestination = remember { if (isAuthenticated) HomeRoute else WelcomeRoute }
+    val startDestination = remember { if (canAccessApp) HomeRoute else WelcomeRoute }
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentDestination = backStackEntry?.destination
     val isOnAuthFlow = currentDestination?.hasRoute(WelcomeRoute::class) == true ||
@@ -55,17 +59,23 @@ fun TukiApp(
     }
     // En bienvenida, acceso y formularios no hay barra inferior. Antes del primer destino
     // se usa el estado de sesión para evitar parpadeos al abrir la app.
-    val showBottomBar = if (currentDestination == null) isAuthenticated else currentTab != null
+    val showBottomBar = if (currentDestination == null) canAccessApp else currentTab != null
     var showRegisterSheet by rememberSaveable { mutableStateOf(false) }
 
-    LaunchedEffect(isAuthenticated, currentDestination) {
+    LaunchedEffect(isAuthenticated) {
+        if (isAuthenticated) {
+            syncCoordinator.pullSnapshotAsync()
+        }
+    }
+
+    LaunchedEffect(isAuthenticated, isSessionExpired, currentDestination) {
         if (currentDestination == null) return@LaunchedEffect
         if (isAuthenticated && isOnAuthFlow) {
             navController.navigate(HomeRoute) {
                 popUpTo(navController.graph.id) { inclusive = true }
                 launchSingleTop = true
             }
-        } else if (!isAuthenticated && !isOnAuthFlow) {
+        } else if (!canAccessApp && !isOnAuthFlow) {
             showRegisterSheet = false
             navController.navigate(WelcomeRoute) {
                 popUpTo(navController.graph.id) { inclusive = true }

@@ -1,6 +1,7 @@
 package bo.tuki.app.feature.auth.data
 
 import bo.tuki.app.core.network.SessionManager
+import bo.tuki.app.core.offline.SyncCoordinator
 import bo.tuki.app.feature.auth.domain.AuthRepository
 import bo.tuki.app.feature.auth.domain.GitHubAuthRepository
 import bo.tuki.app.feature.auth.domain.GoogleAuthRepository
@@ -24,7 +25,12 @@ import retrofit2.Retrofit
 // Dependencias de acceso (bienvenida, login, registro, Google, GitHub y cierre de sesión).
 val authModule = module {
     single<SessionStorage> { SharedPreferencesSessionStorage(androidContext()) }
-    single { SessionManager(storage = get()) } binds arrayOf(
+    single {
+        SessionManager(
+            storage = get(),
+            onClearLocalData = { getOrNull<SyncCoordinator>()?.clearLocalDataAsync() },
+        )
+    } binds arrayOf(
         SessionObserver::class,
         SessionClearer::class,
     )

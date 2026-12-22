@@ -1,6 +1,8 @@
 package bo.tuki.app.feature.more.data
 
 import bo.tuki.app.core.network.parseProblemDetails
+import bo.tuki.app.core.offline.ProfileDao
+import bo.tuki.app.core.offline.ProfileEntity
 import bo.tuki.app.feature.more.domain.GetProfileUseCase
 import bo.tuki.app.feature.more.domain.ProfileError
 import bo.tuki.app.feature.more.domain.ProfileRepository
@@ -21,7 +23,9 @@ import retrofit2.http.GET
 // Dependencias de la pestaña Más y la pantalla Perfil y ajustes (TK-85).
 val moreModule = module {
     single<ProfileApi> { get<Retrofit>().create(ProfileApi::class.java) }
-    single<ProfileRepository> { ProfileRepositoryImpl(profileApi = get(), json = get()) }
+    single<ProfileRepository> {
+        ProfileRepositoryImpl(profileApi = get(), json = get(), profileDao = get())
+    }
     factory { GetProfileUseCase(repository = get()) }
     viewModel { MoreViewModel(getProfileUseCase = get(), logoutUseCase = get()) }
     viewModel { ProfileViewModel(getProfileUseCase = get(), logoutUseCase = get()) }
@@ -47,30 +51,59 @@ interface ProfileApi {
     suspend fun getMe(): Response<ProfileDto>
 }
 
-// Implementación de ProfileRepository contra GET /api/v1/me.
-class ProfileRepositoryImpl(private val profileApi: ProfileApi, private val json: Json) :
-    ProfileRepository {
+// Implementación de ProfileRepository contra GET /api/v1/me con caché local en Room.
+class ProfileRepositoryImpl(
+    private val profileApi: ProfileApi,
+    private val json: Json,
+    private val profileDao: ProfileDao? = null,
+) : ProfileRepository {
     override suspend fun getProfile(): ProfileResult {
         val response = try {
             profileApi.getMe()
         } catch (cancelled: CancellationException) {
             throw cancelled
         } catch (_: IOException) {
-            return ProfileResult.Failure(ProfileError.NetworkError)
+            return cachedProfile() ?: ProfileResult.Failure(ProfileError.NetworkError)
         } catch (_: Exception) {
-            return ProfileResult.Failure(ProfileError.UnknownError)
+            return cachedProfile() ?: ProfileResult.Failure(ProfileError.UnknownError)
         }
 
         return if (response.isSuccessful) {
             val body = response.body()
             if (body != null) {
-                ProfileResult.Success(body.toDomain())
+                val domain = body.toDomain()
+                try {
+                    profileDao?.save(
+                        ProfileEntity(
+                            id = domain.id,
+                            email = domain.email,
+                            name = domain.name,
+                            plan = domain.plan,
+                        ),
+                    )
+                } catch (_: Exception) {
+                    // Si la caché local falla, igual se devuelve el perfil descargado.
+                }
+                ProfileResult.Success(domain)
             } else {
-                ProfileResult.Failure(ProfileError.UnknownError)
+                cachedProfile() ?: ProfileResult.Failure(ProfileError.UnknownError)
             }
         } else {
-            ProfileResult.Failure(mapHttpError(response))
+            val mapped = mapHttpError(response)
+            cachedProfile() ?: ProfileResult.Failure(mapped)
         }
+    }
+
+    private suspend fun cachedProfile(): ProfileResult.Success? {
+        val cached = runCatching { profileDao?.getProfile() }.getOrNull() ?: return null
+        return ProfileResult.Success(
+            UserProfile(
+                id = cached.id,
+                email = cached.email,
+                name = cached.name,
+                plan = cached.plan,
+            ),
+        )
     }
 
     private fun mapHttpError(response: Response<ProfileDto>): ProfileError {

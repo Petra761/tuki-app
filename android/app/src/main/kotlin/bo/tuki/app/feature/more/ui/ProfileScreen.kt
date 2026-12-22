@@ -469,7 +469,11 @@ private fun ProfileInfoRow(iconRes: Int, label: String, value: String, showDivid
 
 // Reutilizado en Más y en Perfil y ajustes para pedir confirmación antes de cerrar sesión.
 @Composable
-internal fun LogoutConfirmationDialog(onDismiss: () -> Unit, onConfirm: () -> Unit) {
+internal fun LogoutConfirmationDialog(
+    onDismiss: () -> Unit,
+    onConfirm: () -> Unit,
+    pendingChanges: Int = 0,
+) {
     val colors = TukiTheme.colors
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -484,7 +488,11 @@ internal fun LogoutConfirmationDialog(onDismiss: () -> Unit, onConfirm: () -> Un
         },
         text = {
             Text(
-                text = stringResource(R.string.logout_dialog_message),
+                text = if (pendingChanges > 0) {
+                    stringResource(R.string.sync_logout_pending_warning, pendingChanges)
+                } else {
+                    stringResource(R.string.logout_dialog_message)
+                },
                 style = MaterialTheme.typography.bodyMedium,
                 color = colors.textSecondary,
             )
