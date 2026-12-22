@@ -18,6 +18,8 @@ import bo.tuki.app.feature.home.ui.HomeRoute
 import bo.tuki.app.feature.home.ui.HomeScreen
 import bo.tuki.app.feature.more.ui.MoreRoute
 import bo.tuki.app.feature.more.ui.MoreScreen
+import bo.tuki.app.feature.more.ui.ProfileRoute
+import bo.tuki.app.feature.more.ui.ProfileScreen
 import bo.tuki.app.feature.movements.ui.MovementsRoute
 import bo.tuki.app.feature.movements.ui.MovementsScreen
 import bo.tuki.app.feature.movements.ui.NewMovementRoute
@@ -61,7 +63,13 @@ fun TukiNavHost(
                 onCategories = {
                     navController.navigate(CategoriesRoute) { launchSingleTop = true }
                 },
+                onProfile = {
+                    navController.navigate(ProfileRoute) { launchSingleTop = true }
+                },
             )
+        }
+        composable<ProfileRoute> {
+            ProfileScreen(onBack = { navController.popBackStack() })
         }
         composable<CategoriesRoute> {
             CategoriesScreen(onBack = { navController.popBackStack() })

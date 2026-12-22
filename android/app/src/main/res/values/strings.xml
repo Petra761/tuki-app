@@ -100,6 +100,37 @@
     <string name="logout_dialog_title">¿Cerrar sesión?</string>
     <string name="logout_dialog_message">Tendrás que iniciar sesión otra vez para ver tus datos.</string>
 
+    <!-- Más y perfil en ajustes (TK-85). -->
+    <string name="more_section_options">Opciones</string>
+    <string name="more_section_coming_soon">Próximamente</string>
+    <string name="more_option_categories">Categorías</string>
+    <string name="more_option_settings">Ajustes</string>
+    <string name="more_option_budgets">Presupuestos</string>
+    <string name="more_option_shortcuts">Atajos</string>
+    <string name="more_option_tags">Marcadores</string>
+    <string name="more_option_account_types">Tipos de cuenta</string>
+    <string name="more_option_security">Seguridad</string>
+    <string name="more_option_help">Ayuda</string>
+    <string name="more_coming_soon_notice">%1$s llega en una versión posterior.</string>
+    <string name="more_coming_soon_cd">%1$s, próximamente</string>
+    <string name="more_profile_cd">Ver mi perfil, %1$s</string>
+    <string name="more_profile_error">No pudimos cargar tu perfil. Toca para reintentar.</string>
+    <string name="profile_title">Perfil y ajustes</string>
+    <string name="profile_loading">Cargando tu perfil…</string>
+    <string name="profile_loading_slow">Está tardando más de lo normal. No cierres la app.</string>
+    <string name="profile_error_title">No pudimos cargar tu perfil</string>
+    <string name="profile_error_network">Revisa tu conexión y vuelve a intentar.</string>
+    <string name="profile_error_service">El servidor no responde ahora. Intenta de nuevo.</string>
+    <string name="profile_error_unknown">Ocurrió un problema al cargar tus datos. Intenta de nuevo.</string>
+    <string name="profile_plan_label">Plan de suscripción</string>
+    <string name="profile_plan_free">Free</string>
+    <string name="profile_theme_label">Tema</string>
+    <string name="profile_theme_system">Del sistema</string>
+    <string name="profile_currency_label">Moneda</string>
+    <string name="profile_currency_bob">Bs</string>
+    <string name="profile_version_label">Versión</string>
+    <string name="profile_fallback_name">Mi cuenta</string>
+
     <!-- TK-72: catálogo de categorías -->
     <string name="cat_title">Mis categorías</string>
     <string name="cat_new">Nueva categoría</string>

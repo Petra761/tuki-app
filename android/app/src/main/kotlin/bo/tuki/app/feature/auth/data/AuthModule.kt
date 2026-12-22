@@ -13,7 +13,6 @@ import bo.tuki.app.feature.auth.domain.SessionObserver
 import bo.tuki.app.feature.auth.domain.SessionStorage
 import bo.tuki.app.feature.auth.ui.LoginViewModel
 import bo.tuki.app.feature.auth.ui.WelcomeViewModel
-import bo.tuki.app.feature.more.ui.MoreViewModel
 import org.koin.android.ext.koin.androidContext
 import org.koin.core.module.dsl.viewModel
 import org.koin.dsl.binds
@@ -47,5 +46,4 @@ val authModule = module {
             loginWithGoogleUseCase = get(),
         )
     }
-    viewModel { MoreViewModel(logoutUseCase = get()) }
 }
