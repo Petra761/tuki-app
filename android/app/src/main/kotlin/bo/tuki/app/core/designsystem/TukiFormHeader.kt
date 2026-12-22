@@ -20,7 +20,12 @@ import bo.tuki.app.R
 // Cabecera de las pantallas donde se edita: `x` para cerrar y título (DESIGN.md,
 // "Componentes").
 @Composable
-fun TukiFormHeader(title: String, onClose: () -> Unit, modifier: Modifier = Modifier) {
+fun TukiFormHeader(
+    title: String,
+    onClose: () -> Unit,
+    modifier: Modifier = Modifier,
+    closeContentDescription: String? = null,
+) {
     Row(
         modifier = modifier
             .fillMaxWidth()
@@ -30,7 +35,8 @@ fun TukiFormHeader(title: String, onClose: () -> Unit, modifier: Modifier = Modi
         IconButton(onClick = onClose) {
             Icon(
                 painter = painterResource(R.drawable.ic_close),
-                contentDescription = stringResource(R.string.action_close),
+                contentDescription =
+                    closeContentDescription ?: stringResource(R.string.action_close),
             )
         }
         Text(

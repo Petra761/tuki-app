@@ -1,0 +1,21 @@
+<resources>
+    <string name="home_hello">Hola</string>
+    <string name="home_greeting">Hola, %1$s</string>
+    <string name="home_balance">Balance total</string>
+    <string name="home_net">Balance del mes · %1$s</string>
+    <string name="home_income">Ingresos</string>
+    <string name="home_expenses">Gastos</string>
+    <string name="home_recent">Últimos movimientos</string>
+    <string name="home_all">Ver todos</string>
+    <string name="home_spent">Gastado del ingreso · %1$d%%</string>
+    <string name="home_adjusted">El gráfico calcula porcentajes solo sobre totales positivos.</string>
+    <string name="home_no_ratio">Porcentaje gastado no disponible para este mes.</string>
+    <string name="home_no_expense">Todavía no hay gastos este mes.</string>
+    <string name="home_no_income">Todavía no hay ingresos este mes.</string>
+    <string name="home_empty">Sin movimientos</string>
+    <string name="home_hint">Toca + para registrar tu primer gasto o ingreso.</string>
+    <string name="home_loading">Cargando tu resumen…</string>
+    <string name="home_slow">El resumen está tardando más de lo habitual…</string>
+    <string name="home_offline">Sin conexión. Revisa tu red y vuelve a intentarlo.</string>
+    <string name="home_error">No se pudo cargar tu resumen. Inténtalo de nuevo.</string>
+</resources>

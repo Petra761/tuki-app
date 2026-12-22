@@ -44,12 +44,15 @@ builder.Services.AddScoped<CreateMovementUseCase>();
 builder.Services.AddScoped<GetMovementUseCase>();
 builder.Services.AddScoped<UpdateMovementUseCase>();
 builder.Services.AddScoped<DeleteMovementUseCase>();
+builder.Services.AddScoped<GetSyncSnapshotUseCase>();
+builder.Services.AddScoped<ApplySyncBatchUseCase>();
 
 // Infrastructure: implementaciones de las interfaces de Application.
 builder.Services.AddScoped<ITenantContext, HttpTenantContext>();
 builder.Services.AddScoped<IAccountRepository, AccountRepository>();
 builder.Services.AddScoped<ICategoryRepository, CategoryRepository>();
 builder.Services.AddScoped<IMovementRepository, MovementRepository>();
+builder.Services.AddScoped<ISyncSnapshotReader, SyncSnapshotReader>();
 builder.Services.AddScoped<ITenantSeeder, TenantSeeder>();
 
 var app = builder.Build();

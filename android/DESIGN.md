@@ -20,7 +20,7 @@ Autor: Herberth
 
 Reglas visuales de la app Android: marca, color, tipografía, dinero en pantalla, componentes y movimiento. Las reglas del [AGENTS.md de la app](./AGENTS.md) mandan que colores, tipografías y componentes sigan este documento.
 
-> **Estado: borrador.** Los valores salen del prototipo de pantallas hecho en TK-37; los wireframes describen cada pantalla y no se repiten aquí. La app ya usa la marca, los colores, la tipografía, las formas, la barra inferior, el botón `+` y la hoja inferior; el resto todavía no se probó en ella. Lo que sigue sin verificar o sin decidir está en [Decisiones pendientes](#decisiones-pendientes).
+> **Estado: borrador.** Los valores salen del prototipo de pantallas hecho en TK-37; los wireframes describen cada pantalla y no se repiten aquí. La app ya usa la marca, los colores, la tipografía, las formas, la barra inferior, el botón `+`, la hoja inferior, los gestos y las animaciones. Lo que sigue sin verificar o sin decidir está en [Decisiones pendientes](#decisiones-pendientes).
 
 ## Principios
 
@@ -275,19 +275,19 @@ Según la [guía oficial de animaciones](https://developer.android.com/develop/u
 
 ### Animaciones de Tuki
 
-Es una propuesta, probada en la maqueta:
+Las que usa la app:
 
 | Dónde | Qué pasa |
 | ----- | -------- |
 | Saldo total | La cifra cuenta hasta su valor al entrar a Inicio |
-| Pastel y barras | Se dibujan al entrar a la pantalla, una porción tras otra |
-| Barra inferior | El ícono de la sección activa da un pequeño salto |
-| Listas | Las filas entran escalonadas y salen suavemente al borrarse |
+| Pastel y barra de gastado | Se dibujan al entrar a Inicio, una porción tras otra |
+| Barra inferior | Pasa de burbuja a fundida, y el ícono de la sección que se elige da un pequeño salto |
+| Movimientos | Las filas aparecen y salen suavemente, y las demás se acomodan. El mes nuevo entra desde su lado |
 | Botón `+` | Gira al presionarlo; la hoja sube desde abajo |
-| Entre secciones | Deslizamiento corto |
-| Color de un monto que cambia | Se desvanece, no salta |
+| Entre pantallas | Deslizamiento corto, hacia el lado de la pestaña elegida |
+| Color del saldo total | Se desvanece, no salta |
 
-Ninguna animación debe pasar de unos 300 ms. Ese límite es una propuesta, no una regla de Android.
+Ninguna animación debe pasar de unos 300 ms. Ese límite es una decisión de Tuki, no una regla de Android.
 
 ### Reducir movimiento
 
@@ -309,6 +309,4 @@ Compose respeta desde la versión 1.2 la opción del sistema "Escala de duració
 3. **Logo:** tamaño mínimo, zona libre y un original vectorial. Los SVG de `docs/assets/marca/` todavía no están en `develop`: llegan con TK-36. Falta revisar las normas de marca del botón de Google.
 4. **Área táctil:** el prototipo tiene piezas de 36 a 44 (chips y flechas). En la app deben responder en 48 dp.
 5. **Pantallas bajas y fuente agrandada:** registrar un movimiento no cabe entero en unos 570 dp de alto; sin probar con letra grande.
-6. **Gestos:** deslizar para cambiar de mes, sin diseño.
-7. **Animaciones en la app:** la barra como burbuja, el giro del botón `+` y las transiciones entre pantallas. Se hacen en una pasada posterior.
-8. **Pruebas en dispositivo:** "Quitar animaciones" y cómo se ve el peso 400 en tamaños chicos.
+6. **Pruebas en dispositivo:** "Quitar animaciones" y cómo se ve el peso 400 en tamaños chicos.

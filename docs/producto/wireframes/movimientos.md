@@ -12,7 +12,7 @@ Se trabaja por **mes**, no por día, porque un día suele tener muy pocos movimi
 
 ## Estructura, de arriba hacia abajo
 
-1. **Cabecera de una fila.** A la izquierda, el selector de mes: flecha, "Diciembre 2026" con un indicador de menú y flecha. A la derecha, los íconos de buscar y de filtrar (embudo). No lleva título grande porque la barra inferior ya indica la sección.
+1. **Cabecera de una fila.** A la izquierda, el selector de mes: flecha, "Diciembre 2026" con un indicador de menú y flecha. A la derecha, la luz de sincronización y los íconos de buscar y de filtrar (embudo). En pantallas angostas el mes se abrevia ("Dic 2026"). No lleva título grande porque la barra inferior ya indica la sección.
 2. **Resumen del mes.** Tarjeta compacta con:
    - Balance del mes, con signo (`+` o `−`).
    - Ingresos y gastos totales del mes.
@@ -21,6 +21,13 @@ Se trabaja por **mes**, no por día, porque un día suele tener muy pocos movimi
 4. **Contenido**, según la vista elegida.
 
 El selector de mes y los controles quedan fijos al hacer scroll. El resumen se va con el desplazamiento para dar más espacio a la lista.
+
+## Buscador
+
+- Se abre desde la lupa y reemplaza la cabecera por un campo de texto.
+- Busca por nota o categoría en **todos los meses**, no solo en el que se está viendo. No distingue tildes ni mayúsculas; con varias palabras, tienen que estar todas.
+- Los resultados son una lista por día, sin resumen ni calendario, y respetan los filtros puestos.
+- La flecha o "atrás" cierran el buscador y vuelven al mes.
 
 ## Vista de lista
 
@@ -34,7 +41,16 @@ El selector de mes y los controles quedan fijos al hacer scroll. El resumen se v
 - Cada día lleva un punto rojo si hubo gastos y un punto verde si hubo ingresos.
 - El día seleccionado se marca con una pastilla lima; hoy lleva un aro.
 - Los días futuros no se pueden tocar.
-- Debajo del calendario van los movimientos del día seleccionado, con su neto. Por defecto, el día de hoy.
+- El filtro de tipo (Todos, Gastos, Ingresos) también cambia los puntos.
+- Debajo del calendario van los movimientos del día seleccionado, con su neto. Por defecto, el día de hoy o, en un mes pasado, el último día.
+
+## Filtros por cuenta y categoría
+
+El embudo abre una hoja con las cuentas (una o todas) y las categorías (varias). Se aplican al tocarlas; "Quitar filtros" las limpia. Con filtros puestos, el embudo se ve en lima.
+
+- Cada filtro aparece debajo de los controles como un chip con una `x` para quitarlo.
+- El resumen del mes se calcula solo con lo filtrado y su título lo dice: "Balance de Efectivo · Comida". El filtro de tipo no cambia el resumen.
+- Si ningún movimiento del mes coincide, se ve "Nada que mostrar con este filtro".
 
 ## Filtro por cuenta
 
@@ -48,14 +64,18 @@ Desde [Cuentas](./cuentas.md) se llega a esta pantalla con una cuenta ya filtrad
 ## Selector de mes
 
 - Las flechas cambian de mes. "Siguiente" se desactiva en el mes actual.
-- Tocar el nombre del mes abre una hoja inferior con los meses del año, para saltar lejos. Es una idea aprobada, aún sin diseñar.
-- Deslizar horizontalmente sobre el contenido también cambia de mes. Idea aprobada, aún sin diseñar.
+- Tocar el nombre del mes abre una hoja inferior con los meses del año y flechas para cambiar de año. Los meses futuros están desactivados.
+- Deslizar horizontalmente sobre el resumen, los títulos de los días, el calendario o el mes vacío también cambia de mes: a la derecha, el anterior; a la izquierda, el siguiente.
+
+## Deslizar una fila
+
+- A la derecha la edita y a la izquierda la elimina. Hay que arrastrarla unos 96 dp; si se suelta antes, vuelve a su lugar.
+- Al eliminar aparece "Movimiento eliminado" con "Deshacer", sin pedir confirmación.
+- La fila recibe el gesto antes que el mes, así que los dos no se confunden.
+- Un lector de pantalla ofrece "Editar" y "Eliminar" como acciones de la fila.
 
 ## Ideas aprobadas
 
-- Deslizar una fila para editarla o borrarla, con un aviso de "Deshacer".
-- Buscador por nombre o categoría.
-- Filtro avanzado por cuenta y categoría, desde el ícono de embudo.
 - Estado vacío del mes: "Sin movimientos en este mes", con una invitación a registrar el primero.
 
 ## Ideas por decidir
@@ -67,5 +87,3 @@ Desde [Cuentas](./cuentas.md) se llega a esta pantalla con una cuenta ya filtrad
 
 - El balance del mes lleva signo, mientras que el saldo total de Inicio no. Confirmar que está bien.
 - El conmutador de vista solo tiene íconos. Si no se entiende, agregar el texto "Lista" y "Calendario". En Android llevaría descripción para lectores de pantalla.
-- Diseño de la hoja de meses, del filtro avanzado y del deslizar fila.
-- Si el filtro de tipo (Todos, Gastos, Ingresos) también cambia los puntos del calendario. En la maqueta sí lo hace.
