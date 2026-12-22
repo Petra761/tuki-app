@@ -57,7 +57,7 @@ data class NewMovementRoute(val typeName: String) {
 private enum class OpenSheet { NONE, ACCOUNT, DATE }
 
 // Registrar un gasto o un ingreso. Ocupa toda la pantalla, sin barra inferior. El teclado y
-// Guardar quedan fijos; en pantallas bajas se desplaza lo de arriba.
+// Guardar quedan fijos; en pantallas bajas se desplaza lo que está entre el monto y el teclado.
 @Composable
 fun NewMovementScreen(
     typeName: String,
@@ -76,6 +76,8 @@ fun NewMovementScreen(
 
     Column(modifier.fillMaxSize().navigationBarsPadding().imePadding()) {
         FormTopBar(state.type, onTypeChanged = viewModel::onTypeChanged, onClose = requestClose)
+        // El monto queda fijo: se ve mientras se escribe aunque la pantalla sea baja.
+        AmountHeader(state, Modifier.padding(horizontal = 16.dp))
         Column(
             modifier = Modifier
                 .weight(1f)
@@ -83,7 +85,6 @@ fun NewMovementScreen(
                 .padding(horizontal = 16.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            AmountHeader(state)
             AccountAndDateChips(
                 state = state,
                 onAccount = { sheet = OpenSheet.ACCOUNT },

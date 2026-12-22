@@ -102,7 +102,7 @@ internal fun MovementTypeSelector(
 
 // Monto grande con signo y color, y cómo quedará el saldo de la cuenta.
 @Composable
-internal fun AmountHeader(state: MovementFormUiState) {
+internal fun AmountHeader(state: MovementFormUiState, modifier: Modifier = Modifier) {
     val colors = TukiTheme.colors
     val effect = state.balanceEffectCents
     val sign = when {
@@ -112,32 +112,34 @@ internal fun AmountHeader(state: MovementFormUiState) {
     }
     val text = "$sign${stringResource(R.string.currency_symbol)} ${state.amount.formatted}"
     val description = stringResource(R.string.movement_amount_cd, text)
-    AutoFitAmount(
-        text = text,
-        style = MaterialTheme.typography.displayLarge,
-        color = when {
-            effect < 0 -> colors.expenseLarge
-            effect > 0 -> colors.income
-            else -> colors.textSecondary
-        },
-        modifier = Modifier
-            .padding(top = 14.dp)
-            .clearAndSetSemantics { contentDescription = description },
-        minFontSizeSp = 20f,
-        textAlign = TextAlign.Center,
-    )
-    val account = state.account
-    val balance = state.balanceAfterCents
-    Text(
-        text = if (effect == 0L || account == null || balance == null) {
-            stringResource(R.string.movement_amount_hint)
-        } else {
-            stringResource(R.string.movement_balance_after, account.name, moneyText(balance))
-        },
-        style = MaterialTheme.typography.bodySmall,
-        color = colors.textSecondary,
-        textAlign = TextAlign.Center,
-    )
+    Column(modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+        AutoFitAmount(
+            text = text,
+            style = MaterialTheme.typography.displayLarge,
+            color = when {
+                effect < 0 -> colors.expenseLarge
+                effect > 0 -> colors.income
+                else -> colors.textSecondary
+            },
+            modifier = Modifier
+                .padding(top = 14.dp)
+                .clearAndSetSemantics { contentDescription = description },
+            minFontSizeSp = 20f,
+            textAlign = TextAlign.Center,
+        )
+        val account = state.account
+        val balance = state.balanceAfterCents
+        Text(
+            text = if (effect == 0L || account == null || balance == null) {
+                stringResource(R.string.movement_amount_hint)
+            } else {
+                stringResource(R.string.movement_balance_after, account.name, moneyText(balance))
+            },
+            style = MaterialTheme.typography.bodySmall,
+            color = colors.textSecondary,
+            textAlign = TextAlign.Center,
+        )
+    }
 }
 
 @Composable
