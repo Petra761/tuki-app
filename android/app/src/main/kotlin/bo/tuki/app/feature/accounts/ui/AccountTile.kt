@@ -3,15 +3,15 @@ package bo.tuki.app.feature.accounts.ui
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -46,6 +46,13 @@ import bo.tuki.app.core.designsystem.TukiTheme
 import bo.tuki.app.feature.accounts.domain.Account
 import bo.tuki.app.feature.accounts.domain.AccountKind
 import bo.tuki.app.feature.accounts.domain.MoneyCents
+
+// Alto mínimo común, para que las tarjetas de una misma fila queden parejas.
+internal val ACCOUNT_TILE_MIN_HEIGHT = 120.dp
+private val TILE_PADDING = 12.dp
+
+// Lo que ocupa el dibujo del lápiz junto al monto.
+private val PENCIL_SPACE = 25.dp
 
 // Tarjeta de cuenta. Cada categoría se reconoce por su forma y por su detalle:
 // billetera, chip, celular o avatar. El saldo nunca se corta.
@@ -112,7 +119,7 @@ internal fun AccountTile(
     Box(
         modifier = modifier
             .fillMaxWidth()
-            .heightIn(min = if (kind == AccountKind.PERSON) 120.dp else 100.dp)
+            .heightIn(min = ACCOUNT_TILE_MIN_HEIGHT)
             .clip(shape)
             .background(background)
             .then(
@@ -143,7 +150,7 @@ internal fun AccountTile(
                     }
                 },
             )
-            .padding(12.dp),
+            .padding(TILE_PADDING),
     ) {
         when (kind) {
             AccountKind.CASH -> CashDetails(colors = colors)
@@ -167,12 +174,10 @@ internal fun AccountTile(
                 amountColor = amountColor,
                 onEdit = if (preview) null else onEdit,
                 nameEndPadding = if (kind == AccountKind.CASH) 22.dp else 0.dp,
-                nameTopPadding = if (
-                    kind == AccountKind.CARD || kind == AccountKind.DIGITAL_WALLET
-                ) {
-                    18.dp
-                } else {
-                    0.dp
+                nameTopPadding = when (kind) {
+                    AccountKind.CARD -> 26.dp
+                    AccountKind.DIGITAL_WALLET -> 18.dp
+                    else -> 0.dp
                 },
             )
         }
@@ -189,37 +194,48 @@ private fun AccountContent(
     nameTopPadding: Dp,
 ) {
     val colors = TukiTheme.colors
-    Column(modifier = Modifier.fillMaxSize()) {
-        Text(
-            text = account.name,
-            style = MaterialTheme.typography.bodyMedium,
-            color = colors.text,
-            maxLines = 2,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.padding(end = nameEndPadding, top = nameTopPadding),
-        )
-        if (!account.includeInTotal) {
-            Text(
-                text = stringResource(R.string.accounts_excluded_from_total),
-                style = MaterialTheme.typography.bodySmall,
-                color = colors.textSecondary,
-                maxLines = 1,
-            )
-        }
-        Spacer(modifier = Modifier.weight(1f))
-        Row(verticalAlignment = Alignment.CenterVertically) {
+    Box(Modifier.fillMaxWidth()) {
+        Column(
+            modifier = Modifier.heightIn(min = ACCOUNT_TILE_MIN_HEIGHT - TILE_PADDING * 2),
+            verticalArrangement = Arrangement.SpaceBetween,
+        ) {
+            Column(Modifier.padding(top = nameTopPadding, bottom = 8.dp)) {
+                Text(
+                    text = account.name,
+                    modifier = Modifier.padding(end = nameEndPadding),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = colors.text,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                if (!account.includeInTotal) {
+                    Text(
+                        text = stringResource(R.string.accounts_excluded_from_total),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = colors.textSecondary,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+            }
             AutoFitAmount(
                 text = amount,
                 style = MaterialTheme.typography.labelLarge,
                 color = amountColor,
-                modifier = Modifier.weight(1f),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(end = if (onEdit == null) 0.dp else PENCIL_SPACE),
             )
-            if (onEdit != null) {
-                EditAccountButton(
-                    onClick = onEdit,
-                    contentDescription = stringResource(R.string.accounts_edit_account),
-                )
-            }
+        }
+        // Fuera de la fila del monto: su área de toque de 48 dp le quitaría ancho y lo cortaría.
+        if (onEdit != null) {
+            EditAccountButton(
+                onClick = onEdit,
+                contentDescription = stringResource(R.string.accounts_edit_account),
+                modifier = Modifier
+                    .align(Alignment.BottomEnd)
+                    .offset(x = TILE_PADDING, y = TILE_PADDING),
+            )
         }
     }
 }
@@ -237,7 +253,7 @@ private fun PersonContent(
         Column(
             modifier = Modifier.fillMaxSize(),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(4.dp),
+            verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
             Box(
                 modifier = Modifier
@@ -285,7 +301,9 @@ private fun PersonContent(
             EditAccountButton(
                 onClick = onEdit,
                 contentDescription = stringResource(R.string.accounts_edit_account),
-                modifier = Modifier.align(Alignment.TopEnd),
+                modifier = Modifier
+                    .align(Alignment.TopEnd)
+                    .offset(x = TILE_PADDING, y = -TILE_PADDING),
             )
         }
     }
@@ -307,13 +325,15 @@ private fun EditAccountButton(
     }
 }
 
+// Correa de la billetera, pegada al borde y por encima del lápiz.
 @Composable
 private fun BoxScope.CashDetails(colors: TukiColors) {
     Box(
         modifier = Modifier
             .align(Alignment.TopEnd)
-            .padding(top = 30.dp)
-            .width(18.dp)
+            .offset(x = TILE_PADDING)
+            .padding(top = 4.dp)
+            .width(24.dp)
             .height(26.dp)
             .clip(RoundedCornerShape(topStart = 13.dp, bottomStart = 13.dp))
             .background(colors.lime),

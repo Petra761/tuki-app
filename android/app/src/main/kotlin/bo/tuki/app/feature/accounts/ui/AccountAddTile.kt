@@ -44,7 +44,7 @@ internal fun AccountAddTile(
     Box(
         modifier = modifier
             .fillMaxWidth()
-            .heightIn(min = 100.dp)
+            .heightIn(min = ACCOUNT_TILE_MIN_HEIGHT)
             .clip(shape)
             .drawBehind {
                 drawRoundRect(
