@@ -83,6 +83,66 @@ class AuthAccountRepositoryImplTest {
         assertEquals(LoginResult.Failure(AuthError.ServiceUnavailable), result)
     }
 
+    @Test
+    fun `github exitoso devuelve la sesion`() = runBlocking {
+        val dto = SessionDto(
+            accessToken = "jwt-gh",
+            expiresIn = 604800,
+            user = UserDto("id-2", "dev@tuki.test", "Dev User", "free"),
+        )
+        var captured: GitHubLoginRequestDto? = null
+        val repository = AuthAccountRepositoryImpl(
+            FakeAuthAccountApi(
+                onGitHub = { req ->
+                    captured = req
+                    Response.success(200, dto)
+                },
+            ),
+            json,
+        )
+
+        val result = repository.loginWithGitHub("code-123", "tuki://oauth/github")
+
+        assertTrue(result is LoginResult.Success)
+        assertEquals("jwt-gh", (result as LoginResult.Success).session.accessToken)
+        assertEquals(GitHubLoginRequestDto("code-123", "tuki://oauth/github"), captured)
+    }
+
+    @Test
+    fun `github con codigo rechazado traduce invalid_github_code`() = runBlocking {
+        val body = """{"status":401,"title":"Unauthorized","code":"invalid_github_code"}"""
+        val repository = AuthAccountRepositoryImpl(
+            FakeAuthAccountApi(onGitHub = { errorResponse(401, body) }),
+            json,
+        )
+
+        val result = repository.loginWithGitHub("code-invalido", "tuki://oauth/github")
+
+        assertEquals(LoginResult.Failure(AuthError.InvalidGitHubCode), result)
+    }
+
+    @Test
+    fun `github devuelve NetworkError ante IOException y ServiceUnavailable en 503`() =
+        runBlocking {
+            val networkRepo = AuthAccountRepositoryImpl(
+                FakeAuthAccountApi(onGitHub = { throw IOException("sin red") }),
+                json,
+            )
+            assertEquals(
+                LoginResult.Failure(AuthError.NetworkError),
+                networkRepo.loginWithGitHub("code", "tuki://oauth/github"),
+            )
+
+            val serviceRepo = AuthAccountRepositoryImpl(
+                FakeAuthAccountApi(onGitHub = { errorResponse(503, "") }),
+                json,
+            )
+            assertEquals(
+                LoginResult.Failure(AuthError.ServiceUnavailable),
+                serviceRepo.loginWithGitHub("code", "tuki://oauth/github"),
+            )
+        }
+
     private fun errorResponse(status: Int, jsonBody: String): Response<SessionDto> =
         Response.error(status, jsonBody.toResponseBody("application/problem+json".toMediaType()))
 
@@ -93,11 +153,17 @@ class AuthAccountRepositoryImplTest {
         private val onGoogle: suspend (GoogleLoginRequestDto) -> Response<SessionDto> = {
             error("no usado")
         },
+        private val onGitHub: suspend (GitHubLoginRequestDto) -> Response<SessionDto> = {
+            error("no usado")
+        },
     ) : AuthAccountApi {
         override suspend fun register(request: RegisterRequestDto): Response<SessionDto> =
             onRegister(request)
 
         override suspend fun loginWithGoogle(request: GoogleLoginRequestDto): Response<SessionDto> =
             onGoogle(request)
+
+        override suspend fun loginWithGitHub(request: GitHubLoginRequestDto): Response<SessionDto> =
+            onGitHub(request)
     }
 }
