@@ -17,11 +17,17 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SnackbarDuration
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -32,8 +38,14 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import bo.tuki.app.R
+import bo.tuki.app.core.designsystem.BottomBarFollowsScroll
+import bo.tuki.app.core.designsystem.SwipeAction
+import bo.tuki.app.core.designsystem.TukiSwipeRow
 import bo.tuki.app.core.designsystem.TukiTheme
+import bo.tuki.app.core.designsystem.bottomBarHeight
+import bo.tuki.app.feature.movements.domain.DeletedMovement
 import bo.tuki.app.feature.movements.domain.MonthOverview
+import bo.tuki.app.feature.movements.domain.Movement
 import bo.tuki.app.feature.movements.domain.MovementDay
 import java.time.LocalDate
 import kotlinx.serialization.Serializable
@@ -54,7 +66,9 @@ fun MovementsScreen(
     modifier: Modifier = Modifier,
     accountId: String? = null,
     onOpenMovement: (String) -> Unit = {},
+    onEditMovement: (Movement) -> Unit = {},
     onOpenSync: () -> Unit = {},
+    snackbar: SnackbarHostState = remember { SnackbarHostState() },
     viewModel: MovementsViewModel = koinViewModel { parametersOf(accountId) },
 ) {
     val state by viewModel.uiState.collectAsState()
@@ -67,6 +81,13 @@ fun MovementsScreen(
         onPauseOrDispose {}
     }
     BackHandler(enabled = state.isSearching, onBack = viewModel::onSearchClosed)
+
+    DeletedNotice(state.deleted, snackbar, viewModel)
+    BottomBarFollowsScroll {
+        val list = if (state.isSearching) searchList else monthList
+        !state.loadFailed && state.overview != null && list.canScrollForward
+    }
+    val actions = rowActions(onOpenMovement, onEditMovement, viewModel)
 
     Column(modifier.fillMaxSize()) {
         val query = state.query
@@ -96,7 +117,7 @@ fun MovementsScreen(
         when {
             state.loadFailed -> MovementsError(onRetry = viewModel::load)
             state.overview == null -> MovementsSkeleton()
-            else -> MovementsContent(state, viewModel, monthList, searchList, onOpenMovement)
+            else -> MovementsContent(state, viewModel, monthList, searchList, actions)
         }
     }
 
@@ -126,14 +147,27 @@ private fun MovementsContent(
     viewModel: MovementsViewModel,
     monthList: LazyListState,
     searchList: LazyListState,
-    onOpenMovement: (String) -> Unit,
+    actions: RowActions,
 ) {
     val overview = state.overview ?: return
     LazyColumn(
-        modifier = Modifier.fillMaxSize().imePadding(),
+        modifier = Modifier
+            .fillMaxSize()
+            .imePadding()
+            .monthSwipe(
+                month = state.month,
+                enabled = !state.isSearching,
+                canGoForward = state.canGoForward,
+                onPrevious = viewModel::onPreviousMonth,
+                onNext = viewModel::onNextMonth,
+            ),
         state = if (state.isSearching) searchList else monthList,
         // El botón `+` no debe tapar el último movimiento.
-        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 96.dp),
+        contentPadding = PaddingValues(
+            start = 16.dp,
+            end = 16.dp,
+            bottom = 96.dp + bottomBarHeight,
+        ),
     ) {
         if (!state.isSearching) {
             item(key = "summary") { MonthSummaryCard(overview, state) }
@@ -151,7 +185,7 @@ private fun MovementsContent(
             state.isSearching -> if (state.results.isEmpty()) {
                 item(key = "search-message") { SearchMessage(state.query.orEmpty()) }
             } else {
-                dayList(state.results, state.today, onOpenMovement)
+                dayList(state.results, state.today, actions)
             }
 
             !overview.hasMovements -> item(key = "empty") {
@@ -162,37 +196,106 @@ private fun MovementsContent(
                 state = state,
                 overview = overview,
                 onDaySelected = viewModel::onDaySelected,
-                onOpenMovement = onOpenMovement,
+                actions = actions,
             )
 
             overview.days.isEmpty() -> item(key = "empty-filter") { EmptyFilter() }
 
-            else -> dayList(overview.days, state.today, onOpenMovement)
+            else -> dayList(overview.days, state.today, actions)
         }
     }
 }
 
-private fun LazyListScope.dayList(
-    days: List<MovementDay>,
-    today: LocalDate,
-    onOpenMovement: (String) -> Unit,
-) = days.forEach { day ->
-    item(key = "day-${day.date}") { DayHeader(day, today) }
-    movementRows(day, onOpenMovement)
+private fun LazyListScope.dayList(days: List<MovementDay>, today: LocalDate, actions: RowActions) =
+    days.forEach { day ->
+        item(key = "day-${day.date}") { DayHeader(day, today, Modifier.animateItem()) }
+        movementRows(day, actions)
+    }
+
+private fun LazyListScope.movementRows(day: MovementDay, actions: RowActions) =
+    items(day.movements, key = { it.id }) { movement ->
+        Column(Modifier.animateItem()) {
+            HorizontalDivider(thickness = 0.5.dp, color = TukiTheme.colors.border)
+            SwipeableMovement(movement, actions)
+        }
+    }
+
+// Lo que se puede hacer con una fila: tocarla, deslizarla a la derecha o a la izquierda.
+private class RowActions(
+    val onOpen: (String) -> Unit,
+    val onEdit: (Movement) -> Unit,
+    val onDelete: suspend (Movement) -> Boolean,
+)
+
+@Composable
+private fun rowActions(
+    onOpen: (String) -> Unit,
+    onEdit: (Movement) -> Unit,
+    viewModel: MovementsViewModel,
+): RowActions {
+    val currentOpen by rememberUpdatedState(onOpen)
+    val currentEdit by rememberUpdatedState(onEdit)
+    return remember(viewModel) {
+        RowActions(
+            onOpen = { currentOpen(it) },
+            onEdit = { currentEdit(it) },
+            onDelete = { viewModel.onDelete(it.id).await() },
+        )
+    }
 }
 
-private fun LazyListScope.movementRows(day: MovementDay, onOpenMovement: (String) -> Unit) =
-    items(day.movements, key = { it.id }) { movement ->
-        HorizontalDivider(thickness = 0.5.dp, color = TukiTheme.colors.border)
-        MovementRow(movement, onClick = { onOpenMovement(movement.id) })
+@Composable
+private fun SwipeableMovement(movement: Movement, actions: RowActions) {
+    val colors = TukiTheme.colors
+    TukiSwipeRow(
+        start = SwipeAction(
+            label = stringResource(R.string.movement_edit),
+            icon = R.drawable.ic_pencil,
+            background = colors.lime,
+            content = colors.textOnLime,
+            onSwipe = {
+                actions.onEdit(movement)
+                false
+            },
+        ),
+        end = SwipeAction(
+            label = stringResource(R.string.movement_delete_confirm),
+            icon = R.drawable.ic_trash,
+            background = colors.expenseLarge,
+            content = colors.background,
+            onSwipe = { actions.onDelete(movement) },
+        ),
+    ) {
+        MovementRow(movement, onClick = { actions.onOpen(movement.id) })
     }
+}
+
+// "Movimiento eliminado" con "Deshacer". Si la pantalla se cierra, el aviso se va con ella.
+@Composable
+private fun DeletedNotice(
+    deleted: DeletedMovement?,
+    snackbar: SnackbarHostState,
+    viewModel: MovementsViewModel,
+) {
+    val message = stringResource(R.string.movement_deleted)
+    val undo = stringResource(R.string.movement_undo)
+    LaunchedEffect(deleted) {
+        if (deleted == null) return@LaunchedEffect
+        try {
+            val result = snackbar.showSnackbar(message, undo, duration = SnackbarDuration.Long)
+            if (result == SnackbarResult.ActionPerformed) viewModel.onUndoDelete(deleted)
+        } finally {
+            viewModel.onDeleteNoticeGone(deleted)
+        }
+    }
+}
 
 // La cuadrícula y, debajo, los movimientos del día elegido.
 private fun LazyListScope.calendarContent(
     state: MovementsUiState,
     overview: MonthOverview,
     onDaySelected: (LocalDate) -> Unit,
-    onOpenMovement: (String) -> Unit,
+    actions: RowActions,
 ) {
     val selected = overview.days.firstOrNull { it.date == state.selectedDay }
         ?: MovementDay(state.selectedDay, emptyList())
@@ -215,14 +318,14 @@ private fun LazyListScope.calendarContent(
             )
         }
     } else {
-        movementRows(selected, onOpenMovement)
+        movementRows(selected, actions)
     }
 }
 
 @Composable
-private fun DayHeader(day: MovementDay, today: LocalDate) {
+private fun DayHeader(day: MovementDay, today: LocalDate, modifier: Modifier = Modifier) {
     Row(
-        modifier = Modifier
+        modifier = modifier
             .fillMaxWidth()
             .background(TukiTheme.colors.background)
             .padding(top = 12.dp, bottom = 6.dp)

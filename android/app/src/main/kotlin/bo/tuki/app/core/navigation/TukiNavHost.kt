@@ -1,6 +1,8 @@
 package bo.tuki.app.core.navigation
 
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
@@ -24,6 +26,8 @@ import bo.tuki.app.feature.more.ui.MoreRoute
 import bo.tuki.app.feature.more.ui.MoreScreen
 import bo.tuki.app.feature.more.ui.ProfileRoute
 import bo.tuki.app.feature.more.ui.ProfileScreen
+import bo.tuki.app.feature.movements.domain.Movement
+import bo.tuki.app.feature.movements.domain.MovementType
 import bo.tuki.app.feature.movements.ui.EditMovementRoute
 import bo.tuki.app.feature.movements.ui.MovementDetailRoute
 import bo.tuki.app.feature.movements.ui.MovementDetailScreen
@@ -41,11 +45,16 @@ fun TukiNavHost(
     navController: NavHostController,
     modifier: Modifier = Modifier,
     startDestination: Any = HomeRoute,
+    snackbar: SnackbarHostState = remember { SnackbarHostState() },
 ) {
     NavHost(
         navController = navController,
         startDestination = startDestination,
         modifier = modifier,
+        enterTransition = { tukiEnter(isBack = false) },
+        exitTransition = { tukiExit(isBack = false) },
+        popEnterTransition = { tukiEnter(isBack = true) },
+        popExitTransition = { tukiExit(isBack = true) },
     ) {
         composable<WelcomeRoute> {
             WelcomeScreen(
@@ -69,7 +78,9 @@ fun TukiNavHost(
         composable<MovementsRoute> { entry ->
             MovementsScreen(
                 onOpenMovement = { id -> navController.openMovement(id) },
+                onEditMovement = navController::editMovement,
                 accountId = entry.toRoute<MovementsRoute>().accountId,
+                snackbar = snackbar,
                 onOpenSync = { navController.navigateToTab(TopLevelDestination.MORE) },
             )
         }
@@ -96,6 +107,15 @@ fun TukiNavHost(
                 onReLogin = {
                     navController.navigate(LoginRoute) { launchSingleTop = true }
                 },
+                onFixMovement = { change ->
+                    val type = when (change.operation.type) {
+                        "income" -> MovementType.INCOME
+                        else -> MovementType.EXPENSE
+                    }
+                    navController.navigate(NewMovementRoute(type.name, change.id)) {
+                        launchSingleTop = true
+                    }
+                },
             )
         }
         composable<ProfileRoute> {
@@ -117,8 +137,10 @@ fun TukiNavHost(
             )
         }
         composable<NewMovementRoute> { entry ->
+            val route = entry.toRoute<NewMovementRoute>()
             MovementFormScreen(
-                typeName = entry.toRoute<NewMovementRoute>().typeName,
+                typeName = route.typeName,
+                rejectedId = route.rejectedId,
                 onClose = { navController.popBackStack() },
             )
         }
@@ -126,11 +148,7 @@ fun TukiNavHost(
             MovementDetailScreen(
                 movementId = entry.toRoute<MovementDetailRoute>().movementId,
                 onBack = { navController.popBackStack() },
-                onEdit = { movement ->
-                    navController.navigate(EditMovementRoute(movement.id, movement.type.name)) {
-                        launchSingleTop = true
-                    }
-                },
+                onEdit = navController::editMovement,
             )
         }
         composable<EditMovementRoute> { entry ->
@@ -146,3 +164,6 @@ fun TukiNavHost(
 
 private fun NavHostController.openMovement(id: String) =
     navigate(MovementDetailRoute(id)) { launchSingleTop = true }
+
+private fun NavHostController.editMovement(movement: Movement) =
+    navigate(EditMovementRoute(movement.id, movement.type.name)) { launchSingleTop = true }

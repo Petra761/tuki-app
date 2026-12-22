@@ -15,8 +15,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
+import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -35,8 +37,10 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import bo.tuki.app.R
+import bo.tuki.app.core.designsystem.BottomBarFollowsScroll
 import bo.tuki.app.core.designsystem.TukiShapes
 import bo.tuki.app.core.designsystem.TukiTheme
+import bo.tuki.app.core.designsystem.bottomBarHeight
 import bo.tuki.app.core.offline.SyncStatusPill
 import bo.tuki.app.feature.accounts.domain.AccountKind
 import bo.tuki.app.feature.accounts.domain.MoneyCents
@@ -60,17 +64,30 @@ fun AccountsScreen(
         onPauseOrDispose {}
     }
 
+    val grid = rememberLazyGridState()
+    val hasList = !state.isLoading && error == null && state.accounts.isNotEmpty()
+    BottomBarFollowsScroll { hasList && grid.canScrollForward }
+    val aboveBar = Modifier.padding(bottom = bottomBarHeight)
+
     Column(modifier = modifier.fillMaxSize()) {
         AccountsHeader(onAdd = { onOpenNewAccount(null) }, onOpenSync = onOpenSync)
         when {
-            state.isLoading -> AccountsSkeleton()
+            state.isLoading -> AccountsSkeleton(aboveBar)
 
-            error != null -> AccountsErrorState(error = error, onRetry = viewModel::retry)
+            error != null -> AccountsErrorState(
+                error = error,
+                onRetry = viewModel::retry,
+                modifier = aboveBar,
+            )
 
-            state.accounts.isEmpty() -> AccountsEmptyState(onCreate = { onOpenNewAccount(null) })
+            state.accounts.isEmpty() -> AccountsEmptyState(
+                onCreate = { onOpenNewAccount(null) },
+                modifier = aboveBar,
+            )
 
             else -> AccountsList(
                 state = state,
+                grid = grid,
                 onToggleSection = viewModel::onToggleSection,
                 onOpenNewAccount = onOpenNewAccount,
                 onEditAccount = onEditAccount,
@@ -116,6 +133,7 @@ private fun AccountsHeader(onAdd: () -> Unit, onOpenSync: () -> Unit) {
 @Composable
 private fun AccountsList(
     state: AccountsUiState,
+    grid: LazyGridState,
     onToggleSection: (AccountKind) -> Unit,
     onOpenNewAccount: (AccountKind) -> Unit,
     onEditAccount: (String) -> Unit,
@@ -124,7 +142,13 @@ private fun AccountsList(
     LazyVerticalGrid(
         columns = GridCells.Fixed(2),
         modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 24.dp),
+        state = grid,
+        contentPadding = PaddingValues(
+            start = 16.dp,
+            end = 16.dp,
+            top = 8.dp,
+            bottom = 24.dp + bottomBarHeight,
+        ),
         horizontalArrangement = Arrangement.spacedBy(10.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {

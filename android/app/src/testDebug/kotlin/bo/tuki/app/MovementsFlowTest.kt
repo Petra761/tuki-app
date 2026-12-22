@@ -1,6 +1,7 @@
 package bo.tuki.app
 
 import androidx.activity.ComponentActivity
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
@@ -13,6 +14,10 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipe
+import androidx.compose.ui.test.swipeLeft
+import androidx.compose.ui.test.swipeRight
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.rememberNavController
 import bo.tuki.app.core.designsystem.TukiTheme
@@ -20,9 +25,15 @@ import bo.tuki.app.core.navigation.TopLevelDestination
 import bo.tuki.app.core.network.SessionManager
 import bo.tuki.app.core.offline.AccountEntity
 import bo.tuki.app.core.offline.CategoryEntity
+import bo.tuki.app.core.offline.RejectedOperationEntity
+import bo.tuki.app.core.offline.SyncOperationDto
 import bo.tuki.app.core.offline.TukiDatabase
+import bo.tuki.app.feature.movements.domain.todayInBolivia
+import bo.tuki.app.feature.movements.ui.monthLabel
 import java.io.IOException
+import java.time.YearMonth
 import kotlinx.coroutines.runBlocking
+import kotlinx.serialization.json.Json
 import okhttp3.OkHttpClient
 import org.junit.After
 import org.junit.Assert.assertTrue
@@ -202,6 +213,86 @@ class MovementsFlowTest {
         waitForText("Busca en todos tus meses por nota o categoría.")
         click("Cerrar el buscador")
         compose.waitUntilAtLeastOneExists(hasContentDescription("Buscar"), TIMEOUT_MS)
+    }
+
+    @Test
+    fun swipingARowDeletesItWithUndoOrEditsIt() {
+        openAppWithData()
+        registerFood("40")
+        openTab(TopLevelDestination.MOVEMENTS)
+        waitForText("− Bs 40,00")
+        val row = hasText("Comida") and hasClickAction()
+
+        compose.onNode(row).performTouchInput { swipeLeft() }
+        waitForText("Sin movimientos en este mes")
+        waitForText("Movimiento eliminado")
+        compose.onNodeWithText("Deshacer").performClick()
+        compose.waitUntilAtLeastOneExists(row, TIMEOUT_MS)
+
+        compose.onNode(row).performTouchInput { swipeRight() }
+        waitForText("Editar gasto")
+        waitForText("Efectivo quedará en Bs 60,00")
+    }
+
+    @Test
+    fun swipingTheSummaryChangesTheMonth() {
+        openAppWithData()
+        openTab(TopLevelDestination.MOVEMENTS)
+        waitForText("Sin movimientos en este mes")
+        val current = monthLabel(YearMonth.from(todayInBolivia()))
+        val previous = monthLabel(YearMonth.from(todayInBolivia()).minusMonths(1))
+
+        // En la prueba el texto mide pocos píxeles: se desliza una distancia fija.
+        val distance = Offset(300f, 0f)
+        val content = compose.onNodeWithText("Sin movimientos en este mes")
+        content.performTouchInput { swipe(center, center + distance) }
+        compose.waitUntilAtLeastOneExists(hasContentDescription(previous), TIMEOUT_MS)
+        content.performTouchInput { swipe(center, center - distance) }
+        compose.waitUntilAtLeastOneExists(hasContentDescription(current), TIMEOUT_MS)
+        // El mes siguiente todavía no llegó: deslizar no pasa de aquí.
+        content.performTouchInput { swipe(center, center - distance) }
+        compose.waitForIdle()
+        compose.waitUntilAtLeastOneExists(hasContentDescription(current), TIMEOUT_MS)
+    }
+
+    @Test
+    fun aRejectedExpenseCanBeFixedFromMore() {
+        openAppWithData()
+        val database = KoinPlatform.getKoin().get<TukiDatabase>()
+        val operation = SyncOperationDto(
+            operationId = "op-1",
+            entityType = "movement",
+            action = "create",
+            entityId = "m1",
+            type = "expense",
+            amountCents = 4_000L,
+            date = todayInBolivia().toString(),
+            note = "Almuerzo",
+            accountId = "borrada",
+            categoryId = "c1",
+        )
+        runBlocking {
+            database.rejectedOperationDao().insertAll(
+                listOf(
+                    RejectedOperationEntity(
+                        operationId = "op-1",
+                        payloadJson = Json.encodeToString(operation),
+                        errorCode = "validation_error",
+                        createdAtMillis = 1L,
+                    ),
+                ),
+            )
+        }
+        openTab(TopLevelDestination.MORE)
+        waitForText("No se pudieron subir")
+        compose.onNodeWithText("Corregir").performScrollTo().performClick()
+
+        waitForText("Efectivo quedará en Bs 60,00")
+        waitForText("Almuerzo")
+        compose.onNodeWithText("Guardar").performClick()
+        compose.waitUntilDoesNotExist(hasText("No se pudieron subir"), TIMEOUT_MS)
+        openTab(TopLevelDestination.MOVEMENTS)
+        waitForText("Almuerzo")
     }
 
     private fun registerFood(digits: String) {
