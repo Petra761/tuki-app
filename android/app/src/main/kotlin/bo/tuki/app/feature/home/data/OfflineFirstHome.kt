@@ -74,6 +74,7 @@ internal class OfflineFirstHome(
 
         val recent = activeMovements.take(5).map {
             RecentMovement(
+                id = it.id,
                 note = it.note,
                 category = it.categoryName,
                 icon = it.categoryIcon,

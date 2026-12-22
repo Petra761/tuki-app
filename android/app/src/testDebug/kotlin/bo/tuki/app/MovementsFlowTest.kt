@@ -2,6 +2,7 @@ package bo.tuki.app
 
 import androidx.activity.ComponentActivity
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
@@ -104,6 +105,75 @@ class MovementsFlowTest {
 
         waitForText("¿Descartar este movimiento?")
         compose.onNodeWithText("Descartar").performClick()
+        compose.waitUntilAtLeastOneExists(
+            hasContentDescription("Registrar movimiento"),
+            TIMEOUT_MS,
+        )
+    }
+
+    @Test
+    fun editAndDeleteAMovementFromItsDetail() {
+        openAppWithData()
+        registerFood("40")
+        openTab(TopLevelDestination.MOVEMENTS)
+        waitForText("Hoy")
+
+        compose.onNodeWithText("Comida").performClick()
+        waitForText("Eliminar movimiento")
+        compose.onNodeWithText("Editar").performClick()
+        waitForText("Editar gasto")
+        // El saldo ya tenía descontados los Bs 40.
+        waitForText("Efectivo quedará en Bs 60,00")
+        click("Borrar")
+        waitForText("Efectivo quedará en Bs 96,00")
+
+        // Cerrar con cambios pregunta; seguir editando no pierde lo escrito.
+        click("Cerrar sin guardar")
+        waitForText("¿Descartar los cambios?")
+        compose.onNodeWithText("Seguir editando").performClick()
+        compose.onNodeWithText("Transporte").performScrollTo().performClick()
+        compose.onNodeWithText("Guardar").performClick()
+
+        waitForText("Eliminar movimiento")
+        waitForText("Transporte")
+        waitForText("− Bs 4,00")
+        compose.onNodeWithText("Eliminar movimiento").performClick()
+        waitForText("¿Eliminar este movimiento?")
+        compose.onNodeWithText("Eliminar").performClick()
+
+        waitForText("Sin movimientos en este mes")
+        openTab(TopLevelDestination.ACCOUNTS)
+        waitForText("Bs 600,00")
+    }
+
+    @Test
+    fun homeOpensTheDetailAndAnUnchangedEditClosesWithoutAsking() {
+        openAppWithData()
+        registerFood("40")
+        waitForText("Últimos movimientos")
+        // El nombre también sale en la distribución de gastos, que no se puede tocar.
+        val row = hasText("Comida") and hasClickAction()
+        compose.waitUntilAtLeastOneExists(row, TIMEOUT_MS)
+        compose.onNode(row).performScrollTo().performClick()
+        waitForText("Eliminar movimiento")
+        compose.onNodeWithText("Editar").performClick()
+        waitForText("Editar gasto")
+        waitForText("Efectivo quedará en Bs 60,00")
+
+        click("Cerrar sin guardar")
+        waitForText("Eliminar movimiento")
+        click("Volver")
+        waitForText("Últimos movimientos")
+    }
+
+    private fun registerFood(digits: String) {
+        click("Registrar movimiento")
+        waitForText("Gasto")
+        compose.onNodeWithText("Gasto").performClick()
+        waitForText("Comida")
+        digits.forEach { compose.onNodeWithText(it.toString()).performClick() }
+        compose.onNodeWithText("Comida").performScrollTo().performClick()
+        compose.onNodeWithText("Guardar").performClick()
         compose.waitUntilAtLeastOneExists(
             hasContentDescription("Registrar movimiento"),
             TIMEOUT_MS,

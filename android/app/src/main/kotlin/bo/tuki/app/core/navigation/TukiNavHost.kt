@@ -24,6 +24,9 @@ import bo.tuki.app.feature.more.ui.MoreRoute
 import bo.tuki.app.feature.more.ui.MoreScreen
 import bo.tuki.app.feature.more.ui.ProfileRoute
 import bo.tuki.app.feature.more.ui.ProfileScreen
+import bo.tuki.app.feature.movements.ui.EditMovementRoute
+import bo.tuki.app.feature.movements.ui.MovementDetailRoute
+import bo.tuki.app.feature.movements.ui.MovementDetailScreen
 import bo.tuki.app.feature.movements.ui.MovementFormScreen
 import bo.tuki.app.feature.movements.ui.MovementsRoute
 import bo.tuki.app.feature.movements.ui.MovementsScreen
@@ -58,12 +61,14 @@ fun TukiNavHost(
         }
         composable<HomeRoute> {
             HomeScreen(
+                onOpenMovement = { id -> navController.openMovement(id) },
                 onSeeAll = { navController.navigateToTab(TopLevelDestination.MOVEMENTS) },
                 onOpenSync = { navController.navigateToTab(TopLevelDestination.MORE) },
             )
         }
         composable<MovementsRoute> { entry ->
             MovementsScreen(
+                onOpenMovement = { id -> navController.openMovement(id) },
                 accountId = entry.toRoute<MovementsRoute>().accountId,
                 onOpenSync = { navController.navigateToTab(TopLevelDestination.MORE) },
             )
@@ -117,5 +122,27 @@ fun TukiNavHost(
                 onClose = { navController.popBackStack() },
             )
         }
+        composable<MovementDetailRoute> { entry ->
+            MovementDetailScreen(
+                movementId = entry.toRoute<MovementDetailRoute>().movementId,
+                onBack = { navController.popBackStack() },
+                onEdit = { movement ->
+                    navController.navigate(EditMovementRoute(movement.id, movement.type.name)) {
+                        launchSingleTop = true
+                    }
+                },
+            )
+        }
+        composable<EditMovementRoute> { entry ->
+            val route = entry.toRoute<EditMovementRoute>()
+            MovementFormScreen(
+                typeName = route.typeName,
+                movementId = route.movementId,
+                onClose = { navController.popBackStack() },
+            )
+        }
     }
 }
+
+private fun NavHostController.openMovement(id: String) =
+    navigate(MovementDetailRoute(id)) { launchSingleTop = true }

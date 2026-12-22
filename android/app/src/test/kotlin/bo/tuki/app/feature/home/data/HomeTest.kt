@@ -65,7 +65,7 @@ class HomeTest {
 
             override suspend fun recent(limit: Int): RecentDto {
                 assertEquals(5, limit)
-                val row = EntryDto(null, "Casa", "home", "2026-01-01", "expense", -40)
+                val row = EntryDto("m1", null, "Casa", "home", "2026-01-01", "expense", -40)
                 return RecentDto(List(6) { row })
             }
         }

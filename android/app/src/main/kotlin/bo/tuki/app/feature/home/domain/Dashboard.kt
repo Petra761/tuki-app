@@ -45,6 +45,7 @@ data class Share(val category: CategoryTotal, val fraction: Double) {
 }
 
 data class RecentMovement(
+    val id: String,
     val note: String?,
     val category: String,
     val icon: String,

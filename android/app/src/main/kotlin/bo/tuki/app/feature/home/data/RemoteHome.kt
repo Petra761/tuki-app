@@ -68,6 +68,7 @@ internal data class RecentDto(val items: List<EntryDto>)
 
 @Serializable
 internal data class EntryDto(
+    val id: String,
     val note: String? = null,
     val categoryName: String,
     val categoryIcon: String,
@@ -94,6 +95,7 @@ internal class RemoteHome(private val api: HomeApi) : HomeRepository {
             },
             recent = recent.await().take(5).map {
                 RecentMovement(
+                    it.id,
                     it.note,
                     it.categoryName,
                     it.categoryIcon,

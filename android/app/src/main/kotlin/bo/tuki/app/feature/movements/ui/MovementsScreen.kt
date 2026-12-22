@@ -51,6 +51,7 @@ data class MovementsRoute(val accountId: String? = null)
 fun MovementsScreen(
     modifier: Modifier = Modifier,
     accountId: String? = null,
+    onOpenMovement: (String) -> Unit = {},
     onOpenSync: () -> Unit = {},
     viewModel: MovementsViewModel = koinViewModel { parametersOf(accountId) },
 ) {
@@ -88,13 +89,17 @@ fun MovementsScreen(
                         onAccountRemoved = viewModel::onAccountFilterRemoved,
                     )
                 }
-                monthContent(overview, state.today)
+                monthContent(overview, state.today, onOpenMovement)
             }
         }
     }
 }
 
-private fun LazyListScope.monthContent(overview: MonthOverview, today: LocalDate) {
+private fun LazyListScope.monthContent(
+    overview: MonthOverview,
+    today: LocalDate,
+    onOpenMovement: (String) -> Unit,
+) {
     when {
         !overview.hasMovements -> item(key = "empty") { EmptyMonth() }
 
@@ -104,7 +109,7 @@ private fun LazyListScope.monthContent(overview: MonthOverview, today: LocalDate
             item(key = "day-${day.date}") { DayHeader(day, today) }
             items(day.movements, key = { it.id }) { movement ->
                 HorizontalDivider(thickness = 0.5.dp, color = TukiTheme.colors.border)
-                MovementRow(movement)
+                MovementRow(movement, onClick = { onOpenMovement(movement.id) })
             }
         }
     }

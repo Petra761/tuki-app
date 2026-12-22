@@ -2,6 +2,7 @@ package bo.tuki.app.feature.movements.data
 
 import bo.tuki.app.feature.movements.domain.MovementsRepository
 import bo.tuki.app.feature.movements.domain.SaveMovementUseCase
+import bo.tuki.app.feature.movements.ui.MovementDetailViewModel
 import bo.tuki.app.feature.movements.ui.MovementFormViewModel
 import bo.tuki.app.feature.movements.ui.MovementsViewModel
 import org.koin.core.module.dsl.viewModel
@@ -23,6 +24,9 @@ val movementsModule = module {
             listAccounts = get(),
             repository = get(),
         )
+    }
+    viewModel { (movementId: String) ->
+        MovementDetailViewModel(movementId = movementId, repository = get())
     }
     viewModel { (typeName: String, movementId: String?) ->
         MovementFormViewModel(

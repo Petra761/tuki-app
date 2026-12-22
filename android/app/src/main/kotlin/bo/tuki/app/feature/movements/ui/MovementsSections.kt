@@ -249,7 +249,7 @@ internal fun MovementsError(onRetry: () -> Unit) = CenteredMessage(
 }
 
 @Composable
-private fun CenteredMessage(
+internal fun CenteredMessage(
     title: String?,
     message: String,
     icon: Int? = null,

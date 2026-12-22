@@ -6,6 +6,7 @@ import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -16,6 +17,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
@@ -40,6 +42,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -66,6 +69,7 @@ data object HomeRoute
 fun HomeScreen(
     onSeeAll: () -> Unit,
     modifier: Modifier = Modifier,
+    onOpenMovement: (String) -> Unit = {},
     onOpenSync: () -> Unit = {},
     viewModel: HomeViewModel = koinViewModel(),
 ) {
@@ -99,7 +103,7 @@ fun HomeScreen(
             is HomeState.Ready -> {
                 BalanceCard(current.dashboard)
                 Distribution(current.dashboard)
-                Recent(current.dashboard.recent, onSeeAll)
+                Recent(current.dashboard.recent, onSeeAll, onOpenMovement)
             }
         }
     }
@@ -190,7 +194,11 @@ private fun BalanceCard(data: Dashboard) {
 }
 
 @Composable
-private fun Recent(items: List<RecentMovement>, onSeeAll: () -> Unit) {
+private fun Recent(
+    items: List<RecentMovement>,
+    onSeeAll: () -> Unit,
+    onOpenMovement: (String) -> Unit,
+) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         Text(
             stringResource(R.string.home_recent),
@@ -204,11 +212,11 @@ private fun Recent(items: List<RecentMovement>, onSeeAll: () -> Unit) {
         Text(stringResource(R.string.home_empty), fontWeight = FontWeight.SemiBold)
         Text(stringResource(R.string.home_hint), color = TukiTheme.colors.textSecondary)
     }
-    items.forEach { MovementRow(it) }
+    items.forEach { item -> MovementRow(item, onClick = { onOpenMovement(item.id) }) }
 }
 
 @Composable
-private fun MovementRow(item: RecentMovement) {
+private fun MovementRow(item: RecentMovement, onClick: () -> Unit) {
     val colors = TukiTheme.colors
     val tint = when {
         item.credit -> colors.income
@@ -222,6 +230,13 @@ private fun MovementRow(item: RecentMovement) {
         else -> item.date.format(DateTimeFormatter.ofPattern("dd/MM/yyyy"))
     }
     Row(
+        modifier = Modifier
+            .heightIn(min = 48.dp)
+            .clickable(
+                onClickLabel = stringResource(R.string.movement_open),
+                role = Role.Button,
+                onClick = onClick,
+            ),
         horizontalArrangement = Arrangement.spacedBy(10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
