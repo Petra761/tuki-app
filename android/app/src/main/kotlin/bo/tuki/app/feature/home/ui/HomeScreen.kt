@@ -1,5 +1,6 @@
 package bo.tuki.app.feature.home.ui
 
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
@@ -43,6 +44,8 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.text
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -50,7 +53,11 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import bo.tuki.app.R
+import bo.tuki.app.core.designsystem.BottomBarFollowsScroll
+import bo.tuki.app.core.designsystem.TUKI_ANIMATION_MILLIS
 import bo.tuki.app.core.designsystem.TukiTheme
+import bo.tuki.app.core.designsystem.animatedCents
+import bo.tuki.app.core.designsystem.bottomBarHeight
 import bo.tuki.app.core.offline.SyncStatusPill
 import bo.tuki.app.feature.accounts.ui.AutoFitAmount
 import bo.tuki.app.feature.categories.ui.IconTile
@@ -85,9 +92,11 @@ fun HomeScreen(
         lifecycle.addObserver(observer)
         onDispose { lifecycle.removeObserver(observer) }
     }
+    val scroll = rememberScrollState()
+    BottomBarFollowsScroll { scroll.canScrollForward }
     Column(
-        modifier.fillMaxSize().verticalScroll(rememberScrollState())
-            .padding(horizontal = 16.dp).padding(top = 20.dp, bottom = 96.dp),
+        modifier.fillMaxSize().verticalScroll(scroll)
+            .padding(horizontal = 16.dp).padding(top = 20.dp, bottom = 96.dp + bottomBarHeight),
         verticalArrangement = Arrangement.spacedBy(18.dp),
     ) {
         val current = state
@@ -166,6 +175,12 @@ private fun LoadingBlocks() {
 @Composable
 private fun BalanceCard(data: Dashboard) {
     val colors = TukiTheme.colors
+    val balance = moneyText(data.balance)
+    val balanceColor by animateColorAsState(
+        targetValue = if (data.balance < 0) colors.expenseOnHighlight else colors.textOnHighlight,
+        animationSpec = tween(TUKI_ANIMATION_MILLIS),
+        label = "balance",
+    )
     Column(
         Modifier.fillMaxWidth().background(colors.highlight, RoundedCornerShape(28.dp))
             .padding(20.dp),
@@ -173,9 +188,12 @@ private fun BalanceCard(data: Dashboard) {
     ) {
         Text(stringResource(R.string.home_balance), color = colors.secondaryOnHighlight)
         AutoFitAmount(
-            text = moneyText(data.balance),
+            text = moneyText(animatedCents(data.balance)),
             style = MaterialTheme.typography.headlineLarge.copy(fontWeight = FontWeight.Bold),
-            color = if (data.balance < 0) colors.expenseOnHighlight else colors.textOnHighlight,
+            color = balanceColor,
+            // Un lector de pantalla lee el saldo, no las cifras intermedias.
+            modifier = Modifier.clearAndSetSemantics { text = AnnotatedString(balance) },
+            fitText = balance,
         )
         AutoFitAmount(
             text = stringResource(R.string.home_net, moneyText(data.net, withPlus = true)),

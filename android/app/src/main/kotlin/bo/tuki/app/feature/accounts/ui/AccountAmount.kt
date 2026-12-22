@@ -20,13 +20,15 @@ internal fun AutoFitAmount(
     modifier: Modifier = Modifier,
     minFontSizeSp: Float = 10f,
     textAlign: TextAlign? = null,
+    // Texto con el que se elige el tamaño: el final, cuando el monto se está animando.
+    fitText: String = text,
 ) {
     BoxWithConstraints(modifier) {
         val base = style.fontSize.value
         val available = constraints.maxWidth.toFloat()
         // El ancho disponible viene en píxeles: la letra se compara en la misma unidad.
         val basePx = with(LocalDensity.current) { style.fontSize.toPx() }
-        val estimated = text.length * basePx * 0.58f
+        val estimated = fitText.length * basePx * 0.58f
         val fitted = if (available.isFinite() && available > 0f && estimated > available) {
             base * available / estimated
         } else {
