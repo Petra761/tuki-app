@@ -31,7 +31,7 @@ public sealed class SyncUseCaseTests
         );
 
     [Fact]
-    public async Task Apply_orders_account_and_category_before_movement_and_preserves_client_ids()
+    public async Task Apply_follows_the_client_order_and_preserves_client_ids()
     {
         var accountId = Guid.NewGuid();
         var categoryId = Guid.NewGuid();
@@ -41,20 +41,20 @@ public sealed class SyncUseCaseTests
         {
             new SyncOperationInput(
                 Guid.NewGuid(),
-                SyncEntityType.Movement,
+                SyncEntityType.Account,
                 SyncAction.Create,
-                movementId,
-                null,
-                null,
-                null,
-                null,
-                "expense",
-                null,
-                2_500,
-                new DateOnly(2026, 12, 22),
-                "Almuerzo",
                 accountId,
-                categoryId
+                "Billetera",
+                "cash",
+                10_000,
+                true,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null
             ),
             new SyncOperationInput(
                 Guid.NewGuid(),
@@ -75,20 +75,20 @@ public sealed class SyncUseCaseTests
             ),
             new SyncOperationInput(
                 Guid.NewGuid(),
-                SyncEntityType.Account,
+                SyncEntityType.Movement,
                 SyncAction.Create,
+                movementId,
+                null,
+                null,
+                null,
+                null,
+                "expense",
+                null,
+                2_500,
+                new DateOnly(2026, 12, 22),
+                "Almuerzo",
                 accountId,
-                "Billetera",
-                "cash",
-                10_000,
-                true,
-                null,
-                null,
-                null,
-                null,
-                null,
-                null,
-                null
+                categoryId
             ),
         };
 
@@ -200,6 +200,92 @@ public sealed class SyncUseCaseTests
         Assert.Equal("category_in_use", result.ErrorCode);
         Assert.Single(_categories.Items);
     }
+
+    [Fact]
+    public async Task Movement_registered_before_archiving_its_account_is_applied()
+    {
+        var account = ActiveAccount("Efectivo");
+        _accounts.Items.Add(account);
+        var category = ExpenseCategory("Comida");
+        _categories.Items.Add(category);
+        var movementId = Guid.NewGuid();
+
+        var outcome = await ApplyBatch.ExecuteAsync(
+            [
+                Operation(SyncEntityType.Movement, SyncAction.Create, movementId) with
+                {
+                    Type = "expense",
+                    AmountCents = 2_500,
+                    Date = new DateOnly(2026, 12, 22),
+                    AccountId = account.Id,
+                    CategoryId = category.Id,
+                },
+                Operation(SyncEntityType.Account, SyncAction.Archive, account.Id),
+            ],
+            default
+        );
+
+        Assert.All(outcome.Results, result => Assert.Equal(SyncOperationStatus.Applied, result.Status));
+        Assert.Equal(movementId, Assert.Single(_movements.Items).Id);
+        Assert.NotNull(account.ArchivedAt);
+    }
+
+    [Fact]
+    public async Task Category_deleted_after_its_last_movement_is_applied()
+    {
+        var account = ActiveAccount("Efectivo");
+        _accounts.Items.Add(account);
+        var category = ExpenseCategory("Comida");
+        _categories.Items.Add(category);
+        var movement = new Movement
+        {
+            Id = Guid.NewGuid(),
+            TenantId = _session.TenantId,
+            Type = MovementType.Expense,
+            AmountCents = 500,
+            Date = new DateOnly(2026, 12, 22),
+            AccountId = account.Id,
+            CategoryId = category.Id,
+            CreatedAt = Now,
+        };
+        _movements.Items.Add(movement);
+
+        var outcome = await ApplyBatch.ExecuteAsync(
+            [
+                Operation(SyncEntityType.Movement, SyncAction.Delete, movement.Id),
+                Operation(SyncEntityType.Category, SyncAction.Delete, category.Id),
+            ],
+            default
+        );
+
+        Assert.All(outcome.Results, result => Assert.Equal(SyncOperationStatus.Applied, result.Status));
+        Assert.Empty(_categories.Items);
+    }
+
+    private Account ActiveAccount(string name) =>
+        new()
+        {
+            Id = Guid.NewGuid(),
+            TenantId = _session.TenantId,
+            Name = name,
+            Kind = AccountKind.Cash,
+            InitialBalanceCents = 0,
+            CreatedAt = Now,
+        };
+
+    private Category ExpenseCategory(string name) =>
+        new()
+        {
+            Id = Guid.NewGuid(),
+            TenantId = _session.TenantId,
+            Name = name,
+            Type = MovementType.Expense,
+            Icon = "soup",
+            CreatedAt = Now,
+        };
+
+    private static SyncOperationInput Operation(SyncEntityType entity, SyncAction action, Guid entityId) =>
+        new(Guid.NewGuid(), entity, action, entityId, null, null, null, null, null, null, null, null, null, null, null);
 
     [Fact]
     public async Task Snapshot_includes_archived_accounts_and_all_movements()
