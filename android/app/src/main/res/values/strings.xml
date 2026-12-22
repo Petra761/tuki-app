@@ -92,6 +92,7 @@
     <string name="login_error_github_unavailable">No se pudo abrir GitHub en este dispositivo.</string>
     <string name="auth_or_continue_with">o continúa con</string>
     <string name="auth_provider_google">Google</string>
+    <string name="auth_provider_github">GitHub</string>
     <string name="auth_no_account">¿No tienes cuenta?</string>
     <string name="auth_create_account_link">Créala</string>
     <string name="auth_has_account">¿Ya tienes cuenta?</string>
@@ -103,46 +104,36 @@
     <string name="logout_dialog_title">¿Cerrar sesión?</string>
     <string name="logout_dialog_message">Tendrás que iniciar sesión otra vez para ver tus datos.</string>
 
-    <!-- Textos adicionales del diseño de bienvenida y acceso (develop). -->
-    <string name="auth_continue_google">Continuar con Google</string>
-    <string name="auth_continue_github">Continuar con GitHub</string>
-    <string name="auth_continue_email">Continuar con correo</string>
-    <string name="auth_provider_github">GitHub</string>
-    <string name="auth_provider_notice">En la app, aquí se abre %1$s.</string>
-    <string name="auth_retry_notice">En la app, aquí se vuelve a intentar.</string>
-    <string name="auth_login_title_prefix">Hola de</string>
-    <string name="auth_login_title_highlight">nuevo</string>
-    <string name="auth_login_subtitle">Entra para ver cómo van tus cuentas.</string>
-    <string name="auth_register_title_prefix">Crea tu </string>
-    <string name="auth_register_title_highlight">cuenta</string>
-    <string name="auth_field_name">Nombre</string>
-    <string name="auth_field_name_placeholder">Tu nombre</string>
-    <string name="auth_field_email">Correo</string>
-    <string name="auth_field_email_placeholder">nombre@correo.com</string>
-    <string name="auth_field_password">Contraseña</string>
-    <string name="auth_field_confirm_password">Confirmar contraseña</string>
-    <string name="auth_show_password">Mostrar contraseña</string>
-    <string name="auth_hide_password">Ocultar contraseña</string>
-    <string name="auth_submit_login">Entrar</string>
-    <string name="auth_submit_register">Crear cuenta</string>
-    <string name="auth_no_account_prompt">¿No tienes cuenta?</string>
-    <string name="auth_switch_to_register">Créala</string>
-    <string name="auth_has_account_prompt">¿Ya tienes cuenta?</string>
-    <string name="auth_error_name_required">Escribe tu nombre.</string>
-    <string name="auth_error_email_invalid">Escribe un correo válido.</string>
-    <string name="auth_error_password_required">Escribe tu contraseña.</string>
-    <string name="auth_password_min_length">Mínimo 8 caracteres.</string>
-    <string name="auth_password_ready">Contraseña lista.</string>
-    <plurals name="auth_password_chars_remaining">
-        <item quantity="one">Falta %1$d carácter.</item>
-        <item quantity="other">Faltan %1$d caracteres.</item>
-    </plurals>
-    <string name="auth_error_password_mismatch">Las contraseñas no coinciden.</string>
-    <string name="auth_error_password_confirm_required">Repite la contraseña.</string>
-    <string name="auth_password_match">Las contraseñas coinciden.</string>
-    <string name="auth_error_credentials">Correo o contraseña incorrectos.</string>
-    <string name="auth_error_no_connection">No hay conexión. Revisa tu internet.</string>
-    <string name="auth_error_email_taken">Ese correo ya tiene una cuenta.</string>
+    <!-- Más y perfil en ajustes (TK-85). -->
+    <string name="more_section_options">Opciones</string>
+    <string name="more_section_coming_soon">Próximamente</string>
+    <string name="more_option_categories">Categorías</string>
+    <string name="more_option_settings">Ajustes</string>
+    <string name="more_option_budgets">Presupuestos</string>
+    <string name="more_option_shortcuts">Atajos</string>
+    <string name="more_option_tags">Marcadores</string>
+    <string name="more_option_account_types">Tipos de cuenta</string>
+    <string name="more_option_security">Seguridad</string>
+    <string name="more_option_help">Ayuda</string>
+    <string name="more_coming_soon_notice">%1$s llega en una versión posterior.</string>
+    <string name="more_coming_soon_cd">%1$s, próximamente</string>
+    <string name="more_profile_cd">Ver mi perfil, %1$s</string>
+    <string name="more_profile_error">No pudimos cargar tu perfil. Toca para reintentar.</string>
+    <string name="profile_title">Perfil y ajustes</string>
+    <string name="profile_loading">Cargando tu perfil…</string>
+    <string name="profile_loading_slow">Está tardando más de lo normal. No cierres la app.</string>
+    <string name="profile_error_title">No pudimos cargar tu perfil</string>
+    <string name="profile_error_network">Revisa tu conexión y vuelve a intentar.</string>
+    <string name="profile_error_service">El servidor no responde ahora. Intenta de nuevo.</string>
+    <string name="profile_error_unknown">Ocurrió un problema al cargar tus datos. Intenta de nuevo.</string>
+    <string name="profile_plan_label">Plan de suscripción</string>
+    <string name="profile_plan_free">Free</string>
+    <string name="profile_theme_label">Tema</string>
+    <string name="profile_theme_system">Del sistema</string>
+    <string name="profile_currency_label">Moneda</string>
+    <string name="profile_currency_bob">Bs</string>
+    <string name="profile_version_label">Versión</string>
+    <string name="profile_fallback_name">Mi cuenta</string>
 
     <!-- TK-72: catálogo de categorías -->
     <string name="cat_title">Mis categorías</string>
