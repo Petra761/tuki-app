@@ -92,6 +92,10 @@ import androidx.compose.ui.unit.sp
 import bo.tuki.app.R
 import bo.tuki.app.core.designsystem.TukiShapes
 import bo.tuki.app.core.designsystem.TukiTheme
+import bo.tuki.app.feature.auth.data.GitHubAuthResult
+import bo.tuki.app.feature.auth.data.GitHubOAuthCallbackBus
+import bo.tuki.app.feature.auth.data.GitHubOAuthClient
+import bo.tuki.app.feature.auth.data.GitHubOAuthOrigin
 import bo.tuki.app.feature.auth.data.GoogleIdTokenClient
 import bo.tuki.app.feature.auth.domain.AuthError
 import bo.tuki.app.feature.auth.domain.RegisterValidator
@@ -111,16 +115,36 @@ fun LoginScreen(
     onBack: () -> Unit = {},
     viewModel: LoginViewModel = koinViewModel(),
     googleIdTokenClient: GoogleIdTokenClient = koinInject(),
+    gitHubOAuthClient: GitHubOAuthClient = koinInject(),
+    gitHubCallbackBus: GitHubOAuthCallbackBus = koinInject(),
 ) {
     val uiState by viewModel.uiState.collectAsState()
+    val pendingGitHubUri by gitHubCallbackBus.pendingCallbackUri.collectAsState()
     val context = LocalContext.current
     val coroutineScope = rememberCoroutineScope()
+
+    LaunchedEffect(pendingGitHubUri) {
+        if (pendingGitHubUri != null &&
+            gitHubOAuthClient.isPendingFor(GitHubOAuthOrigin.LOGIN)
+        ) {
+            val uri = gitHubCallbackBus.consume() ?: return@LaunchedEffect
+            viewModel.onGitHubAuthResult(gitHubOAuthClient.parseCallback(uri))
+        }
+    }
 
     val startGoogleSignIn: () -> Unit = {
         viewModel.clearError()
         coroutineScope.launch {
             val result = googleIdTokenClient.requestIdToken(context)
             viewModel.onGoogleCredentialResult(result)
+        }
+    }
+
+    val startGitHubSignIn: () -> Unit = {
+        viewModel.clearError()
+        val launched = gitHubOAuthClient.launchAuthorize(context, GitHubOAuthOrigin.LOGIN)
+        if (!launched) {
+            viewModel.onGitHubAuthResult(GitHubAuthResult.Unavailable)
         }
     }
 
@@ -134,6 +158,7 @@ fun LoginScreen(
         onTogglePasswordVisibility = viewModel::onTogglePasswordVisibility,
         onSwitchMode = viewModel::onSwitchMode,
         onContinueWithGoogle = startGoogleSignIn,
+        onContinueWithGitHub = startGitHubSignIn,
         onSubmit = viewModel::submit,
         onRetry = viewModel::retry,
         onFocusHandled = viewModel::onFocusHandled,
@@ -153,6 +178,7 @@ internal fun LoginScreenContent(
     onTogglePasswordVisibility: () -> Unit,
     onSwitchMode: (AuthMode) -> Unit,
     onContinueWithGoogle: () -> Unit,
+    onContinueWithGitHub: () -> Unit,
     onSubmit: () -> Unit,
     onRetry: () -> Unit,
     onFocusHandled: () -> Unit,
@@ -426,7 +452,11 @@ internal fun LoginScreenContent(
                 Spacer(modifier = Modifier.height(12.dp))
                 LoginErrorBanner(
                     error = error,
-                    onRetry = onRetry,
+                    onRetry = when (uiState.retryTarget) {
+                        AuthRetryTarget.GOOGLE -> onContinueWithGoogle
+                        AuthRetryTarget.GITHUB -> onContinueWithGitHub
+                        AuthRetryTarget.FORM -> onRetry
+                    },
                     onSwitchToLogin = { onSwitchMode(AuthMode.LOGIN) },
                 )
             }
@@ -464,32 +494,23 @@ internal fun LoginScreenContent(
 
                 Spacer(modifier = Modifier.height(10.dp))
 
-                Button(
-                    onClick = onContinueWithGoogle,
-                    enabled = !uiState.isLoading,
-                    shape = TukiShapes.pill,
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = colors.surface,
-                        contentColor = colors.text,
-                    ),
-                    elevation = ButtonDefaults.buttonElevation(0.dp, 0.dp, 0.dp, 0.dp),
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(52.dp)
-                        .border(0.5.dp, colors.border, TukiShapes.pill),
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
-                    Icon(
-                        painter = painterResource(R.drawable.ic_brand_google),
-                        contentDescription = null,
-                        modifier = Modifier.size(20.dp),
-                        tint = colors.text,
+                    SocialProviderButton(
+                        iconRes = R.drawable.ic_brand_google,
+                        label = stringResource(R.string.auth_provider_google),
+                        enabled = !uiState.isLoading,
+                        onClick = onContinueWithGoogle,
+                        modifier = Modifier.weight(1f),
                     )
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Text(
-                        text = stringResource(R.string.auth_provider_google),
-                        style = MaterialTheme.typography.labelLarge.copy(
-                            fontWeight = FontWeight.SemiBold,
-                        ),
+                    SocialProviderButton(
+                        iconRes = R.drawable.ic_brand_github,
+                        label = stringResource(R.string.auth_provider_github),
+                        enabled = !uiState.isLoading,
+                        onClick = onContinueWithGitHub,
+                        modifier = Modifier.weight(1f),
                     )
                 }
 
@@ -780,6 +801,8 @@ internal fun LoginErrorBanner(
         AuthError.EmailTaken -> R.string.login_error_email_taken
         AuthError.InvalidGoogleToken -> R.string.login_error_invalid_google_token
         AuthError.GoogleUnavailable -> R.string.login_error_google_unavailable
+        AuthError.InvalidGitHubCode -> R.string.login_error_invalid_github_code
+        AuthError.GitHubUnavailable -> R.string.login_error_github_unavailable
         AuthError.NetworkError -> R.string.login_error_network
         AuthError.ServiceUnavailable -> R.string.login_error_service_unavailable
         is AuthError.ValidationError, AuthError.UnknownError -> R.string.login_error_unknown
@@ -839,6 +862,44 @@ internal fun LoginErrorBanner(
                 )
             }
         }
+    }
+}
+
+@Composable
+private fun SocialProviderButton(
+    iconRes: Int,
+    label: String,
+    enabled: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val colors = TukiTheme.colors
+    Button(
+        onClick = onClick,
+        enabled = enabled,
+        shape = TukiShapes.pill,
+        colors = ButtonDefaults.buttonColors(
+            containerColor = colors.surface,
+            contentColor = colors.text,
+        ),
+        elevation = ButtonDefaults.buttonElevation(0.dp, 0.dp, 0.dp, 0.dp),
+        modifier = modifier
+            .height(52.dp)
+            .border(0.5.dp, colors.border, TukiShapes.pill),
+    ) {
+        Icon(
+            painter = painterResource(iconRes),
+            contentDescription = null,
+            modifier = Modifier.size(20.dp),
+            tint = colors.text,
+        )
+        Spacer(modifier = Modifier.width(8.dp))
+        Text(
+            text = label,
+            style = MaterialTheme.typography.labelLarge.copy(
+                fontWeight = FontWeight.SemiBold,
+            ),
+        )
     }
 }
 
