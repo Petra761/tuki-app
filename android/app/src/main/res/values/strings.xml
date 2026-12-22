@@ -312,6 +312,8 @@
     <string name="movement_no_accounts">Crea una cuenta en la pestaña Cuentas para poder registrar.</string>
     <string name="movement_no_categories">No tienes categorías de este tipo. Créalas en Más.</string>
     <string name="movement_date">Fecha</string>
+    <string name="movement_today">Hoy</string>
+    <string name="movement_yesterday">Ayer</string>
     <string name="movement_date_cd">Fecha: %1$s. Cambiar</string>
     <string name="movement_other_date">Otra fecha</string>
     <string name="movement_use_date">Usar esa fecha</string>
@@ -335,4 +337,22 @@
     <string name="movement_discard_message">Lo que escribiste no se guardará.</string>
     <string name="movement_discard_dismiss">Seguir editando</string>
     <string name="movement_discard_confirm">Descartar</string>
+
+    <!-- Lista de movimientos del mes (TK-76). -->
+    <string name="movements_previous_month">Mes anterior</string>
+    <string name="movements_next_month">Mes siguiente</string>
+    <string name="movements_balance">Balance</string>
+    <string name="movements_balance_of">Balance de %1$s</string>
+    <string name="movements_expense_change">Gastos %1$s %% vs %2$s</string>
+    <string name="movements_income_cd">Ingresos: %1$s</string>
+    <string name="movements_expense_cd">Gastos: %1$s</string>
+    <string name="movements_filter_all">Todos</string>
+    <string name="movements_filter_expense">Gastos</string>
+    <string name="movements_filter_income">Ingresos</string>
+    <string name="movements_remove_account_filter">Quitar el filtro de la cuenta %1$s</string>
+    <string name="movements_empty_title">Sin movimientos en este mes</string>
+    <string name="movements_empty_message">Registra el primero con el botón +.</string>
+    <string name="movements_empty_filter">Nada que mostrar con este filtro.</string>
+    <string name="movements_error_title">Sin conexión</string>
+    <string name="movements_error_message">No pudimos cargar tus movimientos. Revisa tu conexión e inténtalo de nuevo.</string>
 </resources>

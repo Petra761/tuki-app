@@ -48,7 +48,7 @@ import org.koin.androidx.compose.koinViewModel
 fun AccountsScreen(
     onOpenNewAccount: (AccountKind?) -> Unit,
     onEditAccount: (String) -> Unit,
-    onOpenMovements: () -> Unit,
+    onOpenMovements: (String) -> Unit,
     modifier: Modifier = Modifier,
     onOpenSync: () -> Unit = {},
     viewModel: AccountsViewModel = koinViewModel(),
@@ -119,7 +119,7 @@ private fun AccountsList(
     onToggleSection: (AccountKind) -> Unit,
     onOpenNewAccount: (AccountKind) -> Unit,
     onEditAccount: (String) -> Unit,
-    onOpenMovements: () -> Unit,
+    onOpenMovements: (String) -> Unit,
 ) {
     LazyVerticalGrid(
         columns = GridCells.Fixed(2),
@@ -146,7 +146,7 @@ private fun AccountsList(
                 items(items = accounts, key = { it.id }) { account ->
                     AccountTile(
                         account = account,
-                        onOpen = onOpenMovements,
+                        onOpen = { onOpenMovements(account.id) },
                         onEdit = { onEditAccount(account.id) },
                     )
                 }

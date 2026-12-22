@@ -33,6 +33,7 @@ import bo.tuki.app.core.offline.SyncCoordinator
 import bo.tuki.app.feature.auth.ui.LoginRoute
 import bo.tuki.app.feature.auth.ui.WelcomeRoute
 import bo.tuki.app.feature.home.ui.HomeRoute
+import bo.tuki.app.feature.movements.ui.MovementsRoute
 import bo.tuki.app.feature.movements.ui.NewMovementRoute
 import bo.tuki.app.feature.movements.ui.RegisterMovementSheet
 import org.koin.compose.koinInject
@@ -83,7 +84,7 @@ fun TukiApp(
             }
             // Las pilas guardadas de las pestañas conservan los ViewModels de esta cuenta:
             // se descartan para que la siguiente sesión no los recupere.
-            TopLevelDestination.entries.forEach { navController.clearBackStack(it.route) }
+            TopLevelDestination.entries.forEach { navController.clearBackStack(it.route::class) }
         }
     }
 
@@ -146,5 +147,14 @@ internal fun NavHostController.navigateToTab(destination: TopLevelDestination) {
         popUpTo<HomeRoute> { saveState = true }
         launchSingleTop = true
         restoreState = true
+    }
+}
+
+// Movimientos filtrados por una cuenta. Se abre como pestaña pero sin recuperar lo que tenía
+// antes, que sería la lista sin este filtro.
+internal fun NavHostController.navigateToMovementsOf(accountId: String) {
+    navigate(MovementsRoute(accountId)) {
+        popUpTo<HomeRoute> { saveState = true }
+        launchSingleTop = true
     }
 }

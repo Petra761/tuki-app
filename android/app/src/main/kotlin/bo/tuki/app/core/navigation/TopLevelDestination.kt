@@ -25,7 +25,7 @@ enum class TopLevelDestination(
         showsAddButton = true,
     ),
     MOVEMENTS(
-        MovementsRoute,
+        MovementsRoute(),
         R.string.nav_movements,
         R.string.title_movements,
         R.drawable.ic_list,

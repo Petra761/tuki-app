@@ -28,6 +28,7 @@ import bo.tuki.app.feature.movements.ui.MovementsRoute
 import bo.tuki.app.feature.movements.ui.MovementsScreen
 import bo.tuki.app.feature.movements.ui.NewMovementRoute
 import bo.tuki.app.feature.movements.ui.NewMovementScreen
+import bo.tuki.app.navigateToMovementsOf
 import bo.tuki.app.navigateToTab
 
 // Mapa de pantallas de la app. Cada módulo agrega aquí sus rutas; las rutas son
@@ -61,8 +62,9 @@ fun TukiNavHost(
                 onOpenSync = { navController.navigateToTab(TopLevelDestination.MORE) },
             )
         }
-        composable<MovementsRoute> {
+        composable<MovementsRoute> { entry ->
             MovementsScreen(
+                accountId = entry.toRoute<MovementsRoute>().accountId,
                 onOpenSync = { navController.navigateToTab(TopLevelDestination.MORE) },
             )
         }
@@ -74,7 +76,7 @@ fun TukiNavHost(
                 onEditAccount = { accountId ->
                     navController.navigate(EditAccountRoute(accountId)) { launchSingleTop = true }
                 },
-                onOpenMovements = { navController.navigateToTab(TopLevelDestination.MOVEMENTS) },
+                onOpenMovements = { accountId -> navController.navigateToMovementsOf(accountId) },
                 onOpenSync = { navController.navigateToTab(TopLevelDestination.MORE) },
             )
         }

@@ -18,8 +18,8 @@ private val shortMonth = DateTimeFormatter.ofPattern("LLL", spanish)
 // "Hoy", "Ayer" o "mié 9 dic"; con el año si no es el actual.
 @Composable
 internal fun dayLabel(date: LocalDate, today: LocalDate): String = when (date) {
-    today -> stringResource(R.string.home_today)
-    today.minusDays(1) -> stringResource(R.string.home_yesterday)
+    today -> stringResource(R.string.movement_today)
+    today.minusDays(1) -> stringResource(R.string.movement_yesterday)
     else -> shortDate(date, today)
 }
 
