@@ -34,6 +34,8 @@ tags:
     description: Servicio Finance.
   - name: Resumen
     description: Servicio Finance.
+  - name: Sincronización
+    description: Servicio Finance (modo offline).
 
 paths:
   /health:
@@ -598,6 +600,50 @@ paths:
         "401":
           $ref: "#/components/responses/Unauthorized"
 
+  /sync:
+    get:
+      tags: [Sincronización]
+      summary: Descargar el estado completo del tenant para modo offline
+      description: |
+        Devuelve en una sola llamada las cuentas (activas y archivadas), categorías y
+        movimientos del tenant de la sesión, junto con la hora del servidor en UTC.
+      operationId: getSyncSnapshot
+      responses:
+        "200":
+          description: Foto actual del tenant.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SyncSnapshot"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+    post:
+      tags: [Sincronización]
+      summary: Subir un lote de cambios hechos sin conexión
+      description: |
+        Procesa en orden (cuentas, categorías y movimientos) las operaciones creadas en la
+        app offline. Los `create` aceptan el UUID generado en el cliente y son idempotentes:
+        si ese `id` ya existe para el tenant, no se duplica y se informa como `applied`.
+        Al terminar devuelve el resultado de cada operación y el snapshot actualizado.
+      operationId: applySyncBatch
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SyncBatchRequest"
+      responses:
+        "200":
+          description: Resultado del lote y snapshot actualizado.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SyncBatchResponse"
+        "400":
+          $ref: "#/components/responses/ValidationError"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+
 components:
   securitySchemes:
     bearerAuth:
@@ -1014,3 +1060,105 @@ components:
                 $ref: "#/components/schemas/MovementType"
               totalCents:
                 $ref: "#/components/schemas/Cents"
+
+    SyncSnapshot:
+      type: object
+      required: [serverTime, accounts, categories, movements]
+      properties:
+        serverTime:
+          type: string
+          format: date-time
+        accounts:
+          type: array
+          items:
+            $ref: "#/components/schemas/Account"
+        categories:
+          type: array
+          items:
+            $ref: "#/components/schemas/Category"
+        movements:
+          type: array
+          items:
+            $ref: "#/components/schemas/Movement"
+
+    SyncOperation:
+      type: object
+      required: [operationId, entityType, action, entityId]
+      properties:
+        operationId:
+          type: string
+          format: uuid
+        entityType:
+          type: string
+          enum: [account, category, movement]
+        action:
+          type: string
+          enum: [create, update, delete, archive]
+        entityId:
+          type: string
+          format: uuid
+        name:
+          type: [string, "null"]
+        kind:
+          type: [string, "null"]
+        initialBalanceCents:
+          type: [integer, "null"]
+          format: int64
+        includeInTotal:
+          type: [boolean, "null"]
+        type:
+          type: [string, "null"]
+        icon:
+          type: [string, "null"]
+        amountCents:
+          type: [integer, "null"]
+          format: int64
+        date:
+          type: [string, "null"]
+          format: date
+        note:
+          type: [string, "null"]
+        accountId:
+          type: [string, "null"]
+          format: uuid
+        categoryId:
+          type: [string, "null"]
+          format: uuid
+
+    SyncBatchRequest:
+      type: object
+      required: [operations]
+      properties:
+        operations:
+          type: array
+          items:
+            $ref: "#/components/schemas/SyncOperation"
+
+    SyncOperationResult:
+      type: object
+      required: [operationId, entityId, status]
+      properties:
+        operationId:
+          type: string
+          format: uuid
+        entityId:
+          type: string
+          format: uuid
+        status:
+          type: string
+          enum: [applied, conflict, not_found, invalid]
+        errorCode:
+          type: [string, "null"]
+        message:
+          type: [string, "null"]
+
+    SyncBatchResponse:
+      type: object
+      required: [results, snapshot]
+      properties:
+        results:
+          type: array
+          items:
+            $ref: "#/components/schemas/SyncOperationResult"
+        snapshot:
+          $ref: "#/components/schemas/SyncSnapshot"

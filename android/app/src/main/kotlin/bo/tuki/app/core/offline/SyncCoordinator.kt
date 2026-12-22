@@ -1,0 +1,257 @@
+package bo.tuki.app.core.offline
+
+import androidx.room.withTransaction
+import bo.tuki.app.core.network.SessionManager
+import java.io.IOException
+import java.util.UUID
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
+import kotlinx.serialization.encodeToString
+import kotlinx.serialization.json.Json
+
+sealed interface SyncActionResult {
+    data object Success : SyncActionResult
+    data object Offline : SyncActionResult
+    data object Unauthorized : SyncActionResult
+    data class PartialConflict(val message: String) : SyncActionResult
+    data class Failed(val message: String) : SyncActionResult
+}
+
+// Coordina el estado de red, la cola local de cambios pendientes y la sincronización manual
+// contra GET/POST /api/v1/sync.
+class SyncCoordinator(
+    private val database: TukiDatabase,
+    private val syncApi: SyncApi,
+    private val connectivity: ConnectivityObserver,
+    private val sessionManager: SessionManager,
+    private val json: Json,
+    private val clock: () -> Long = System::currentTimeMillis,
+    private val scope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.IO),
+) {
+    private val accountDao = database.accountDao()
+    private val categoryDao = database.categoryDao()
+    private val movementDao = database.movementDao()
+    private val profileDao = database.profileDao()
+    private val pendingDao = database.pendingOperationDao()
+    private val metaDao = database.syncMetaDao()
+
+    private val syncMutex = Mutex()
+    private val isSyncing = MutableStateFlow(false)
+    private val runtimeError = MutableStateFlow<String?>(null)
+
+    val pendingCount: Flow<Int> = pendingDao.observeCount()
+
+    val uiState: StateFlow<SyncUiState> = combine(
+        connectivity.isOnline,
+        pendingDao.observeCount(),
+        isSyncing,
+        combine(
+            sessionManager.isSessionExpired,
+            metaDao.observe(),
+            runtimeError,
+        ) { expired, meta, error -> Triple(expired, meta, error) },
+    ) { isOnline, pending, syncing, (expired, meta, currentRuntimeError) ->
+        val error = currentRuntimeError ?: meta?.lastError
+        val light = when {
+            expired -> SyncLight.SESSION_EXPIRED
+            syncing -> SyncLight.SYNCING
+            !isOnline -> SyncLight.OFFLINE
+            error != null -> SyncLight.ERROR
+            pending > 0 -> SyncLight.PENDING
+            else -> SyncLight.ONLINE
+        }
+        SyncUiState(
+            light = light,
+            isOnline = isOnline,
+            pendingCount = pending,
+            isSyncing = syncing,
+            sessionExpired = expired,
+            lastSyncedAtMillis = meta?.lastSyncedAtMillis,
+            lastError = error,
+        )
+    }.stateIn(
+        scope = scope,
+        started = SharingStarted.Eagerly,
+        initialValue = SyncUiState(isOnline = connectivity.isOnline.value),
+    )
+
+    suspend fun currentPendingCount(): Int = withContext(Dispatchers.IO) {
+        pendingDao.count()
+    }
+
+    // Guarda un cambio en la cola local para subirlo cuando el usuario pulse "Sincronizar ahora".
+    suspend fun enqueue(operation: SyncOperationDto) = withContext(Dispatchers.IO) {
+        pendingDao.enqueue(
+            PendingOperationEntity(
+                operationId = operation.operationId,
+                entityType = operation.entityType,
+                action = operation.action,
+                entityId = operation.entityId,
+                payloadJson = json.encodeToString(operation),
+                createdAtMillis = clock(),
+            ),
+        )
+        runtimeError.value = null
+    }
+
+    fun newId(): String = UUID.randomUUID().toString()
+
+    // Descarga el snapshot inicial al iniciar sesión, sin pisar cambios pendientes del mismo usuario.
+    suspend fun pullSnapshotIfClean(): SyncActionResult = withContext(Dispatchers.IO) {
+        if (pendingDao.count() > 0) return@withContext SyncActionResult.Success
+        syncNow()
+    }
+
+    // Sincronización manual disparada por el botón de la pestaña Más.
+    suspend fun syncNow(): SyncActionResult = withContext(Dispatchers.IO) {
+        if (!connectivity.isOnline.value) {
+            return@withContext SyncActionResult.Offline
+        }
+        if (sessionManager.currentToken() == null) {
+            return@withContext SyncActionResult.Unauthorized
+        }
+
+        syncMutex.withLock {
+            isSyncing.value = true
+            runtimeError.value = null
+            try {
+                val pending = pendingDao.getAll()
+                if (pending.isEmpty()) {
+                    pullSnapshotOnly()
+                } else {
+                    pushPendingAndRefresh(pending)
+                }
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (_: IOException) {
+                val message = "No se pudo conectar con el servidor."
+                runtimeError.value = message
+                SyncActionResult.Offline
+            } catch (error: Exception) {
+                val message = error.message?.takeIf { it.isNotBlank() }
+                    ?: "No se pudo sincronizar."
+                runtimeError.value = message
+                SyncActionResult.Failed(message)
+            } finally {
+                isSyncing.value = false
+            }
+        }
+    }
+
+    private suspend fun pullSnapshotOnly(): SyncActionResult {
+        val response = syncApi.getSnapshot()
+        if (response.code() == HTTP_UNAUTHORIZED) {
+            sessionManager.onTokenRejected()
+            return SyncActionResult.Unauthorized
+        }
+        val body = response.body()
+        if (!response.isSuccessful || body == null) {
+            val message = "No se pudo descargar los datos (HTTP ${response.code()})."
+            runtimeError.value = message
+            return SyncActionResult.Failed(message)
+        }
+        replaceSnapshot(body, lastError = null)
+        return SyncActionResult.Success
+    }
+
+    private suspend fun pushPendingAndRefresh(
+        pending: List<PendingOperationEntity>,
+    ): SyncActionResult {
+        val operations = pending.map { json.decodeFromString<SyncOperationDto>(it.payloadJson) }
+        val response = syncApi.applyBatch(SyncBatchRequestDto(operations))
+        if (response.code() == HTTP_UNAUTHORIZED) {
+            sessionManager.onTokenRejected()
+            return SyncActionResult.Unauthorized
+        }
+        val body = response.body()
+        if (!response.isSuccessful || body == null) {
+            val message = "No se pudo subir los cambios (HTTP ${response.code()})."
+            runtimeError.value = message
+            return SyncActionResult.Failed(message)
+        }
+
+        val failed = body.results.filter { it.status == "conflict" || it.status == "invalid" }
+        val errorMessage = failed.firstOrNull()?.let { result ->
+            result.message?.takeIf { it.isNotBlank() }
+                ?: "Algunos cambios no se pudieron aplicar (${result.errorCode ?: result.status})."
+        }
+
+        database.withTransaction {
+            pendingDao.deleteByIds(pending.map { it.operationId })
+            applySnapshotInsideTransaction(body.snapshot, lastError = errorMessage)
+        }
+
+        return if (errorMessage != null) {
+            runtimeError.value = errorMessage
+            SyncActionResult.PartialConflict(errorMessage)
+        } else {
+            SyncActionResult.Success
+        }
+    }
+
+    private suspend fun replaceSnapshot(snapshot: SyncSnapshotDto, lastError: String?) {
+        database.withTransaction {
+            applySnapshotInsideTransaction(snapshot, lastError)
+        }
+    }
+
+    private suspend fun applySnapshotInsideTransaction(
+        snapshot: SyncSnapshotDto,
+        lastError: String?,
+    ) {
+        movementDao.clear()
+        categoryDao.clear()
+        accountDao.clear()
+        accountDao.upsertAll(snapshot.accounts.map { it.toEntity() })
+        categoryDao.upsertAll(snapshot.categories.map { it.toEntity() })
+        movementDao.upsertAll(snapshot.movements.map { it.toEntity() })
+        val previous = metaDao.get()
+        metaDao.save(
+            SyncMetaEntity(
+                id = 1,
+                lastSyncedAtMillis = clock(),
+                lastError = lastError,
+                lastUserId = previous?.lastUserId,
+            ),
+        )
+    }
+
+    // Borra toda la caché local y los cambios pendientes (cerrar sesión o cambiar de usuario).
+    suspend fun clearLocalData() = withContext(Dispatchers.IO) {
+        syncMutex.withLock {
+            database.withTransaction {
+                pendingDao.clear()
+                movementDao.clear()
+                categoryDao.clear()
+                accountDao.clear()
+                profileDao.clear()
+                metaDao.clear()
+            }
+            runtimeError.value = null
+        }
+    }
+
+    fun clearLocalDataAsync() {
+        scope.launch { clearLocalData() }
+    }
+
+    fun pullSnapshotAsync() {
+        scope.launch { pullSnapshotIfClean() }
+    }
+
+    private companion object {
+        const val HTTP_UNAUTHORIZED = 401
+    }
+}

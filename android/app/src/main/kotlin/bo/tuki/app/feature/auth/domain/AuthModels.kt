@@ -16,6 +16,10 @@ sealed interface AuthError {
 
     data object GoogleUnavailable : AuthError
 
+    data object InvalidGitHubCode : AuthError
+
+    data object GitHubUnavailable : AuthError
+
     data class ValidationError(val fieldErrors: Map<String, List<String>> = emptyMap()) : AuthError
 
     data object ServiceUnavailable : AuthError

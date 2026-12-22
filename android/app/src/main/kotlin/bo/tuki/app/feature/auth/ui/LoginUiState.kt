@@ -36,6 +36,7 @@ enum class LoginFocusTarget {
 enum class AuthRetryTarget {
     FORM,
     GOOGLE,
+    GITHUB,
 }
 
 data class LoginUiState(

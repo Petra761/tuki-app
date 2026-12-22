@@ -1,4 +1,4 @@
-package bo.tuki.app.feature.accounts.ui
+﻿package bo.tuki.app.feature.accounts.ui
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -36,6 +36,7 @@ import androidx.compose.ui.unit.dp
 import bo.tuki.app.R
 import bo.tuki.app.core.designsystem.TukiShapes
 import bo.tuki.app.core.designsystem.TukiTheme
+import bo.tuki.app.core.offline.SyncStatusPill
 import bo.tuki.app.feature.accounts.domain.AccountKind
 import bo.tuki.app.feature.accounts.domain.MoneyCents
 import org.koin.androidx.compose.koinViewModel
@@ -47,6 +48,7 @@ fun AccountsScreen(
     onOpenNewAccount: (AccountKind?) -> Unit,
     onEditAccount: (String) -> Unit,
     onOpenMovements: () -> Unit,
+    onOpenSync: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: AccountsViewModel = koinViewModel(),
 ) {
@@ -54,7 +56,10 @@ fun AccountsScreen(
     val error = state.error
 
     Column(modifier = modifier.fillMaxSize()) {
-        AccountsHeader(onAdd = { onOpenNewAccount(null) })
+        AccountsHeader(
+            onAdd = { onOpenNewAccount(null) },
+            onOpenSync = onOpenSync,
+        )
         when {
             state.isLoading -> AccountsSkeleton()
 
@@ -62,24 +67,26 @@ fun AccountsScreen(
 
             state.accounts.isEmpty() -> AccountsEmptyState(onCreate = { onOpenNewAccount(null) })
 
-            else -> AccountsList(
-                state = state,
-                onToggleSection = viewModel::onToggleSection,
-                onOpenNewAccount = onOpenNewAccount,
-                onEditAccount = onEditAccount,
-                onOpenMovements = onOpenMovements,
-            )
+            else ->
+                AccountsList(
+                    state = state,
+                    onToggleSection = viewModel::onToggleSection,
+                    onOpenNewAccount = onOpenNewAccount,
+                    onEditAccount = onEditAccount,
+                    onOpenMovements = onOpenMovements,
+                )
         }
     }
 }
 
 @Composable
-private fun AccountsHeader(onAdd: () -> Unit) {
+private fun AccountsHeader(onAdd: () -> Unit, onOpenSync: () -> Unit) {
     val colors = TukiTheme.colors
     Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 16.dp),
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 16.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(
@@ -89,11 +96,13 @@ private fun AccountsHeader(onAdd: () -> Unit) {
             color = colors.text,
         )
         Spacer(modifier = Modifier.weight(1f))
+        SyncStatusPill(onClick = onOpenSync)
         IconButton(
             onClick = onAdd,
-            modifier = Modifier
-                .size(48.dp)
-                .border(width = 0.5.dp, color = colors.border, shape = CircleShape),
+            modifier =
+                Modifier
+                    .size(48.dp)
+                    .border(width = 0.5.dp, color = colors.border, shape = CircleShape),
         ) {
             Icon(
                 painter = painterResource(R.drawable.ic_plus),
@@ -155,12 +164,13 @@ private fun BalanceHero(totalBalanceCents: Long) {
     val colors = TukiTheme.colors
     val amount = MoneyCents.format(totalBalanceCents, stringResource(R.string.currency_symbol))
     Box(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(TukiShapes.highlightCard)
-            .background(colors.highlight)
-            .border(width = 0.5.dp, color = colors.border, shape = TukiShapes.highlightCard)
-            .padding(18.dp),
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .clip(TukiShapes.highlightCard)
+                .background(colors.highlight)
+                .border(width = 0.5.dp, color = colors.border, shape = TukiShapes.highlightCard)
+                .padding(18.dp),
     ) {
         Column {
             Text(
@@ -172,11 +182,12 @@ private fun BalanceHero(totalBalanceCents: Long) {
             AutoFitAmount(
                 text = amount,
                 style = MaterialTheme.typography.displayMedium,
-                color = if (totalBalanceCents < 0) {
-                    colors.expenseOnHighlight
-                } else {
-                    colors.textOnHighlight
-                },
+                color =
+                    if (totalBalanceCents < 0) {
+                        colors.expenseOnHighlight
+                    } else {
+                        colors.textOnHighlight
+                    },
             )
         }
     }

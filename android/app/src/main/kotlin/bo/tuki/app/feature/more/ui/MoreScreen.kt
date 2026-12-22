@@ -27,6 +27,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -54,8 +55,12 @@ import bo.tuki.app.R
 import bo.tuki.app.core.designsystem.TukiShapes
 import bo.tuki.app.core.designsystem.TukiTabHeader
 import bo.tuki.app.core.designsystem.TukiTheme
+import bo.tuki.app.core.offline.SyncCoordinator
+import bo.tuki.app.core.offline.SyncStatusPill
+import kotlinx.coroutines.launch
 import kotlinx.serialization.Serializable
 import org.koin.androidx.compose.koinViewModel
+import org.koin.compose.koinInject
 
 // Ruta de la pestaña Más en la navegación.
 @Serializable
@@ -65,16 +70,23 @@ data object MoreRoute
 fun MoreScreen(
     modifier: Modifier = Modifier,
     viewModel: MoreViewModel = koinViewModel(),
+    syncCoordinator: SyncCoordinator = koinInject(),
     onCategories: () -> Unit = {},
     onProfile: () -> Unit = {},
+    onReLogin: () -> Unit = {},
 ) {
     val colors = TukiTheme.colors
     val profileState by viewModel.profileState.collectAsState()
+    val syncState by syncCoordinator.uiState.collectAsState()
+    val scope = rememberCoroutineScope()
     var showLogoutDialog by rememberSaveable { mutableStateOf(false) }
     var selectedComingSoonLabelRes by rememberSaveable { mutableStateOf<Int?>(null) }
 
     Column(modifier = modifier.fillMaxSize()) {
-        TukiTabHeader(title = stringResource(R.string.title_more))
+        TukiTabHeader(
+            title = stringResource(R.string.title_more),
+            trailing = { SyncStatusPill(onClick = {}) },
+        )
 
         Column(
             modifier = Modifier
@@ -87,6 +99,19 @@ fun MoreScreen(
                 state = profileState,
                 onClick = onProfile,
                 onRetry = viewModel::retryProfile,
+            )
+
+            Spacer(modifier = Modifier.height(12.dp))
+
+            MoreSyncCard(
+                state = syncState,
+                onSyncNow = {
+                    scope.launch {
+                        syncCoordinator.syncNow()
+                        viewModel.retryProfile()
+                    }
+                },
+                onReLogin = onReLogin,
             )
 
             Spacer(modifier = Modifier.height(16.dp))
@@ -180,6 +205,7 @@ fun MoreScreen(
 
     if (showLogoutDialog) {
         LogoutConfirmationDialog(
+            pendingChanges = syncState.pendingCount,
             onDismiss = { showLogoutDialog = false },
             onConfirm = {
                 showLogoutDialog = false

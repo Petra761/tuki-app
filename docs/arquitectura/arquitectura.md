@@ -92,7 +92,9 @@ Un interruptor por variable de entorno exige sesión en el Gateway: `Gateway__Re
 
 ## App Android
 
-Compose, un solo módulo Gradle, paquetes por función (`feature/<nombre>/{domain,data,ui}`), Koin, Retrofit y sin base local. `domain` es Kotlin puro. Las pantallas hablan con un `ViewModel`, que llama a casos de uso. El contrato de API (OpenAPI) se publica antes de cada módulo y la app usa repositorios falsos hasta que el endpoint exista.
+Compose, un solo módulo Gradle, paquetes por función (`feature/<nombre>/{domain,data,ui}`), Koin, Retrofit y base local Room para modo offline con sincronización manual mediante `/api/v1/sync`. `domain` es Kotlin puro. Las pantallas hablan con un `ViewModel`, que llama a casos de uso. El contrato de API (OpenAPI) se publica antes de cada módulo y la app usa repositorios falsos hasta que el endpoint exista.
+
+> **Decisión del 22-12-2026:** se habilita Room en Android y el endpoint aditivo `/api/v1/sync` en `Tuki.Finance` (con consentimiento de Herberth) para trabajar sin conexión y sincronizar manualmente desde la pestaña Más.
 
 ## Despliegue
 

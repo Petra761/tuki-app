@@ -2,6 +2,7 @@
 
 import android.app.Application
 import bo.tuki.app.core.network.networkModule
+import bo.tuki.app.core.offline.offlineModule
 import bo.tuki.app.feature.accounts.data.accountsModule
 import bo.tuki.app.feature.auth.data.authModule
 import bo.tuki.app.feature.categories.data.categoriesModule
@@ -19,6 +20,7 @@ class TukiApplication : Application() {
             androidContext(this@TukiApplication)
             modules(
                 networkModule,
+                offlineModule,
                 authModule,
                 accountsModule,
                 categoriesModule,

@@ -31,9 +31,24 @@ class SharedPreferencesSessionStorage(context: Context) : SessionStorage {
             .apply()
     }
 
+    override fun saveLastUserId(userId: String) {
+        preferences.edit()
+            .putString(KEY_LAST_USER_ID, userId)
+            .apply()
+    }
+
+    override fun getLastUserId(): String? = preferences.getString(KEY_LAST_USER_ID, null)
+
+    override fun clearLastUserId() {
+        preferences.edit()
+            .remove(KEY_LAST_USER_ID)
+            .apply()
+    }
+
     private companion object {
         const val PREFS_NAME = "tuki_session"
         const val KEY_ACCESS_TOKEN = "access_token"
         const val KEY_EXPIRES_AT_MILLIS = "expires_at_millis"
+        const val KEY_LAST_USER_ID = "last_user_id"
     }
 }

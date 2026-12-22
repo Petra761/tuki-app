@@ -29,7 +29,7 @@ class AuthInterceptor(private val sessionManager: SessionManager) : Interceptor 
 
         // Un 401 en /auth/login significa credenciales incorrectas, no sesión vencida.
         if (response.code == HTTP_UNAUTHORIZED && !isAuthRoute) {
-            sessionManager.clearSession()
+            sessionManager.onTokenRejected()
         }
 
         return response

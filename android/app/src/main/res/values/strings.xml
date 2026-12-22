@@ -1,21 +1,21 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Tuki</string>
 
     <!-- Etiquetas de la barra inferior. "Movim." va abreviado por espacio, como en el
-         prototipo; el lector de pantalla dice el título completo. -->
+         prototipo; el lector de pantalla dice el tÃ­tulo completo. -->
     <string name="nav_home">Inicio</string>
     <string name="nav_movements">Movim.</string>
     <string name="nav_accounts">Cuentas</string>
-    <string name="nav_more">Más</string>
+    <string name="nav_more">MÃ¡s</string>
 
-    <!-- Títulos de las pantallas principales. -->
+    <!-- TÃ­tulos de las pantallas principales. -->
     <string name="title_home">Inicio</string>
     <string name="title_movements">Movimientos</string>
     <string name="title_accounts">Cuentas</string>
-    <string name="title_more">Más</string>
+    <string name="title_more">MÃ¡s</string>
 
-    <!-- Botón + y hoja para elegir qué registrar. -->
+    <!-- BotÃ³n + y hoja para elegir quÃ© registrar. -->
     <string name="action_register_movement">Registrar movimiento</string>
     <string name="register_movement_title">Registrar</string>
     <string name="movement_expense">Gasto</string>
@@ -28,41 +28,42 @@
     <string name="action_close">Cerrar</string>
     <string name="action_retry">Reintentar</string>
 
-    <!-- Pantalla de acceso (correo y contraseña). -->
+    <!-- Pantalla de acceso (correo y contraseÃ±a). -->
     <string name="login_title_prefix">Hola de</string>
     <string name="login_title_highlight">nuevo</string>
-    <string name="login_subtitle">Entra para ver cómo van tus cuentas.</string>
+    <string name="login_subtitle">Entra para ver cÃ³mo van tus cuentas.</string>
     <string name="login_email_label">Correo</string>
     <string name="login_email_placeholder">nombre@correo.com</string>
-    <string name="login_email_valid">Correo válido</string>
-    <string name="login_password_label">Contraseña</string>
-    <string name="login_password_show">Mostrar contraseña</string>
-    <string name="login_password_hide">Ocultar contraseña</string>
+    <string name="login_email_valid">Correo vÃ¡lido</string>
+    <string name="login_password_label">ContraseÃ±a</string>
+    <string name="login_password_show">Mostrar contraseÃ±a</string>
+    <string name="login_password_hide">Ocultar contraseÃ±a</string>
     <string name="login_submit">Entrar</string>
 
-    <!-- Validación y errores del acceso. -->
-    <string name="login_error_email_invalid">Escribe un correo válido.</string>
-    <string name="login_error_password_empty">Escribe tu contraseña.</string>
-    <string name="login_error_invalid_credentials">Correo o contraseña incorrectos.</string>
-    <string name="login_error_network">No hay conexión. Revisa tu internet.</string>
+    <!-- ValidaciÃ³n y errores del acceso. -->
+    <string name="login_error_email_invalid">Escribe un correo vÃ¡lido.</string>
+    <string name="login_error_password_empty">Escribe tu contraseÃ±a.</string>
+    <string name="login_error_invalid_credentials">Correo o contraseÃ±a incorrectos.</string>
+    <string name="login_error_network">No hay conexiÃ³n. Revisa tu internet.</string>
     <string name="login_error_service_unavailable">El servidor no responde ahora. Intenta de nuevo.</string>
-    <string name="login_error_unknown">No se pudo iniciar sesión. Intenta de nuevo.</string>
+    <string name="login_error_unknown">No se pudo iniciar sesiÃ³n. Intenta de nuevo.</string>
 
-    <!-- Espera al iniciar sesión. -->
-    <string name="login_loading_title">Iniciando sesión…</string>
+    <!-- Espera al iniciar sesiÃ³n. -->
+    <string name="login_loading_title">Iniciando sesiÃ³nâ€¦</string>
     <string name="login_loading_hint">Esto puede tardar unos segundos.</string>
-    <string name="login_loading_slow_hint">Está tardando más de lo normal. No cierres la app.</string>
+    <string name="login_loading_slow_hint">EstÃ¡ tardando mÃ¡s de lo normal. No cierres la app.</string>
 
-    <!-- Bienvenida (pantalla sin sesión). -->
+    <!-- Bienvenida (pantalla sin sesiÃ³n). -->
     <string name="welcome_title">Tu dinero claro,\nen un solo lugar</string>
-    <string name="welcome_subtitle">Anota gastos e ingresos y mira cuánto tienes en cada cuenta.</string>
+    <string name="welcome_subtitle">Anota gastos e ingresos y mira cuÃ¡nto tienes en cada cuenta.</string>
     <string name="welcome_continue_google">Continuar con Google</string>
+    <string name="welcome_continue_github">Continuar con GitHub</string>
     <string name="welcome_continue_email">Continuar con correo</string>
     <string name="welcome_card_cash">Efectivo</string>
     <string name="welcome_card_cash_amount">Bs 450,00</string>
     <string name="welcome_card_wallet">Billetera</string>
     <string name="welcome_card_wallet_amount">Bs 3.200,40</string>
-    <string name="welcome_card_debit">Débito</string>
+    <string name="welcome_card_debit">DÃ©bito</string>
     <string name="welcome_card_debit_amount">Bs 1.850,00</string>
 
     <!-- Registro y acceso con Google (TK-62). -->
@@ -71,39 +72,42 @@
     <string name="register_title_highlight">cuenta</string>
     <string name="register_name_label">Nombre</string>
     <string name="register_name_placeholder">Tu nombre</string>
-    <string name="register_confirm_password_label">Confirmar contraseña</string>
+    <string name="register_confirm_password_label">Confirmar contraseÃ±a</string>
     <string name="register_submit">Crear cuenta</string>
-    <string name="register_loading_title">Creando cuenta…</string>
-    <string name="register_password_min">Mínimo 8 caracteres.</string>
-    <string name="register_password_missing_one">Falta 1 carácter.</string>
+    <string name="register_loading_title">Creando cuentaâ€¦</string>
+    <string name="register_password_min">MÃ­nimo 8 caracteres.</string>
+    <string name="register_password_missing_one">Falta 1 carÃ¡cter.</string>
     <string name="register_password_missing_many">Faltan %1$d caracteres.</string>
-    <string name="register_password_ready">Contraseña lista.</string>
-    <string name="register_password_match">Las contraseñas coinciden.</string>
+    <string name="register_password_ready">ContraseÃ±a lista.</string>
+    <string name="register_password_match">Las contraseÃ±as coinciden.</string>
     <string name="login_error_name_empty">Escribe tu nombre.</string>
     <string name="login_error_name_too_long">El nombre admite hasta 50 caracteres.</string>
     <string name="login_error_password_short">Usa al menos 8 caracteres.</string>
-    <string name="login_error_confirm_empty">Repite la contraseña.</string>
-    <string name="login_error_confirm_mismatch">Las contraseñas no coinciden.</string>
+    <string name="login_error_confirm_empty">Repite la contraseÃ±a.</string>
+    <string name="login_error_confirm_mismatch">Las contraseÃ±as no coinciden.</string>
     <string name="login_error_email_taken">Ese correo ya tiene una cuenta.</string>
-    <string name="login_error_invalid_google_token">Google no validó el inicio de sesión.</string>
+    <string name="login_error_invalid_google_token">Google no validÃ³ el inicio de sesiÃ³n.</string>
     <string name="login_error_google_unavailable">No se pudo usar Google en este dispositivo.</string>
-    <string name="auth_or_continue_with">o continúa con</string>
+    <string name="login_error_invalid_github_code">GitHub no validÃ³ el inicio de sesiÃ³n o tu cuenta no tiene correo verificado.</string>
+    <string name="login_error_github_unavailable">No se pudo abrir GitHub en este dispositivo.</string>
+    <string name="auth_or_continue_with">o continÃºa con</string>
     <string name="auth_provider_google">Google</string>
-    <string name="auth_no_account">¿No tienes cuenta?</string>
-    <string name="auth_create_account_link">Créala</string>
-    <string name="auth_has_account">¿Ya tienes cuenta?</string>
+    <string name="auth_provider_github">GitHub</string>
+    <string name="auth_no_account">Â¿No tienes cuenta?</string>
+    <string name="auth_create_account_link">CrÃ©ala</string>
+    <string name="auth_has_account">Â¿Ya tienes cuenta?</string>
     <string name="auth_sign_in_link">Entra</string>
     <string name="auth_switch_to_login">Entrar</string>
 
-    <!-- Cerrar sesión en Más (TK-64 / TK-62). -->
-    <string name="action_logout">Cerrar sesión</string>
-    <string name="logout_dialog_title">¿Cerrar sesión?</string>
-    <string name="logout_dialog_message">Tendrás que iniciar sesión otra vez para ver tus datos.</string>
+    <!-- Cerrar sesiÃ³n en MÃ¡s (TK-64 / TK-62). -->
+    <string name="action_logout">Cerrar sesiÃ³n</string>
+    <string name="logout_dialog_title">Â¿Cerrar sesiÃ³n?</string>
+    <string name="logout_dialog_message">TendrÃ¡s que iniciar sesiÃ³n otra vez para ver tus datos.</string>
 
-    <!-- Más y perfil en ajustes (TK-85). -->
+    <!-- MÃ¡s y perfil en ajustes (TK-85). -->
     <string name="more_section_options">Opciones</string>
-    <string name="more_section_coming_soon">Próximamente</string>
-    <string name="more_option_categories">Categorías</string>
+    <string name="more_section_coming_soon">PrÃ³ximamente</string>
+    <string name="more_option_categories">CategorÃ­as</string>
     <string name="more_option_settings">Ajustes</string>
     <string name="more_option_budgets">Presupuestos</string>
     <string name="more_option_shortcuts">Atajos</string>
@@ -111,55 +115,55 @@
     <string name="more_option_account_types">Tipos de cuenta</string>
     <string name="more_option_security">Seguridad</string>
     <string name="more_option_help">Ayuda</string>
-    <string name="more_coming_soon_notice">%1$s llega en una versión posterior.</string>
-    <string name="more_coming_soon_cd">%1$s, próximamente</string>
+    <string name="more_coming_soon_notice">%1$s llega en una versiÃ³n posterior.</string>
+    <string name="more_coming_soon_cd">%1$s, prÃ³ximamente</string>
     <string name="more_profile_cd">Ver mi perfil, %1$s</string>
     <string name="more_profile_error">No pudimos cargar tu perfil. Toca para reintentar.</string>
     <string name="profile_title">Perfil y ajustes</string>
-    <string name="profile_loading">Cargando tu perfil…</string>
-    <string name="profile_loading_slow">Está tardando más de lo normal. No cierres la app.</string>
+    <string name="profile_loading">Cargando tu perfilâ€¦</string>
+    <string name="profile_loading_slow">EstÃ¡ tardando mÃ¡s de lo normal. No cierres la app.</string>
     <string name="profile_error_title">No pudimos cargar tu perfil</string>
-    <string name="profile_error_network">Revisa tu conexión y vuelve a intentar.</string>
+    <string name="profile_error_network">Revisa tu conexiÃ³n y vuelve a intentar.</string>
     <string name="profile_error_service">El servidor no responde ahora. Intenta de nuevo.</string>
-    <string name="profile_error_unknown">Ocurrió un problema al cargar tus datos. Intenta de nuevo.</string>
-    <string name="profile_plan_label">Plan de suscripción</string>
+    <string name="profile_error_unknown">OcurriÃ³ un problema al cargar tus datos. Intenta de nuevo.</string>
+    <string name="profile_plan_label">Plan de suscripciÃ³n</string>
     <string name="profile_plan_free">Free</string>
     <string name="profile_theme_label">Tema</string>
     <string name="profile_theme_system">Del sistema</string>
     <string name="profile_currency_label">Moneda</string>
     <string name="profile_currency_bob">Bs</string>
-    <string name="profile_version_label">Versión</string>
+    <string name="profile_version_label">VersiÃ³n</string>
     <string name="profile_fallback_name">Mi cuenta</string>
 
-    <!-- TK-72: catálogo de categorías -->
-    <string name="cat_title">Mis categorías</string>
-    <string name="cat_new">Nueva categoría</string>
-    <string name="cat_edit">Editar categoría</string>
-    <string name="cat_empty">Sin categorías</string>
-    <string name="cat_start">Crea tu primera categoría para clasificar tus movimientos.</string>
+    <!-- TK-72: catÃ¡logo de categorÃ­as -->
+    <string name="cat_title">Mis categorÃ­as</string>
+    <string name="cat_new">Nueva categorÃ­a</string>
+    <string name="cat_edit">Editar categorÃ­a</string>
+    <string name="cat_empty">Sin categorÃ­as</string>
+    <string name="cat_start">Crea tu primera categorÃ­a para clasificar tus movimientos.</string>
     <string name="cat_expense">Gastos</string>
     <string name="cat_income">Ingresos</string>
     <string name="cat_name">Nombre</string>
-    <string name="cat_icon">Ícono</string>
+    <string name="cat_icon">Ãcono</string>
     <string name="cat_save">Guardar</string>
-    <string name="cat_delete">Eliminar categoría</string>
+    <string name="cat_delete">Eliminar categorÃ­a</string>
     <string name="cat_discard">Descartar cambios</string>
-    <string name="cat_discard_text">Si sales ahora, perderás los cambios sin guardar.</string>
-    <string name="cat_delete_text">¿Quieres eliminar «%1$s»? Esta acción no se puede deshacer.</string>
-    <string name="cat_blocked">Esta categoría tiene movimientos</string>
+    <string name="cat_discard_text">Si sales ahora, perderÃ¡s los cambios sin guardar.</string>
+    <string name="cat_delete_text">Â¿Quieres eliminar Â«%1$sÂ»? Esta acciÃ³n no se puede deshacer.</string>
+    <string name="cat_blocked">Esta categorÃ­a tiene movimientos</string>
     <string name="cat_blocked_text">No se puede eliminar porque tiene movimientos asociados.</string>
-    <string name="cat_invalid">Escribe un nombre de 1 a 30 caracteres y selecciona un ícono.</string>
-    <string name="cat_duplicate">Ya existe una categoría con ese nombre para este tipo.</string>
-    <string name="cat_missing">La categoría ya no está disponible. Cierra el formulario para actualizar la lista.</string>
-    <string name="cat_network">Sin conexión. Revisa tu internet y vuelve a intentarlo.</string>
-    <string name="cat_error">No se pudo completar la operación. Vuelve a intentarlo.</string>
-    <string name="cat_progress">Procesando…</string>
-    <string name="cat_slow">Está tardando más de lo habitual…</string>
+    <string name="cat_invalid">Escribe un nombre de 1 a 30 caracteres y selecciona un Ã­cono.</string>
+    <string name="cat_duplicate">Ya existe una categorÃ­a con ese nombre para este tipo.</string>
+    <string name="cat_missing">La categorÃ­a ya no estÃ¡ disponible. Cierra el formulario para actualizar la lista.</string>
+    <string name="cat_network">Sin conexiÃ³n. Revisa tu internet y vuelve a intentarlo.</string>
+    <string name="cat_error">No se pudo completar la operaciÃ³n. Vuelve a intentarlo.</string>
+    <string name="cat_progress">Procesandoâ€¦</string>
+    <string name="cat_slow">EstÃ¡ tardando mÃ¡s de lo habitualâ€¦</string>
     <string name="cat_ok">Entendido</string>
     <string name="cat_type">Tipo</string>
     <string name="cat_limit">%1$d/30</string>
     <string name="cat_icon_soup">Comida</string>
-    <string name="cat_icon_coffee">Café</string>
+    <string name="cat_icon_coffee">CafÃ©</string>
     <string name="cat_icon_shopping_cart">Compras del mercado</string>
     <string name="cat_icon_bus">Transporte</string>
     <string name="cat_icon_car">Auto</string>
@@ -205,8 +209,8 @@
     <string name="accounts_you_owe">Le debes</string>
     <string name="accounts_excluded_from_total">No cuenta en el total</string>
     <string name="accounts_edit_account">Editar cuenta</string>
-    <string name="accounts_tile_description">%1, saldo %2. Ver movimientos</string>
-    <string name="accounts_person_tile_description">%1, %2 %3. Ver movimientos</string>
+    <string name="accounts_tile_description">%1$s, saldo %2$s. Ver movimientos</string>
+    <string name="accounts_person_tile_description">%1$s, %2$s %3$s. Ver movimientos</string>
     <string name="accounts_empty_title">Todavía no tienes cuentas</string>
     <string name="accounts_empty_message">Crea la primera para empezar a registrar tu dinero.</string>
     <string name="accounts_create_first">Crear cuenta</string>
@@ -226,7 +230,7 @@
     <string name="account_category_person">Persona</string>
     <string name="account_name_label">Nombre</string>
     <string name="account_person_name_label">Nombre de la persona</string>
-    <string name="account_name_counter">%1/50</string>
+    <string name="account_name_counter">%1$d/50</string>
     <string name="account_name_placeholder_cash">Ej. Ahorro en casa</string>
     <string name="account_name_placeholder_card">Ej. Débito BNB</string>
     <string name="account_name_placeholder_wallet">Ej. Billetera 1</string>
@@ -249,8 +253,8 @@
     <string name="account_balance_readonly_note">El saldo cambia solo con movimientos.</string>
     <string name="account_archived_label">Cuenta archivada</string>
     <string name="account_archive">Archivar cuenta</string>
-    <string name="account_archive_dialog_title">¿Archivar %1</string>
-    <string name="account_archive_dialog_message">Dejará de aparecer en tus cuentas. Su saldo de %1 dejará de contar en el balance. Sus movimientos se conservan.</string>
+    <string name="account_archive_dialog_title">¿Archivar %1$s?</string>
+    <string name="account_archive_dialog_message">Dejará de aparecer en tus cuentas. Su saldo de %1$s dejará de contar en el balance. Sus movimientos se conservan.</string>
     <string name="account_archive_dialog_confirm">Archivar</string>
     <string name="account_discard_dialog_title">¿Descartar los cambios?</string>
     <string name="account_discard_dialog_message">La cuenta quedará como estaba.</string>
@@ -267,4 +271,33 @@
     <string name="account_error_unknown">No se pudo guardar. Intenta de nuevo.</string>
     <string name="account_preview_generic">Tu cuenta</string>
     <string name="account_preview_person">Nombre</string>
+
+    <!-- Estado de conexión y sincronización manual (modo offline). -->
+    <string name="sync_status_online">En línea · Al día</string>
+    <string name="sync_status_offline">Sin conexión</string>
+    <string name="sync_status_syncing">Sincronizando…</string>
+    <string name="sync_status_expired">Sesión vencida</string>
+    <string name="sync_status_error">Error al sincronizar</string>
+    <string name="sync_badge_online">Al día</string>
+    <string name="sync_badge_offline">Offline</string>
+    <string name="sync_badge_syncing">Sinc.</string>
+    <string name="sync_badge_expired">Vencida</string>
+    <string name="sync_badge_error">Error</string>
+    <string name="sync_badge_pending">%1$d pend.</string>
+    <string name="sync_badge_cd">Estado de conexión: %1$s. Toca para abrir sincronización.</string>
+    <string name="sync_card_title">Sincronización</string>
+    <string name="sync_last_time">Última sincronización: %1$s</string>
+    <string name="sync_never">Aún no sincronizado</string>
+    <string name="sync_action_now">Sincronizar ahora</string>
+    <string name="sync_action_now_count">Sincronizar ahora (%1$d)</string>
+    <string name="sync_action_refresh">Actualizar datos</string>
+    <string name="sync_action_retry">Reintentar</string>
+    <string name="sync_action_offline">Esperando conexión</string>
+    <string name="sync_action_relogin">Iniciar sesión para sincronizar</string>
+    <string name="sync_expired_hint">Tus cambios locales siguen guardados. Inicia sesión para subirlos.</string>
+    <string name="sync_logout_pending_warning">Tienes %1$d cambios sin sincronizar. Si cierras sesión, se perderán.</string>
+    <plurals name="sync_pending_count">
+        <item quantity="one">%1$d cambio pendiente</item>
+        <item quantity="other">%1$d cambios pendientes</item>
+    </plurals>
 </resources>

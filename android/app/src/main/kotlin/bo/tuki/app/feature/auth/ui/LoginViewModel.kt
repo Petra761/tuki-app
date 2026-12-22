@@ -2,11 +2,13 @@ package bo.tuki.app.feature.auth.ui
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import bo.tuki.app.feature.auth.data.GitHubAuthResult
 import bo.tuki.app.feature.auth.data.GoogleCredentialResult
 import bo.tuki.app.feature.auth.domain.AuthError
 import bo.tuki.app.feature.auth.domain.LoginResult
 import bo.tuki.app.feature.auth.domain.LoginUseCase
 import bo.tuki.app.feature.auth.domain.LoginValidator
+import bo.tuki.app.feature.auth.domain.LoginWithGitHubUseCase
 import bo.tuki.app.feature.auth.domain.LoginWithGoogleUseCase
 import bo.tuki.app.feature.auth.domain.RegisterUseCase
 import bo.tuki.app.feature.auth.domain.RegisterValidator
@@ -18,13 +20,14 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-// Coordina la validación y el envío en modo Entrar, Crear cuenta y Google.
+// Coordina la validación y el envío en modo Entrar, Crear cuenta, Google y GitHub.
 class LoginViewModel(
     private val loginUseCase: LoginUseCase,
     private val coroutineScope: CoroutineScope? = null,
     private val slowLoadingDelayMillis: Long = SLOW_LOADING_DELAY_MILLIS,
     private val registerUseCase: RegisterUseCase? = null,
     private val loginWithGoogleUseCase: LoginWithGoogleUseCase? = null,
+    private val loginWithGitHubUseCase: LoginWithGitHubUseCase? = null,
 ) : ViewModel() {
     private val scope: CoroutineScope
         get() = coroutineScope ?: viewModelScope
@@ -181,6 +184,43 @@ class LoginViewModel(
             retryTarget = AuthRetryTarget.GOOGLE,
             markFormAttempted = false,
         ) { useCase(idToken) }
+    }
+
+    fun onGitHubAuthResult(result: GitHubAuthResult) {
+        when (result) {
+            is GitHubAuthResult.Success -> signInWithGitHub(result.code, result.redirectUri)
+
+            GitHubAuthResult.Cancelled -> Unit
+
+            GitHubAuthResult.Unavailable -> {
+                _uiState.update { state ->
+                    state.copy(
+                        isLoading = false,
+                        error = AuthError.GitHubUnavailable,
+                        retryTarget = AuthRetryTarget.GITHUB,
+                    )
+                }
+            }
+
+            GitHubAuthResult.InvalidCode -> {
+                _uiState.update { state ->
+                    state.copy(
+                        isLoading = false,
+                        error = AuthError.InvalidGitHubCode,
+                        retryTarget = AuthRetryTarget.GITHUB,
+                    )
+                }
+            }
+        }
+    }
+
+    fun signInWithGitHub(code: String, redirectUri: String) {
+        val useCase = loginWithGitHubUseCase ?: return
+        if (_uiState.value.isLoading) return
+        performAuthCall(
+            retryTarget = AuthRetryTarget.GITHUB,
+            markFormAttempted = false,
+        ) { useCase(code, redirectUri) }
     }
 
     private fun submitLogin(current: LoginUiState) {

@@ -29,6 +29,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
@@ -55,6 +56,10 @@ import androidx.compose.ui.unit.sp
 import bo.tuki.app.R
 import bo.tuki.app.core.designsystem.TukiShapes
 import bo.tuki.app.core.designsystem.TukiTheme
+import bo.tuki.app.feature.auth.data.GitHubAuthResult
+import bo.tuki.app.feature.auth.data.GitHubOAuthCallbackBus
+import bo.tuki.app.feature.auth.data.GitHubOAuthClient
+import bo.tuki.app.feature.auth.data.GitHubOAuthOrigin
 import bo.tuki.app.feature.auth.data.GoogleIdTokenClient
 import kotlinx.coroutines.launch
 import kotlinx.serialization.Serializable
@@ -65,17 +70,29 @@ import org.koin.compose.koinInject
 @Serializable
 data object WelcomeRoute
 
-// Bienvenida con abanico de tarjetas, Google y acceso con correo (wireframe acceso.md).
+// Bienvenida con abanico de tarjetas, Google, GitHub y acceso con correo (wireframe acceso.md).
 @Composable
 fun WelcomeScreen(
     onContinueWithEmail: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: WelcomeViewModel = koinViewModel(),
     googleIdTokenClient: GoogleIdTokenClient = koinInject(),
+    gitHubOAuthClient: GitHubOAuthClient = koinInject(),
+    gitHubCallbackBus: GitHubOAuthCallbackBus = koinInject(),
 ) {
     val uiState by viewModel.uiState.collectAsState()
+    val pendingGitHubUri by gitHubCallbackBus.pendingCallbackUri.collectAsState()
     val context = LocalContext.current
     val coroutineScope = rememberCoroutineScope()
+
+    LaunchedEffect(pendingGitHubUri) {
+        if (pendingGitHubUri != null &&
+            gitHubOAuthClient.isPendingFor(GitHubOAuthOrigin.WELCOME)
+        ) {
+            val uri = gitHubCallbackBus.consume() ?: return@LaunchedEffect
+            viewModel.onGitHubAuthResult(gitHubOAuthClient.parseCallback(uri))
+        }
+    }
 
     val startGoogleSignIn: () -> Unit = {
         viewModel.clearError()
@@ -85,9 +102,18 @@ fun WelcomeScreen(
         }
     }
 
+    val startGitHubSignIn: () -> Unit = {
+        viewModel.clearError()
+        val launched = gitHubOAuthClient.launchAuthorize(context, GitHubOAuthOrigin.WELCOME)
+        if (!launched) {
+            viewModel.onGitHubAuthResult(GitHubAuthResult.Unavailable)
+        }
+    }
+
     WelcomeScreenContent(
         uiState = uiState,
         onContinueWithGoogle = startGoogleSignIn,
+        onContinueWithGitHub = startGitHubSignIn,
         onContinueWithEmail = onContinueWithEmail,
         modifier = modifier,
     )
@@ -97,6 +123,7 @@ fun WelcomeScreen(
 internal fun WelcomeScreenContent(
     uiState: WelcomeUiState,
     onContinueWithGoogle: () -> Unit,
+    onContinueWithGitHub: () -> Unit,
     onContinueWithEmail: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -170,7 +197,11 @@ internal fun WelcomeScreenContent(
                 Spacer(modifier = Modifier.height(14.dp))
                 LoginErrorBanner(
                     error = error,
-                    onRetry = onContinueWithGoogle,
+                    onRetry = if (uiState.retryTarget == WelcomeRetryTarget.GITHUB) {
+                        onContinueWithGitHub
+                    } else {
+                        onContinueWithGoogle
+                    },
                 )
             }
 
@@ -199,6 +230,40 @@ internal fun WelcomeScreenContent(
                 Spacer(modifier = Modifier.width(10.dp))
                 Text(
                     text = stringResource(R.string.welcome_continue_google),
+                    style = MaterialTheme.typography.titleMedium.copy(
+                        fontSize = 15.sp,
+                        fontWeight = FontWeight.SemiBold,
+                    ),
+                )
+            }
+
+            Spacer(modifier = Modifier.height(10.dp))
+
+            Button(
+                onClick = onContinueWithGitHub,
+                enabled = !uiState.isLoading,
+                shape = TukiShapes.pill,
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = colors.surface,
+                    contentColor = colors.text,
+                    disabledContainerColor = colors.surface.copy(alpha = 0.5f),
+                    disabledContentColor = colors.text.copy(alpha = 0.5f),
+                ),
+                elevation = ButtonDefaults.buttonElevation(0.dp, 0.dp, 0.dp, 0.dp),
+                contentPadding = PaddingValues(horizontal = 20.dp),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(54.dp)
+                    .border(0.5.dp, colors.border, TukiShapes.pill),
+            ) {
+                Icon(
+                    painter = painterResource(R.drawable.ic_brand_github),
+                    contentDescription = null,
+                    modifier = Modifier.size(20.dp),
+                )
+                Spacer(modifier = Modifier.width(10.dp))
+                Text(
+                    text = stringResource(R.string.welcome_continue_github),
                     style = MaterialTheme.typography.titleMedium.copy(
                         fontSize = 15.sp,
                         fontWeight = FontWeight.SemiBold,
